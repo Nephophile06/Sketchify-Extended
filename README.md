@@ -81,17 +81,25 @@ Sketchify-Extended/
 └── README.md
 ```
 
-## Design palette
+## Design system
+
+### Color palette
 
 The interface uses a warm, editorial five-color palette: cream surfaces, blush cards, rosewood accents, plum for headings and dark sections, and warm charcoal for body text.
 
-| Swatch | Name | Hex | Role |
-| --- | --- | --- | --- |
-| ![#FFF9F4](https://img.shields.io/badge/-FFF9F4-fff9f4?style=flat-square) | Cream | `#FFF9F4` | Page background |
-| ![#F5E3E0](https://img.shields.io/badge/-F5E3E0-f5e3e0?style=flat-square) | Blush | `#F5E3E0` | Cards, surfaces, hover states |
-| ![#C77D83](https://img.shields.io/badge/-C77D83-c77d83?style=flat-square) | Rosewood | `#C77D83` | Primary accent, calls to action |
-| ![#68465F](https://img.shields.io/badge/-68465F-68465f?style=flat-square) | Plum | `#68465F` | Headings, navigation, footers |
-| ![#2E222B](https://img.shields.io/badge/-2E222B-2e222b?style=flat-square) | Warm Charcoal | `#2E222B` | Body text, forms, tables |
+| Swatch                                                                    | Hex       | Role                            |
+| ------------------------------------------------------------------------- | --------- | ------------------------------- |
+| ![#FFF9F4](https://img.shields.io/badge/-FFF9F4-fff9f4?style=flat-square) | `#FFF9F4` | Page background                 |
+| ![#F5E3E0](https://img.shields.io/badge/-F5E3E0-f5e3e0?style=flat-square) | `#F5E3E0` | Cards, surfaces, hover states   |
+| ![#C77D83](https://img.shields.io/badge/-C77D83-c77d83?style=flat-square) | `#C77D83` | Primary accent, calls to action |
+| ![#68465F](https://img.shields.io/badge/-68465F-68465f?style=flat-square) | `#68465F` | Headings, navigation, footers   |
+| ![#2E222B](https://img.shields.io/badge/-2E222B-2e222b?style=flat-square) | `#2E222B` | Body text, forms, tables        |
+
+### Typography
+
+- **Display & editorial serif:** **Crimson Text** (Regular, Italic, SemiBold, Bold) — brand wordmark, hero taglines, section headings, journal articles, and usage-guide titles.
+- **UI & body sans-serif:** **Guyot Sans** (Light, Regular, Italic, SemiBold) — navigation, product descriptions, buttons, forms, reviews, and general UI text.
+- **Numerals & data sans-serif:** **Karol Sans** (Regular, Book, SemiBold) — prices, stock counts, cart totals, order IDs, invoices, and admin dashboard metrics.
 
 ## Non-functional targets
 
@@ -121,20 +129,3 @@ The working prototype targets the following stack:
 - **Database:** Oracle Database (e.g., Oracle XE / 21c) with the Oracle JDBC (`ojdbc`) driver on the classpath
 
 Build tooling, schema scripts, and step-by-step local run instructions will be added alongside the first development increment.
-
-## Project information
-
-| | |
-| --- | --- |
-| Course | Software Engineering (Lab) — CSE 4123-0613 |
-| Project type | Web application |
-| Author | Anika Binta Azad Shifa (ID 25101006) |
-| Batch / Section | 14 / A |
-| Instructor | Nashita Anjum |
-| Submitted | 01 December 2026 |
-
-## References
-
-- K. E. Kendall and J. E. Kendall, *Systems Analysis and Design*, 10th ed. New York, NY, USA: Pearson, 2019.
-- I. Sommerville, *Software Engineering*, 10th ed. Harlow, U.K.: Pearson, 2016.
-- OWASP Foundation, *Password Storage Cheat Sheet*.
