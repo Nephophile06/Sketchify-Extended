@@ -1,0 +1,839 @@
+/* =========================================================
+   Sketchify — shared site shell and interactions
+   Header, footer, icon + illustration sprite, prototype behaviours.
+   ========================================================= */
+document.documentElement.classList.add("js");
+
+(function () {
+  "use strict";
+
+  const $ = (sel, ctx) => (ctx || document).querySelector(sel);
+  const $$ = (sel, ctx) => Array.from((ctx || document).querySelectorAll(sel));
+  const money = (n) => "Tk. " + Number(n).toLocaleString("en-US");
+
+  /* -------------------------------------------------------
+     Sprite: icons + hand-drawn product illustrations
+     ------------------------------------------------------- */
+  const sprite = `
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="sk-pencil">
+        <rect x="-6" y="0" width="6" height="15" rx="1" fill="#C77D83" stroke="#68465F" stroke-width="1.6"/>
+        <rect x="0" y="0" width="96" height="15" rx="1" fill="#F5E3E0" stroke="#68465F" stroke-width="1.6"/>
+        <path d="M96 0l16 7.5L96 15" fill="#FFF9F4" stroke="#68465F" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M111 4.7l5 2.8-5 2.8z" fill="#68465F"/>
+        <path d="M8 3.5h80M8 11.5h80" stroke="#68465F" stroke-width="1" opacity=".5"/>
+      </g>
+      <g id="sk-pen">
+        <rect x="0" y="0" width="11" height="88" rx="5" fill="#FFF9F4" stroke="#68465F" stroke-width="1.6"/>
+        <rect x="0" y="0" width="11" height="24" rx="5" fill="#C77D83" stroke="#68465F" stroke-width="1.6"/>
+        <path d="M8 26v11" stroke="#68465F" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M0 30h11" stroke="#68465F" stroke-width="1" opacity=".45"/>
+        <path d="M2.6 88L5.5 97 8.4 88z" fill="#68465F"/>
+      </g>
+    </defs>
+
+    <symbol id="mark" viewBox="0 0 28 28">
+      <path d="M4.5 20.5c3.6-8.8 6.2 2.9 10-2.6 2.4-3.5 3-8.2 8.2-9.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <circle cx="22.6" cy="8.5" r="1.5" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24">
+      <path d="M7 17L17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24">
+      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24">
+      <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M15.4 15.4L21 21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M4 21c1.5-4.2 4.4-6.2 8-6.2s6.5 2 8 6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24">
+      <path d="M5.5 8h13l-1 12.5h-11z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M3.5 8h17M3.5 16h17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M12 20.2s-7.2-4.5-7.2-9.5A4.15 4.15 0 0 1 12 7.5a4.15 4.15 0 0 1 7.2 3.2c0 5-7.2 9.5-7.2 9.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 3.4l2.6 5.4 5.9.8-4.3 4.2 1.1 5.9L12 16.9l-5.3 2.8 1.1-5.9L3.5 9.6l5.9-.8z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M4 12.5l5 5L20 6.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2.2 12S5.8 5.5 12 5.5 21.8 12 21.8 12 18.2 18.5 12 18.5 2.2 12 2.2 12z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24">
+      <path d="M2.2 12S5.8 5.5 12 5.5c1.7 0 3.2.5 4.5 1.2M21.8 12S18.2 18.5 12 18.5c-1.7 0-3.2-.5-4.5-1.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3L5.3 18.7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="art-pencils" viewBox="0 0 160 160">
+      <use href="#sk-pencil" transform="translate(24 118) rotate(-58)"/>
+      <use href="#sk-pencil" transform="translate(44 130) rotate(-49) scale(.92)"/>
+      <use href="#sk-pencil" transform="translate(8 100) rotate(-63) scale(.88)"/>
+      <path d="M108 128c8-3 15-2 22 2" fill="none" stroke="#C77D83" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+    </symbol>
+
+    <symbol id="art-palette" viewBox="0 0 160 160">
+      <rect x="26" y="52" width="108" height="66" rx="12" fill="#FFF9F4" stroke="#68465F" stroke-width="1.8"/>
+      <rect x="34" y="60" width="92" height="50" rx="8" fill="none" stroke="#68465F" stroke-width="1.2" opacity=".5"/>
+      <rect x="40" y="67" width="18" height="16" rx="3" fill="#F5E3E0" stroke="#68465F" stroke-width="1"/>
+      <rect x="63" y="67" width="18" height="16" rx="3" fill="#E8C4C4" stroke="#68465F" stroke-width="1"/>
+      <rect x="86" y="67" width="18" height="16" rx="3" fill="#C77D83" stroke="#68465F" stroke-width="1"/>
+      <rect x="109" y="67" width="18" height="16" rx="3" fill="#F0D8D4" stroke="#68465F" stroke-width="1"/>
+      <rect x="40" y="89" width="18" height="16" rx="3" fill="#DDAFB0" stroke="#68465F" stroke-width="1"/>
+      <rect x="63" y="89" width="18" height="16" rx="3" fill="#68465F" stroke="#68465F" stroke-width="1"/>
+      <rect x="86" y="89" width="18" height="16" rx="3" fill="#FFF9F4" stroke="#68465F" stroke-width="1"/>
+      <rect x="109" y="89" width="18" height="16" rx="3" fill="#E8C4C4" stroke="#68465F" stroke-width="1"/>
+      <path d="M121 45c3-4 8-4 11 0" fill="none" stroke="#C77D83" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M31 129c6-2 11-2 16 1" fill="none" stroke="#C77D83" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
+    </symbol>
+
+    <symbol id="art-brush" viewBox="0 0 160 160">
+      <g transform="rotate(26 76 82)">
+        <rect x="71" y="56" width="12" height="72" rx="5" fill="#E8C4C4" stroke="#68465F" stroke-width="1.8"/>
+        <path d="M71 62h12" stroke="#68465F" stroke-width="1" opacity=".5"/>
+        <rect x="68" y="42" width="18" height="14" rx="2" fill="#FFF9F4" stroke="#68465F" stroke-width="1.8"/>
+        <path d="M68 47h18M68 52h18" stroke="#68465F" stroke-width="1" opacity=".5"/>
+        <path d="M69 42c0-11 3.5-19 7.5-24 4 5 7.5 13 7.5 24z" fill="#C77D83" stroke="#68465F" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M73 24c1.5-3 3-4.5 4-6 1 1.5 2.5 3 4 6-2 2-6 2-8 0z" fill="#68465F"/>
+      </g>
+      <g transform="rotate(18 128 96)">
+        <rect x="124" y="66" width="7" height="58" rx="3" fill="#F0D8D4" stroke="#68465F" stroke-width="1.6"/>
+        <rect x="122" y="58" width="11" height="10" rx="2" fill="#FFF9F4" stroke="#68465F" stroke-width="1.6"/>
+        <path d="M123 58c0-7 2-12 4.5-15 2.5 3 4.5 8 4.5 15z" fill="#C77D83" stroke="#68465F" stroke-width="1.6" stroke-linejoin="round"/>
+      </g>
+      <path d="M28 120c4-4 9-4 12 0s-4 9-8 6" fill="none" stroke="#C77D83" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+    </symbol>
+
+    <symbol id="art-book" viewBox="0 0 160 160">
+      <path d="M80 55c-15-7-31-8-47-3v61c16-5 32-4 47 3 15-7 31-8 47-3V52c-16-5-32-4-47 3z" fill="#FFF9F4" stroke="#68465F" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M80 55v61" stroke="#68465F" stroke-width="1.2" opacity=".55"/>
+      <path d="M42 64c5-1 10-1 15 0M42 72c5-1 10-1 15 0M42 80c4-1 8-1 12 0" fill="none" stroke="#68465F" stroke-width="1" stroke-linecap="round" opacity=".45"/>
+      <path d="M97 103c2-12 6-20 16-27" fill="none" stroke="#C77D83" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M104 89c-5-1-8-5-8-10 5 0 9 3 9 8z" fill="#E8C4C4" stroke="#C77D83" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M108 82c-1-5 2-9 6-11 1 4-1 8-5 9z" fill="#E8C4C4" stroke="#C77D83" stroke-width="1.2" stroke-linejoin="round"/>
+      <use href="#sk-pencil" transform="translate(30 130) rotate(-9) scale(.58)"/>
+    </symbol>
+
+    <symbol id="art-pens" viewBox="0 0 160 160">
+      <use href="#sk-pen" transform="translate(30 42) rotate(-7 35 130)"/>
+      <use href="#sk-pen" transform="translate(48 38) rotate(-3 53 126)"/>
+      <use href="#sk-pen" transform="translate(66 40)"/>
+      <use href="#sk-pen" transform="translate(84 38) rotate(3 89 126)"/>
+      <use href="#sk-pen" transform="translate(102 42) rotate(7 107 130)"/>
+      <path d="M36 142c10-3 20-3 30 1" fill="none" stroke="#C77D83" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>
+    </symbol>
+
+    <symbol id="art-kit" viewBox="0 0 160 160">
+      <rect x="28" y="38" width="66" height="90" rx="4" fill="#68465F"/>
+      <rect x="34" y="44" width="54" height="78" rx="2" fill="none" stroke="#FFF9F4" stroke-width="1" opacity=".3"/>
+      <path d="M86 38v90" stroke="#C77D83" stroke-width="2.4"/>
+      <rect x="104" y="48" width="30" height="38" rx="2" fill="#FFF9F4" stroke="#68465F" stroke-width="1.5" transform="rotate(7 119 67)"/>
+      <g transform="rotate(7 119 67)">
+        <rect x="109" y="56" width="20" height="5" fill="#F5E3E0"/>
+        <rect x="109" y="64" width="20" height="5" fill="#C77D83"/>
+        <rect x="109" y="72" width="20" height="5" fill="#68465F" opacity=".7"/>
+      </g>
+      <circle cx="112" cy="112" r="15" fill="#F5E3E0" stroke="#68465F" stroke-width="1.6"/>
+      <circle cx="112" cy="112" r="5" fill="#FFF9F4" stroke="#68465F" stroke-width="1.4"/>
+      <use href="#sk-pencil" transform="translate(40 126) rotate(-14) scale(.6)"/>
+    </symbol>
+
+    <symbol id="art-eraser" viewBox="0 0 160 160">
+      <path d="M38 82c-6-13 5-25 20-24 9 1 11 6 19 6 10 0 18 8 15 19-2 9-11 10-19 10-8-1-13 4-21 2-8-2-11-7-14-13z" fill="#F5E3E0" stroke="#68465F" stroke-width="1.8"/>
+      <path d="M52 70c4-3 8-3 11-1M64 88c5 2 9 1 13-2M78 72c3-2 6-2 9 0" fill="none" stroke="#C77D83" stroke-width="1.2" stroke-linecap="round"/>
+      <g transform="rotate(-6 108 110)">
+        <rect x="88" y="94" width="42" height="34" rx="4" fill="#E8C4C4" stroke="#68465F" stroke-width="1.8"/>
+        <rect x="96" y="101" width="26" height="9" rx="2" fill="#FFF9F4" stroke="#68465F" stroke-width="1.2" transform="rotate(-12 109 106)"/>
+        <circle cx="109" cy="119" r="4.5" fill="#FFF9F4" stroke="#68465F" stroke-width="1.2"/>
+      </g>
+      <path d="M40 128c8-5 17-3 22 3-6 6-17 6-22-3z" fill="#F5E3E0" stroke="#68465F" stroke-width="1.4" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="art-roll" viewBox="0 0 160 160">
+      <g transform="translate(52 98) rotate(-4 5 0)">
+        <rect x="-5" y="-56" width="10" height="58" rx="3" fill="#F5E3E0" stroke="#68465F" stroke-width="1.5"/>
+        <path d="M-5-56L0-67 5-56" fill="#FFF9F4" stroke="#68465F" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M-1.7-63.5L0-67 1.7-63.5z" fill="#68465F"/>
+        <path d="M-5-22h10" stroke="#68465F" stroke-width="1" opacity=".4"/>
+      </g>
+      <g transform="translate(78 94) rotate(2 8 0)">
+        <rect x="-5" y="-60" width="10" height="62" rx="3" fill="#E8C4C4" stroke="#68465F" stroke-width="1.5"/>
+        <path d="M-5-60L0-71 5-60" fill="#FFF9F4" stroke="#68465F" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M-1.7-67.5L0-71 1.7-67.5z" fill="#68465F"/>
+        <path d="M-5-26h10" stroke="#68465F" stroke-width="1" opacity=".4"/>
+      </g>
+      <g transform="translate(104 100) rotate(6 4 0)">
+        <rect x="-5" y="-52" width="10" height="54" rx="3" fill="#F0D8D4" stroke="#68465F" stroke-width="1.5"/>
+        <path d="M-5-52L0-63 5-52" fill="#FFF9F4" stroke="#68465F" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M-1.7-59.5L0-63 1.7-59.5z" fill="#68465F"/>
+      </g>
+      <rect x="26" y="70" width="108" height="50" rx="12" fill="#F0D8D4" stroke="#68465F" stroke-width="1.8"/>
+      <rect x="34" y="78" width="92" height="34" rx="7" fill="none" stroke="#68465F" stroke-width="1" stroke-dasharray="2 4" opacity=".55"/>
+      <path d="M134 92c12 3 14 12 4 16" fill="none" stroke="#C77D83" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+  </svg>`;
+
+  /* -------------------------------------------------------
+     Shell markup
+     ------------------------------------------------------- */
+  const headerHTML = `
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="announce" role="note">
+      <strong>Complimentary delivery</strong> over Tk. 2,500 &middot; hand-wrapped in Dhaka
+      <a href="shop.html">Shop</a>
+    </div>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <button class="icon-btn menu-btn" data-menu-open aria-label="Open menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </button>
+        <a class="brand brand-logo" href="index.html" aria-label="Sketchify home">
+          <img src="assets/img/logo.png" alt="Sketchify" width="720" height="310">
+        </a>
+        <nav class="main-nav" aria-label="Primary">
+          <a href="shop.html" data-nav="shop">Shop</a>
+          <a href="shop.html?focus=starter">Starter kits</a>
+          <a href="index.html#journal">Journal</a>
+          <a href="index.html#about">About</a>
+        </nav>
+        <div class="header-actions">
+          <button class="icon-btn" data-search-open aria-label="Search products">
+            <span class="icon-art icon-art-search" aria-hidden="true"></span>
+          </button>
+          <a class="icon-btn account-btn" href="login.html" aria-label="Account">
+            <span class="icon-art icon-art-user" aria-hidden="true"></span>
+          </a>
+          <button class="icon-btn bag" data-bag aria-label="Shopping bag">
+            <span class="icon-art icon-art-bag" aria-hidden="true"></span>
+            <span class="bag-count" data-bag-count hidden>0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <div class="mobile-menu" data-mobile-menu aria-hidden="true">
+      <div class="mobile-menu-head">
+        <a class="brand brand-logo mobile-menu-logo" href="index.html" aria-label="Sketchify home">
+          <img src="assets/img/logo.png" alt="Sketchify" width="720" height="310">
+        </a>
+        <button class="icon-btn" data-menu-close aria-label="Close menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <nav class="mobile-links" aria-label="Mobile">
+        <a href="shop.html">Shop <span>01</span></a>
+        <a href="shop.html?focus=starter">Starter kits <span>02</span></a>
+        <a href="index.html#journal">Journal <span>03</span></a>
+        <a href="index.html#about">About <span>04</span></a>
+        <a href="login.html">Account <span>05</span></a>
+      </nav>
+      <div class="mobile-menu-foot">
+        <span>Dhaka, Bangladesh</span>
+        <span>Est. 2026</span>
+      </div>
+    </div>
+    <div class="search-overlay" data-search-overlay>
+      <div class="search-panel">
+        <div class="wrap">
+          <form class="search-form" role="search" data-search-form>
+            <span class="icon-art icon-art-search" aria-hidden="true"></span>
+            <input type="search" name="q" placeholder="Search pencils, paper, paints&hellip;" aria-label="Search products" autocomplete="off">
+            <button type="button" class="icon-btn" data-search-close aria-label="Close search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
+            </button>
+          </form>
+          <p class="search-hint">Try
+            <button type="button" data-search-term="watercolour">watercolour</button>
+            <button type="button" data-search-term="sketchbook">sketchbook</button>
+            <button type="button" data-search-term="starter kit">starter kit</button>
+          </p>
+        </div>
+      </div>
+    </div>`;
+
+  const footerHTML = `
+    <footer class="site-footer" id="about">
+      <div class="wrap">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a class="brand" href="index.html" aria-label="Sketchify home">
+              <span class="brand-type">Sketchify</span>
+            </a>
+            <p>Tools and quiet guidance for a slower kind of making.</p>
+          </div>
+          <div class="footer-news">
+            <h3>Notes from the studio</h3>
+            <p>Occasional letters on new supplies, starter guides and small-batch restocks. No noise.</p>
+            <form class="news-form" data-newsletter>
+              <input type="email" required placeholder="Your email address" aria-label="Email address">
+              <button type="submit">Join <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+            </form>
+          </div>
+        </div>
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h4>Shop</h4>
+            <a href="shop.html">All supplies</a>
+            <a href="shop.html">Sketching</a>
+            <a href="shop.html">Watercolour</a>
+            <a href="shop.html?focus=starter">Starter kits</a>
+          </div>
+          <div class="footer-col">
+            <h4>Studio</h4>
+            <a href="index.html#journal">The journal</a>
+            <a href="index.html#starter">Starter guides</a>
+            <a href="index.html#about">Our story</a>
+            <a href="login.html">Creative profile</a>
+          </div>
+          <div class="footer-col">
+            <h4>Support</h4>
+            <a href="shop.html">Shipping &amp; returns</a>
+            <a href="shop.html">Order tracking</a>
+            <a href="shop.html">Questions</a>
+            <a href="login.html">Contact</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; ${new Date().getFullYear()} Sketchify &middot; Dhaka, Bangladesh</p>
+          <div class="palette-dots" aria-hidden="true">
+            <i style="background:#FFF9F4"></i><i style="background:#F5E3E0"></i>
+            <i style="background:#C77D83"></i><i style="background:#68465F"></i>
+          </div>
+          <nav aria-label="Legal">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <span>CSE 4123 &mdash; Software Engineering Lab</span>
+          </nav>
+        </div>
+      </div>
+    </footer>`;
+
+  /* Inject sprite + shell */
+  const spriteHost = document.createElement("div");
+  spriteHost.innerHTML = sprite;
+  document.body.prepend(spriteHost.firstElementChild);
+
+  const headerHost = $("[data-site-header]");
+  if (headerHost) headerHost.innerHTML = headerHTML;
+  const footerHost = $("[data-site-footer]");
+  if (footerHost) footerHost.innerHTML = footerHTML;
+
+  const page = document.body.dataset.page;
+  if (page === "shop") {
+    const link = $('[data-nav="shop"]');
+    if (link) link.setAttribute("aria-current", "page");
+  }
+
+  /* -------------------------------------------------------
+     Toast
+     ------------------------------------------------------- */
+  const toastEl = document.createElement("div");
+  toastEl.className = "toast";
+  toastEl.setAttribute("role", "status");
+  toastEl.setAttribute("aria-live", "polite");
+  document.body.appendChild(toastEl);
+  let toastTimer = null;
+
+  function toast(message) {
+    toastEl.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg><span></span>';
+    toastEl.querySelector("span").textContent = message;
+    toastEl.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 3200);
+  }
+
+  /* -------------------------------------------------------
+     Bag
+     ------------------------------------------------------- */
+  const BAG_KEY = "sketchify.bag";
+  const bagCount = $("[data-bag-count]");
+
+  function readBag() {
+    try {
+      return Math.max(0, parseInt(localStorage.getItem(BAG_KEY), 10) || 0);
+    } catch (err) {
+      return 0;
+    }
+  }
+
+  function writeBag(n) {
+    try {
+      localStorage.setItem(BAG_KEY, String(n));
+    } catch (err) {
+      /* storage unavailable — prototype still works in memory */
+    }
+  }
+
+  function paintBag() {
+    const n = readBag();
+    if (!bagCount) return;
+    bagCount.textContent = n > 99 ? "99+" : String(n);
+    bagCount.hidden = n === 0;
+    bagCount.classList.remove("bump");
+    void bagCount.offsetWidth;
+    if (n > 0) bagCount.classList.add("bump");
+  }
+
+  paintBag();
+
+  $$("[data-add]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      writeBag(readBag() + 1);
+      paintBag();
+      toast((btn.dataset.name || "That piece") + " \u2014 added to your bag.");
+    });
+  });
+
+  const bagBtn = $("[data-bag]");
+  if (bagBtn) {
+    bagBtn.addEventListener("click", () => {
+      const n = readBag();
+      toast(
+        n === 0
+          ? "Your bag is empty — add something from the shop."
+          : "Your bag holds " + n + (n === 1 ? " piece" : " pieces") + ". Checkout arrives with the Java build."
+      );
+    });
+  }
+
+  $$("[data-wish]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const on = btn.getAttribute("aria-pressed") === "true";
+      btn.setAttribute("aria-pressed", String(!on));
+      toast(on ? "Removed from your wishlist." : "Saved to your wishlist.");
+    });
+  });
+
+  /* -------------------------------------------------------
+     Mobile menu
+     ------------------------------------------------------- */
+  const mobileMenu = $("[data-mobile-menu]");
+  const menuOpen = $("[data-menu-open]");
+
+  function lockScroll(lock) {
+    document.body.style.overflow = lock ? "hidden" : "";
+  }
+
+  function openMenu() {
+    if (!mobileMenu) return;
+    mobileMenu.classList.add("is-open");
+    mobileMenu.setAttribute("aria-hidden", "false");
+    if (menuOpen) menuOpen.setAttribute("aria-expanded", "true");
+    lockScroll(true);
+  }
+
+  function closeMenu() {
+    if (!mobileMenu) return;
+    mobileMenu.classList.remove("is-open");
+    mobileMenu.setAttribute("aria-hidden", "true");
+    if (menuOpen) menuOpen.setAttribute("aria-expanded", "false");
+    lockScroll(false);
+  }
+
+  if (menuOpen) menuOpen.addEventListener("click", openMenu);
+  const menuClose = $("[data-menu-close]");
+  if (menuClose) menuClose.addEventListener("click", closeMenu);
+  $$("[data-mobile-menu] a").forEach((a) => a.addEventListener("click", closeMenu));
+
+  /* -------------------------------------------------------
+     Search overlay
+     ------------------------------------------------------- */
+  const searchOverlay = $("[data-search-overlay]");
+  const searchInput = searchOverlay ? $("input[name='q']", searchOverlay) : null;
+
+  function openSearch() {
+    if (!searchOverlay) return;
+    searchOverlay.classList.add("is-open");
+    lockScroll(true);
+    setTimeout(() => searchInput && searchInput.focus(), 220);
+  }
+
+  function closeSearch() {
+    if (!searchOverlay) return;
+    searchOverlay.classList.remove("is-open");
+    lockScroll(false);
+  }
+
+  const searchOpen = $("[data-search-open]");
+  if (searchOpen) searchOpen.addEventListener("click", openSearch);
+  const searchClose = $("[data-search-close]");
+  if (searchClose) searchClose.addEventListener("click", closeSearch);
+  if (searchOverlay) {
+    searchOverlay.addEventListener("click", (e) => {
+      if (e.target === searchOverlay) closeSearch();
+    });
+  }
+
+  const searchForm = $("[data-search-form]");
+  if (searchForm) {
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = searchForm.querySelector("input[name='q']").value.trim();
+      window.location.href = "shop.html" + (q ? "?q=" + encodeURIComponent(q) : "");
+    });
+  }
+
+  $$("[data-search-term]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!searchInput) return;
+      searchInput.value = btn.dataset.searchTerm;
+      searchForm.requestSubmit();
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeMenu();
+      closeSearch();
+      closeFilters();
+    }
+  });
+
+  /* -------------------------------------------------------
+     Newsletter (prototype)
+     ------------------------------------------------------- */
+  const newsForm = $("[data-newsletter]");
+  if (newsForm) {
+    newsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      toast("You're on the studio list — this is a front-end prototype.");
+      newsForm.reset();
+    });
+  }
+
+  /* -------------------------------------------------------
+     Scroll reveal
+     ------------------------------------------------------- */
+  const revealItems = $$(".reveal");
+  if (revealItems.length) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) {
+      revealItems.forEach((el) => el.classList.add("is-visible"));
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+      );
+      revealItems.forEach((el) => io.observe(el));
+    }
+  }
+
+  /* -------------------------------------------------------
+     Shop: filters, sort, pagination
+     ------------------------------------------------------- */
+  const grid = $("[data-grid]");
+
+  function closeFilters() {
+    const sidebar = $("[data-filters]");
+    const overlay = $("[data-filters-overlay]");
+    if (!sidebar || !sidebar.classList.contains("is-open")) return;
+    sidebar.classList.remove("is-open");
+    if (overlay) overlay.classList.remove("is-open");
+    lockScroll(false);
+  }
+
+  if (grid) {
+    const cards = $$(".product-card", grid);
+    const perPage = 6;
+    const countEl = $("[data-count]");
+    const emptyEl = $("[data-empty]");
+    const pagination = $("[data-pagination]");
+    const sortEl = $("[data-sort]");
+    const sidebar = $("[data-filters]");
+    const overlay = $("[data-filters-overlay]");
+
+    const params = new URLSearchParams(window.location.search);
+    const state = {
+      cats: new Set(),
+      level: "all",
+      price: "all",
+      stock: false,
+      q: (params.get("q") || "").trim().toLowerCase(),
+      sort: "featured",
+      page: 1,
+    };
+
+    const catInputs = $$('input[name="cat"]');
+    const levelInputs = $$('input[name="level"]');
+    const priceInputs = $$('input[name="price"]');
+    const stockInput = $('[data-filter="stock"]');
+
+    function match(card) {
+      const price = Number(card.dataset.price);
+      if (state.cats.size && !state.cats.has(card.dataset.category)) return false;
+      if (state.level !== "all" && card.dataset.level !== state.level) return false;
+      if (state.price === "under" && price >= 1000) return false;
+      if (state.price === "mid" && (price < 1000 || price > 2500)) return false;
+      if (state.price === "high" && (price <= 2500 || price > 5000)) return false;
+      if (state.price === "over" && price <= 5000) return false;
+      if (state.stock && card.dataset.stock !== "true") return false;
+      if (state.q && !card.dataset.name.includes(state.q)) return false;
+      return true;
+    }
+
+    function render() {
+      let list = cards.filter(match);
+
+      switch (state.sort) {
+        case "price-asc":
+          list.sort((a, b) => a.dataset.price - b.dataset.price);
+          break;
+        case "price-desc":
+          list.sort((a, b) => b.dataset.price - a.dataset.price);
+          break;
+        case "rating":
+          list.sort((a, b) => b.dataset.rating - a.dataset.rating);
+          break;
+        case "newest":
+          list.sort((a, b) => b.dataset.index - a.dataset.index);
+          break;
+        default:
+          list.sort((a, b) => a.dataset.index - b.dataset.index);
+      }
+
+      /* Reorder the grid so sorted results render in order. */
+      list.forEach((card) => grid.appendChild(card));
+
+      const pages = Math.max(1, Math.ceil(list.length / perPage));
+      state.page = Math.min(state.page, pages);
+      const start = (state.page - 1) * perPage;
+      const visible = new Set(list.slice(start, start + perPage));
+
+      cards.forEach((card) => {
+        card.hidden = !visible.has(card);
+      });
+
+      if (countEl) countEl.textContent = String(list.length);
+      if (emptyEl) emptyEl.hidden = list.length !== 0;
+      if (grid) grid.hidden = list.length === 0;
+      if (pagination) pagination.hidden = list.length <= perPage;
+
+      renderPagination(pages);
+    }
+
+    function renderPagination(pages) {
+      if (!pagination) return;
+      const buttons = [];
+      buttons.push(
+        '<button type="button" data-page-go="prev" aria-label="Previous page"' +
+          (state.page === 1 ? " disabled" : "") +
+          '><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>'
+      );
+      for (let i = 1; i <= pages; i += 1) {
+        buttons.push(
+          '<button type="button" data-page-go="' +
+            i +
+            '"' +
+            (i === state.page ? ' aria-current="page"' : "") +
+            ">" +
+            i +
+            "</button>"
+        );
+      }
+      buttons.push(
+        '<button type="button" data-page-go="next" aria-label="Next page"' +
+          (state.page === pages ? " disabled" : "") +
+          '><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>'
+      );
+      pagination.innerHTML = buttons.join("");
+    }
+
+    if (pagination) {
+      pagination.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-page-go]");
+        if (!btn || btn.disabled) return;
+        const go = btn.dataset.pageGo;
+        if (go === "prev") state.page -= 1;
+        else if (go === "next") state.page += 1;
+        else state.page = Number(go);
+        render();
+        const top = $(".shop-toolbar");
+        if (top) top.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    catInputs.forEach((input) => {
+      input.addEventListener("change", () => {
+        if (input.checked) state.cats.add(input.value);
+        else state.cats.delete(input.value);
+        state.page = 1;
+        render();
+      });
+    });
+
+    levelInputs.forEach((input) => {
+      input.addEventListener("change", () => {
+        state.level = input.value;
+        state.page = 1;
+        render();
+      });
+    });
+
+    priceInputs.forEach((input) => {
+      input.addEventListener("change", () => {
+        state.price = input.value;
+        state.page = 1;
+        render();
+      });
+    });
+
+    if (stockInput) {
+      stockInput.addEventListener("change", () => {
+        state.stock = stockInput.checked;
+        state.page = 1;
+        render();
+      });
+    }
+
+    if (sortEl) {
+      sortEl.addEventListener("change", () => {
+        state.sort = sortEl.value;
+        state.page = 1;
+        render();
+      });
+    }
+
+    function clearFilters() {
+      state.cats.clear();
+      state.level = "all";
+      state.price = "all";
+      state.stock = false;
+      state.q = "";
+      state.page = 1;
+      catInputs.forEach((i) => (i.checked = false));
+      levelInputs.forEach((i) => (i.checked = i.value === "all"));
+      priceInputs.forEach((i) => (i.checked = i.value === "all"));
+      if (stockInput) stockInput.checked = false;
+      if (sortEl) {
+        state.sort = "featured";
+        sortEl.value = "featured";
+      }
+      if (window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+      render();
+    }
+
+    $$("[data-clear], [data-empty-clear]").forEach((btn) =>
+      btn.addEventListener("click", clearFilters)
+    );
+
+    const filtersOpen = $("[data-filters-open]");
+    if (filtersOpen) {
+      filtersOpen.addEventListener("click", () => {
+        sidebar.classList.add("is-open");
+        if (overlay) overlay.classList.add("is-open");
+        lockScroll(true);
+      });
+    }
+
+    const filtersClose = $("[data-filters-close]");
+    if (filtersClose) filtersClose.addEventListener("click", closeFilters);
+    if (overlay) overlay.addEventListener("click", closeFilters);
+
+    const focus = params.get("focus");
+    if (focus === "starter") {
+      const kit = cards.find((c) => c.dataset.category === "journaling");
+      if (kit) {
+        cards.forEach((c) => (c.hidden = c !== kit));
+        if (countEl) countEl.textContent = "1";
+        if (pagination) pagination.hidden = true;
+        if (emptyEl) emptyEl.hidden = true;
+        toast("Showing the Everyday Journaling starter kit.");
+      }
+    } else {
+      render();
+    }
+  }
+
+  /* -------------------------------------------------------
+     Auth tabs, password toggles, prototype submits
+     ------------------------------------------------------- */
+  const tabs = $$("[data-tab]");
+  if (tabs.length) {
+    const activate = (mode) => {
+      tabs.forEach((tab) => {
+        const active = tab.dataset.tab === mode;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+      });
+      $$("[data-pane]").forEach((pane) => {
+        pane.hidden = pane.dataset.pane !== mode;
+      });
+      const url = mode === "register" ? "login.html?mode=register" : "login.html";
+      if (window.history.replaceState) window.history.replaceState(null, "", url);
+      const panel = $(".auth-panel");
+      if (panel && window.scrollY > 120) panel.scrollIntoView({ behavior: "smooth" });
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => activate(tab.dataset.tab));
+    });
+
+    $$("[data-to-register]").forEach((btn) =>
+      btn.addEventListener("click", () => activate("register"))
+    );
+    $$("[data-to-login]").forEach((btn) =>
+      btn.addEventListener("click", () => activate("login"))
+    );
+
+    if (new URLSearchParams(window.location.search).get("mode") === "register") {
+      activate("register");
+    }
+
+    $$("[data-password-toggle]").forEach((btn) => {
+      const input = document.getElementById(btn.dataset.passwordToggle);
+      if (!input) return;
+      btn.addEventListener("click", () => {
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        const use = btn.querySelector("use");
+        if (use) use.setAttribute("href", show ? "#i-eye-off" : "#i-eye");
+      });
+    });
+
+    $$("[data-auth-form]").forEach((form) => {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!form.reportValidity()) return;
+        toast("Front-end prototype — accounts will connect to the Java backend.");
+      });
+    });
+  }
+})();
