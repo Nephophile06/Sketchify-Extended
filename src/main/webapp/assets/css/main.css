@@ -750,7 +750,7 @@ body[data-announce="off"] .announce {
 /* ---------- Hero ---------- */
 .hero {
   position: relative;
-  padding-block: clamp(36px, 5vw, 72px) clamp(56px, 7vw, 96px);
+  padding-block: clamp(36px, 5vw, 72px) clamp(68px, 8vw, 112px);
   overflow: hidden;
 }
 
@@ -804,7 +804,7 @@ body[data-announce="off"] .announce {
 
 .hero-copy .lede {
   margin-bottom: 34px;
-  max-width: 44ch;
+  max-width: 56ch;
 }
 
 .hero-cta {
@@ -877,39 +877,47 @@ body[data-announce="off"] .announce {
 .hero-note {
   position: absolute;
   left: -34px;
-  bottom: 52px;
-  width: 268px;
-  background: var(--cream);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-soft);
-  padding: 16px 18px;
+  bottom: 48px;
+  width: 238px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 21px,
+      rgba(104, 70, 95, 0.055) 21px 22px
+    ),
+    linear-gradient(168deg, #fffdf8 0%, #f9ece4 100%);
+  border: 1px solid rgba(104, 70, 95, 0.18);
+  border-radius: 2px;
+  box-shadow: 0 18px 36px -18px rgba(82, 52, 73, 0.34), 0 3px 10px -4px rgba(82, 52, 73, 0.14);
+  padding: 20px 18px 16px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+  transform: rotate(-1.6deg);
   transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
 }
 
+.hero-note::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 68px;
+  height: 17px;
+  transform: translateX(-50%) rotate(1.4deg);
+  background: rgba(199, 125, 131, 0.36);
+  border-inline: 1px dashed rgba(255, 249, 244, 0.7);
+  box-shadow: 0 2px 6px -2px rgba(82, 52, 73, 0.22);
+  pointer-events: none;
+}
+
 .hero-note:hover {
-  transform: translateY(-4px);
+  transform: rotate(0deg) translateY(-4px);
   box-shadow: var(--shadow-lift);
 }
 
-.hero-note .note-art {
-  width: 46px;
-  height: 46px;
-  flex: none;
-  background: var(--blush);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-}
-
-.hero-note .note-art svg {
-  width: 34px;
-  height: 34px;
-}
-
 .hero-note .note-kicker {
+  display: block;
   font-size: 9.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -918,15 +926,18 @@ body[data-announce="off"] .announce {
 }
 
 .hero-note .note-title {
+  display: block;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 16.5px;
   line-height: 1.25;
   color: var(--plum);
+  margin-bottom: 2px;
 }
 
 .hero-note .note-price {
+  display: block;
   font-family: var(--font-data);
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -985,28 +996,56 @@ body[data-announce="off"] .announce {
 }
 
 /* ---------- Practice cards ---------- */
+#practices {
+  background: var(--plum);
+  color: var(--cream);
+  padding-block: clamp(56px, 7vw, 92px);
+}
+
+#practices .eyebrow {
+  color: rgba(255, 249, 244, 0.72);
+}
+
+#practices .eyebrow::before {
+  background: var(--rose-soft);
+}
+
+#practices .section-head h2 {
+  color: var(--cream);
+}
+
+#practices .link-arrow {
+  color: var(--cream);
+}
+
+#practices .link-arrow:hover {
+  color: var(--rose-soft);
+}
+
 .practice-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
+  gap: 18px;
 }
 
 .practice-card {
   position: relative;
   padding: 28px 26px 30px;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border: 1px solid rgba(255, 249, 244, 0.16);
+  border-radius: var(--radius);
   min-height: 280px;
   display: flex;
   flex-direction: column;
-  background: transparent;
-  transition: background 0.5s var(--ease), transform 0.5s var(--ease);
+  background: var(--cream);
+  box-shadow: 0 18px 40px -24px rgba(24, 12, 22, 0.48);
+  transition: background 0.45s var(--ease), transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
   overflow: hidden;
 }
 
 .practice-card:hover {
   background: var(--blush);
+  transform: translateY(-4px);
+  box-shadow: 0 24px 48px -22px rgba(24, 12, 22, 0.56);
 }
 
 .practice-card .p-index {
@@ -1015,15 +1054,16 @@ body[data-announce="off"] .announce {
   align-items: center;
   font-family: var(--font-data);
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.16em;
-  color: var(--muted);
+  color: var(--plum);
   margin-bottom: 30px;
 }
 
 .practice-card .p-index svg {
   width: 15px;
   height: 15px;
-  color: var(--plum);
+  color: var(--plum-deep);
   opacity: 0;
   transform: translate(-4px, 4px);
   transition: opacity 0.4s, transform 0.4s var(--ease);
@@ -1036,51 +1076,151 @@ body[data-announce="off"] .announce {
 
 .practice-card .p-art {
   position: absolute;
-  right: -8px;
+  right: 20px;
   top: 34px;
   width: 104px;
   height: 104px;
-  opacity: 0.2;
+  opacity: 0.44;
   transform: rotate(4deg);
   transition: opacity 0.5s, transform 0.7s var(--ease-slow);
 }
 
 .practice-card:hover .p-art {
-  opacity: 0.32;
+  opacity: 0.64;
   transform: rotate(-3deg) scale(1.05);
 }
 
 .practice-card h3 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 27px;
-  color: var(--plum);
+  color: var(--plum-deep);
   margin-top: auto;
   margin-bottom: 4px;
   position: relative;
 }
 
 .practice-card p {
-  font-size: 12.5px;
-  color: var(--muted);
-  max-width: 22ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--charcoal);
+  max-width: 24ch;
   position: relative;
 }
 
 .practice-card .p-count {
   margin-top: 16px;
   font-family: var(--font-data);
-  font-size: 10.5px;
+  font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--rose-deep);
+  color: var(--plum);
 }
 
 /* ---------- Product cards ---------- */
+.shelf-foot {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 22px;
+}
+
+.shelf-track {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  background: rgba(104, 70, 95, 0.14);
+  border-radius: 2px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.shelf-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: var(--rose);
+  border-radius: 2px;
+}
+
+.shelf-arrows {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.shelf-btn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  color: var(--plum);
+  transition: background 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s;
+}
+
+.shelf-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.shelf-btn:hover:not(:disabled) {
+  background: var(--blush);
+  border-color: var(--rose);
+}
+
+.shelf-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .product-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: clamp(20px, 2.6vw, 36px) clamp(16px, 2vw, 26px);
+}
+
+.product-grid.product-shelf {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: clamp(18px, 2.2vw, 28px);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.product-shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.product-shelf .product-card {
+  flex: 0 0 clamp(305px, 31vw, 390px);
+  scroll-snap-align: start;
+}
+
+.product-shelf .product-media {
+  aspect-ratio: 0.95;
+}
+
+.product-shelf .product-body h3 {
+  font-size: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-shelf .product-desc {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: unset;
 }
 
 .product-card {
@@ -1116,6 +1256,24 @@ body[data-announce="off"] .announce {
 
 .product-card:hover .product-media::before {
   transform: scale(1.07);
+}
+
+.product-media:has(.product-photo)::before {
+  display: none;
+}
+
+.product-photo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s var(--ease-slow);
+}
+
+.product-card:hover .product-photo {
+  transform: scale(1.04);
 }
 
 .product-art {
@@ -1168,6 +1326,7 @@ body[data-announce="off"] .announce {
 .wish-btn svg {
   width: 16px;
   height: 16px;
+  --heart-fill: none;
 }
 
 .wish-btn:hover {
@@ -1176,10 +1335,12 @@ body[data-announce="off"] .announce {
 }
 
 .wish-btn[aria-pressed="true"] {
-  color: var(--rose-deep);
+  color: var(--plum);
+  background: var(--cream);
 }
 
 .wish-btn[aria-pressed="true"] svg {
+  --heart-fill: currentColor;
   fill: currentColor;
 }
 
@@ -1237,7 +1398,7 @@ body[data-announce="off"] .announce {
 }
 
 .product-desc {
-  font-size: 12.5px;
+  font-size: 14.5px;
   line-height: 1.55;
   color: var(--muted);
   margin-bottom: 14px;
@@ -1259,8 +1420,8 @@ body[data-announce="off"] .announce {
 
 .price {
   font-family: var(--font-data);
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
   color: var(--plum);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
@@ -1268,15 +1429,15 @@ body[data-announce="off"] .announce {
 
 .price s {
   color: var(--muted-light);
-  font-size: 12px;
+  font-size: 13px;
   margin-left: 5px;
 }
 
 .add-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 10.5px;
+  gap: 7px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1286,8 +1447,8 @@ body[data-announce="off"] .announce {
 }
 
 .add-btn svg {
-  width: 13px;
-  height: 13px;
+  width: 15px;
+  height: 15px;
   transition: transform 0.4s var(--ease);
 }
 
@@ -1548,10 +1709,10 @@ body[data-announce="off"] .announce {
 
 .footer-top {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: clamp(40px, 6vw, 100px);
-  padding-block: clamp(48px, 6vw, 76px) 44px;
-  border-bottom: 1px solid rgba(255, 249, 244, 0.14);
+  grid-template-columns: 1.35fr 1fr;
+  gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+  padding-block: clamp(52px, 6vw, 76px) 44px;
 }
 
 .footer-brand .brand {
@@ -1586,7 +1747,7 @@ body[data-announce="off"] .announce {
   font-size: clamp(21px, 2vw, 26px);
   line-height: 1.35;
   color: rgba(255, 249, 244, 0.82);
-  max-width: 24ch;
+  max-width: 38ch;
 }
 
 .footer-news h3 {
@@ -1662,9 +1823,9 @@ body[data-announce="off"] .announce {
 
 .footer-cols {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 32px;
-  padding-block: 44px;
+  padding-top: 6px;
 }
 
 .footer-col h4 {
@@ -2860,11 +3021,13 @@ html.js .reveal.is-visible {
 
   .hero-note {
     position: relative;
+    left: auto;
     right: auto;
     bottom: auto;
     width: 100%;
-    margin-top: 14px;
-    box-shadow: none;
+    margin-top: 20px;
+    transform: none;
+    box-shadow: 0 10px 24px -16px rgba(82, 52, 73, 0.25);
   }
 
   .hero-figure figcaption {
@@ -2890,12 +3053,29 @@ html.js .reveal.is-visible {
     gap: 24px 14px;
   }
 
+  .product-grid.product-shelf {
+    display: flex;
+    gap: 16px;
+  }
+
+  .product-shelf .product-card {
+    flex: 0 0 clamp(275px, 80vw, 340px);
+  }
+
   .product-body h3 {
     font-size: 17.5px;
   }
 
+  .product-shelf .product-body h3 {
+    font-size: 19px;
+  }
+
   .product-desc {
     display: none;
+  }
+
+  .product-shelf .product-desc {
+    display: block;
   }
 
   .product-media {

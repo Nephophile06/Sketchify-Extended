@@ -69,7 +69,7 @@ document.documentElement.classList.add("js");
       <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
     </symbol>
     <symbol id="i-heart" viewBox="0 0 24 24">
-      <path d="M12 20.2s-7.2-4.5-7.2-9.5A4.15 4.15 0 0 1 12 7.5a4.15 4.15 0 0 1 7.2 3.2c0 5-7.2 9.5-7.2 9.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M12 20.2s-7.2-4.5-7.2-9.5A4.15 4.15 0 0 1 12 7.5a4.15 4.15 0 0 1 7.2 3.2c0 5-7.2 9.5-7.2 9.5z" fill="var(--heart-fill, none)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
     </symbol>
     <symbol id="i-plus" viewBox="0 0 24 24">
       <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -98,6 +98,36 @@ document.documentElement.classList.add("js");
       <use href="#sk-pencil" transform="translate(44 130) rotate(-49) scale(.92)"/>
       <use href="#sk-pencil" transform="translate(8 100) rotate(-63) scale(.88)"/>
       <path d="M108 128c8-3 15-2 22 2" fill="none" stroke="#C77D83" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+    </symbol>
+
+    <symbol id="art-sketching" viewBox="0 0 160 160">
+      <rect x="30" y="28" width="76" height="98" rx="4" fill="#FFF9F4" stroke="#68465F" stroke-width="1.8"/>
+      <rect x="30" y="28" width="76" height="14" rx="4" fill="#F5E3E0" stroke="#68465F" stroke-width="1.6"/>
+      <path d="M42 23v9M54 23v9M66 23v9M78 23v9M90 23v9" stroke="#68465F" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="63" cy="77" r="18" fill="#F5E3E0" stroke="#68465F" stroke-width="1.4"/>
+      <path d="M50 83c4 4 10 6 16 5M54 89c5 3 11 3 16 1" fill="none" stroke="#C77D83" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M40 52h54M40 110h34" stroke="#68465F" stroke-width="1" stroke-linecap="round" opacity=".4"/>
+      <use href="#sk-pencil" transform="translate(66 132) rotate(-38) scale(.76)"/>
+      <path d="M26 132c9-4 17-3 24 2" fill="none" stroke="#C77D83" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+    </symbol>
+
+    <symbol id="art-watercolour" viewBox="0 0 160 160">
+      <path d="M30 78c-4-24 19-43 48-43 32 0 55 16 55 38 0 13-11 21-22 22-8 1-11 6-8 13 3 7-3 15-17 16-28 2-52-20-56-46z" fill="#FFF9F4" stroke="#68465F" stroke-width="1.8" stroke-linejoin="round"/>
+      <ellipse cx="95" cy="98" rx="7" ry="5.5" transform="rotate(-14 95 98)" fill="#FFF9F4" stroke="#68465F" stroke-width="1.5"/>
+      <circle cx="47" cy="65" r="7" fill="#F5E3E0" stroke="#68465F" stroke-width="1.2"/>
+      <circle cx="65" cy="52" r="7.5" fill="#E8C4C4" stroke="#68465F" stroke-width="1.2"/>
+      <circle cx="87" cy="49" r="7.5" fill="#C77D83" stroke="#68465F" stroke-width="1.2"/>
+      <circle cx="109" cy="57" r="7" fill="#68465F" stroke="#68465F" stroke-width="1.2"/>
+      <circle cx="118" cy="75" r="6" fill="#F0D8D4" stroke="#68465F" stroke-width="1.2"/>
+      <path d="M48 91c6-7 16-6 21 0 4 5-3 12-11 11-7-1-13-6-10-11z" fill="#F5E3E0" stroke="#C77D83" stroke-width="1.2" opacity=".9"/>
+      <g transform="rotate(38 92 84)">
+        <rect x="87" y="64" width="9" height="62" rx="4.5" fill="#E8C4C4" stroke="#68465F" stroke-width="1.6"/>
+        <rect x="85.5" y="53" width="12" height="11" rx="2" fill="#FFF9F4" stroke="#68465F" stroke-width="1.6"/>
+        <path d="M86 53c0-9 2.8-16 5.5-20 2.7 4 5.5 11 5.5 20z" fill="#C77D83" stroke="#68465F" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M89 39c1-2.5 2-3.8 2.5-5 .5 1.2 1.5 2.5 2.5 5-1.5 1.5-3.5 1.5-5 0z" fill="#68465F"/>
+      </g>
+      <circle cx="129" cy="36" r="2.6" fill="#C77D83" opacity=".75"/>
+      <path d="M29 128c8-3 15-2 22 2" fill="none" stroke="#C77D83" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
     </symbol>
 
     <symbol id="art-palette" viewBox="0 0 160 160">
@@ -221,7 +251,7 @@ document.documentElement.classList.add("js");
         <nav class="main-nav" aria-label="Primary">
           <a href="shop.html" data-nav="shop">Shop</a>
           <a href="shop.html?focus=starter">Starter kits</a>
-          <a href="index.html#journal">Journal</a>
+          <a href="shop.html#journal">Journal</a>
           <a href="index.html#about">About</a>
         </nav>
         <div class="header-actions">
@@ -250,7 +280,7 @@ document.documentElement.classList.add("js");
       <nav class="mobile-links" aria-label="Mobile">
         <a href="shop.html">Shop <span>01</span></a>
         <a href="shop.html?focus=starter">Starter kits <span>02</span></a>
-        <a href="index.html#journal">Journal <span>03</span></a>
+        <a href="shop.html#journal">Journal <span>03</span></a>
         <a href="index.html#about">About <span>04</span></a>
         <a href="login.html">Account <span>05</span></a>
       </nav>
@@ -286,38 +316,23 @@ document.documentElement.classList.add("js");
             <a class="brand" href="index.html" aria-label="Sketchify home">
               <span class="brand-type">Sketchify</span>
             </a>
-            <p>Tools and quiet guidance for a slower kind of making.</p>
+            <p>Tools and quiet guidance for<br>a slower kind of making.</p>
           </div>
-          <div class="footer-news">
-            <h3>Notes from the studio</h3>
-            <p>Occasional letters on new supplies, starter guides and small-batch restocks. No noise.</p>
-            <form class="news-form" data-newsletter>
-              <input type="email" required placeholder="Your email address" aria-label="Email address">
-              <button type="submit">Join <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
-            </form>
-          </div>
-        </div>
-        <div class="footer-cols">
-          <div class="footer-col">
-            <h4>Shop</h4>
-            <a href="shop.html">All supplies</a>
-            <a href="shop.html">Sketching</a>
-            <a href="shop.html">Watercolour</a>
-            <a href="shop.html?focus=starter">Starter kits</a>
-          </div>
-          <div class="footer-col">
-            <h4>Studio</h4>
-            <a href="index.html#journal">The journal</a>
-            <a href="index.html#starter">Starter guides</a>
-            <a href="index.html#about">Our story</a>
-            <a href="login.html">Creative profile</a>
-          </div>
-          <div class="footer-col">
-            <h4>Support</h4>
-            <a href="shop.html">Shipping &amp; returns</a>
-            <a href="shop.html">Order tracking</a>
-            <a href="shop.html">Questions</a>
-            <a href="login.html">Contact</a>
+          <div class="footer-cols">
+            <div class="footer-col">
+              <h4>Studio</h4>
+              <a href="shop.html#journal">The journal</a>
+              <a href="shop.html#starter">Starter guides</a>
+              <a href="index.html#about">Our story</a>
+              <a href="login.html">Creative profile</a>
+            </div>
+            <div class="footer-col">
+              <h4>Support</h4>
+              <a href="shop.html">Shipping &amp; returns</a>
+              <a href="shop.html">Order tracking</a>
+              <a href="shop.html">Questions</a>
+              <a href="login.html">Contact</a>
+            </div>
           </div>
         </div>
         <div class="footer-bottom">
@@ -329,7 +344,6 @@ document.documentElement.classList.add("js");
           <nav aria-label="Legal">
             <a href="#">Privacy</a>
             <a href="#">Terms</a>
-            <span>CSE 4123 &mdash; Software Engineering Lab</span>
           </nav>
         </div>
       </div>
@@ -424,10 +438,35 @@ document.documentElement.classList.add("js");
     });
   }
 
-  $$("[data-wish]").forEach((btn) => {
+  const WISH_KEY = "sketchify.wish";
+
+  function readWish() {
+    try {
+      const raw = localStorage.getItem(WISH_KEY);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch (err) {
+      return new Set();
+    }
+  }
+
+  function writeWish(set) {
+    try {
+      localStorage.setItem(WISH_KEY, JSON.stringify(Array.from(set)));
+    } catch (err) {
+      /* storage unavailable */
+    }
+  }
+
+  const savedWish = readWish();
+  $$("[data-wish]").forEach((btn, idx) => {
+    const key = btn.getAttribute("aria-label") || String(idx);
+    if (savedWish.has(key)) btn.setAttribute("aria-pressed", "true");
     btn.addEventListener("click", () => {
       const on = btn.getAttribute("aria-pressed") === "true";
       btn.setAttribute("aria-pressed", String(!on));
+      if (on) savedWish.delete(key);
+      else savedWish.add(key);
+      writeWish(savedWish);
       toast(on ? "Removed from your wishlist." : "Saved to your wishlist.");
     });
   });
@@ -835,5 +874,57 @@ document.documentElement.classList.add("js");
         toast("Front-end prototype — accounts will connect to the Java backend.");
       });
     });
+  }
+
+  /* -------------------------------------------------------
+     Home product shelf horizontal scroller
+     ------------------------------------------------------- */
+  const shelf = $("[data-shelf]");
+  if (shelf) {
+    const prevBtn = $("[data-shelf-prev]");
+    const nextBtn = $("[data-shelf-next]");
+    const track = $("[data-shelf-track]");
+    const thumb = $("[data-shelf-thumb]");
+
+    const syncShelf = () => {
+      const maxScroll = Math.max(0, shelf.scrollWidth - shelf.clientWidth);
+      if (prevBtn) prevBtn.disabled = shelf.scrollLeft <= 2;
+      if (nextBtn) nextBtn.disabled = shelf.scrollLeft >= maxScroll - 2;
+      if (thumb && shelf.scrollWidth > 0) {
+        const ratio = Math.min(1, shelf.clientWidth / shelf.scrollWidth);
+        const leftRatio = shelf.scrollLeft / shelf.scrollWidth;
+        thumb.style.width = (ratio * 100) + "%";
+        thumb.style.left = (leftRatio * 100) + "%";
+      }
+    };
+
+    const step = () => {
+      const card = $(".product-card", shelf);
+      const gap = parseFloat(getComputedStyle(shelf).columnGap || getComputedStyle(shelf).gap) || 24;
+      return (card ? card.getBoundingClientRect().width : 360) + gap;
+    };
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        shelf.scrollBy({ left: -step(), behavior: "smooth" });
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        shelf.scrollBy({ left: step(), behavior: "smooth" });
+      });
+    }
+    if (track) {
+      track.addEventListener("click", (e) => {
+        const rect = track.getBoundingClientRect();
+        const clickRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const maxScroll = shelf.scrollWidth - shelf.clientWidth;
+        shelf.scrollTo({ left: clickRatio * maxScroll, behavior: "smooth" });
+      });
+    }
+
+    shelf.addEventListener("scroll", syncShelf, { passive: true });
+    window.addEventListener("resize", syncShelf);
+    syncShelf();
   }
 })();
