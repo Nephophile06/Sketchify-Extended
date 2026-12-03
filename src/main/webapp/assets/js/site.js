@@ -44,6 +44,9 @@ document.documentElement.classList.add("js");
     <symbol id="i-arrow-up-right" viewBox="0 0 24 24">
       <path d="M7 17L17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24">
+      <path d="M12 20V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
     <symbol id="i-chevron-right" viewBox="0 0 24 24">
       <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
@@ -238,7 +241,7 @@ document.documentElement.classList.add("js");
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="announce" role="note">
       <strong>Complimentary delivery</strong> over Tk. 2,500 &middot; hand-wrapped in Dhaka
-      <a href="shop.html">Shop</a>
+      <a href="shop.html">Collection</a>
     </div>
     <header class="site-header">
       <div class="wrap header-inner">
@@ -249,10 +252,10 @@ document.documentElement.classList.add("js");
           <img src="assets/img/logo.png" alt="Sketchify" width="720" height="310">
         </a>
         <nav class="main-nav" aria-label="Primary">
-          <a href="shop.html" data-nav="shop">Shop</a>
+          <a href="shop.html" data-nav="shop">Collection</a>
           <a href="shop.html?focus=starter">Starter kits</a>
-          <a href="shop.html#journal">Journal</a>
-          <a href="index.html#about">About</a>
+          <a href="about.html#journal">Journal</a>
+          <a href="about.html" data-nav="about">About</a>
         </nav>
         <div class="header-actions">
           <button class="icon-btn" data-search-open aria-label="Search products">
@@ -278,10 +281,10 @@ document.documentElement.classList.add("js");
         </button>
       </div>
       <nav class="mobile-links" aria-label="Mobile">
-        <a href="shop.html">Shop <span>01</span></a>
+        <a href="shop.html">Collection <span>01</span></a>
         <a href="shop.html?focus=starter">Starter kits <span>02</span></a>
-        <a href="shop.html#journal">Journal <span>03</span></a>
-        <a href="index.html#about">About <span>04</span></a>
+        <a href="about.html#journal">Journal <span>03</span></a>
+        <a href="about.html">About <span>04</span></a>
         <a href="login.html">Account <span>05</span></a>
       </nav>
       <div class="mobile-menu-foot">
@@ -316,14 +319,15 @@ document.documentElement.classList.add("js");
             <a class="brand" href="index.html" aria-label="Sketchify home">
               <span class="brand-type">Sketchify</span>
             </a>
-            <p>Tools and quiet guidance for<br>a slower kind of making.</p>
+            <p class="footer-tagline">Tools and quiet guidance for a slower kind of making.</p>
+            <p class="footer-meta">Stationery &amp; art supplies &middot; Dhaka, Bangladesh</p>
           </div>
           <div class="footer-cols">
             <div class="footer-col">
               <h4>Studio</h4>
-              <a href="shop.html#journal">The journal</a>
-              <a href="shop.html#starter">Starter guides</a>
-              <a href="index.html#about">Our story</a>
+              <a href="about.html#journal">The journal</a>
+              <a href="about.html#starter">Starter guides</a>
+              <a href="about.html">Our story</a>
               <a href="login.html">Creative profile</a>
             </div>
             <div class="footer-col">
@@ -336,15 +340,17 @@ document.documentElement.classList.add("js");
           </div>
         </div>
         <div class="footer-bottom">
-          <p>&copy; ${new Date().getFullYear()} Sketchify &middot; Dhaka, Bangladesh</p>
-          <div class="palette-dots" aria-hidden="true">
-            <i style="background:#FFF9F4"></i><i style="background:#F5E3E0"></i>
-            <i style="background:#C77D83"></i><i style="background:#68465F"></i>
+          <p>&copy; ${new Date().getFullYear()} Sketchify</p>
+          <div class="footer-bottom-end">
+            <a class="footer-top-link" href="#main">
+              Back to top
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+            </a>
+            <nav aria-label="Legal">
+              <a href="#">Privacy</a>
+              <a href="#">Terms</a>
+            </nav>
           </div>
-          <nav aria-label="Legal">
-            <a href="#">Privacy</a>
-            <a href="#">Terms</a>
-          </nav>
         </div>
       </div>
     </footer>`;
@@ -360,8 +366,8 @@ document.documentElement.classList.add("js");
   if (footerHost) footerHost.innerHTML = footerHTML;
 
   const page = document.body.dataset.page;
-  if (page === "shop") {
-    const link = $('[data-nav="shop"]');
+  if (page === "shop" || page === "about") {
+    const link = $(`[data-nav="${page}"]`);
     if (link) link.setAttribute("aria-current", "page");
   }
 
@@ -432,7 +438,7 @@ document.documentElement.classList.add("js");
       const n = readBag();
       toast(
         n === 0
-          ? "Your bag is empty — add something from the shop."
+          ? "Your bag is empty — add something from the collection."
           : "Your bag holds " + n + (n === 1 ? " piece" : " pieces") + ". Checkout arrives with the Java build."
       );
     });
@@ -593,6 +599,110 @@ document.documentElement.classList.add("js");
   }
 
   /* -------------------------------------------------------
+     Shop hero stacked photo deck (Instagram-style cycle)
+     ------------------------------------------------------- */
+  const deckEl = $("[data-deck]");
+  if (deckEl) {
+    const wrapEl = $("[data-deck-wrap]");
+    const deckCards = $$(".deck-card", deckEl);
+    const statusEl = $("[data-deck-status]");
+    const prevDeck = $("[data-deck-prev]");
+    const nextDeck = $("[data-deck-next]");
+    const total = deckCards.length;
+    let activeIdx = 0;
+    let locked = false;
+    let timer = null;
+
+    function syncDeck() {
+      deckCards.forEach((card, i) => {
+        const offset = (i - activeIdx + total) % total;
+        card.dataset.pos = offset <= 3 ? String(offset) : "rest";
+      });
+      if (statusEl) {
+        statusEl.textContent =
+          String(activeIdx + 1).padStart(2, "0") +
+          " / " +
+          String(total).padStart(2, "0");
+      }
+    }
+
+    function advanceDeck(dir = 1) {
+      if (locked || total < 2) return;
+      locked = true;
+      const topCard = deckCards[activeIdx];
+      topCard.classList.add("is-leaving");
+      activeIdx = (activeIdx + dir + total) % total;
+      syncDeck();
+      window.setTimeout(() => {
+        topCard.classList.remove("is-leaving");
+        locked = false;
+      }, 440);
+    }
+
+    function startAuto() {
+      stopAuto();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      timer = window.setInterval(() => advanceDeck(1), 4000);
+    }
+
+    function stopAuto() {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    let startX = null;
+    deckEl.addEventListener("pointerdown", (e) => {
+      startX = e.clientX;
+    });
+    deckEl.addEventListener("pointerup", (e) => {
+      if (startX === null) return;
+      const dx = e.clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 28) {
+        advanceDeck(dx < 0 ? 1 : -1);
+      } else {
+        advanceDeck(1);
+      }
+      startAuto();
+    });
+
+    deckEl.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        advanceDeck(1);
+        startAuto();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        advanceDeck(-1);
+        startAuto();
+      }
+    });
+
+    if (prevDeck) {
+      prevDeck.addEventListener("click", () => {
+        advanceDeck(-1);
+        startAuto();
+      });
+    }
+    if (nextDeck) {
+      nextDeck.addEventListener("click", () => {
+        advanceDeck(1);
+        startAuto();
+      });
+    }
+
+    if (wrapEl) {
+      wrapEl.addEventListener("mouseenter", stopAuto);
+      wrapEl.addEventListener("mouseleave", startAuto);
+    }
+
+    syncDeck();
+    startAuto();
+  }
+
+  /* -------------------------------------------------------
      Shop: filters, sort, pagination
      ------------------------------------------------------- */
   const grid = $("[data-grid]");
@@ -608,11 +718,15 @@ document.documentElement.classList.add("js");
 
   if (grid) {
     const cards = $$(".product-card", grid);
-    const perPage = 6;
+    const perPage = 9;
     const countEl = $("[data-count]");
     const emptyEl = $("[data-empty]");
     const pagination = $("[data-pagination]");
-    const sortEl = $("[data-sort]");
+    const sortBox = $("[data-sort-box]");
+    const sortBtn = $("[data-sort-btn]");
+    const sortValEl = $("[data-sort-val]");
+    const sortMenu = $("[data-sort-menu]");
+    const sortOpts = $$("[data-sort-opt]");
     const sidebar = $("[data-filters]");
     const overlay = $("[data-filters-overlay]");
 
@@ -636,10 +750,10 @@ document.documentElement.classList.add("js");
       const price = Number(card.dataset.price);
       if (state.cats.size && !state.cats.has(card.dataset.category)) return false;
       if (state.level !== "all" && card.dataset.level !== state.level) return false;
-      if (state.price === "under" && price >= 1000) return false;
-      if (state.price === "mid" && (price < 1000 || price > 2500)) return false;
-      if (state.price === "high" && (price <= 2500 || price > 5000)) return false;
-      if (state.price === "over" && price <= 5000) return false;
+      if (state.price === "under" && price >= 500) return false;
+      if (state.price === "mid" && (price < 500 || price > 1000)) return false;
+      if (state.price === "high" && (price <= 1000 || price > 2000)) return false;
+      if (state.price === "over" && price <= 2000) return false;
       if (state.stock && card.dataset.stock !== "true") return false;
       if (state.q && !card.dataset.name.includes(state.q)) return false;
       return true;
@@ -759,11 +873,43 @@ document.documentElement.classList.add("js");
       });
     }
 
-    if (sortEl) {
-      sortEl.addEventListener("change", () => {
-        state.sort = sortEl.value;
-        state.page = 1;
-        render();
+    function setSortUI(val) {
+      state.sort = val;
+      sortOpts.forEach((opt) => {
+        const active = opt.dataset.sortOpt === val;
+        opt.classList.toggle("is-selected", active);
+        opt.setAttribute("aria-selected", active ? "true" : "false");
+        if (active && sortValEl) sortValEl.textContent = opt.textContent.trim();
+      });
+    }
+
+    function toggleSortMenu(open) {
+      if (!sortMenu || !sortBtn) return;
+      sortMenu.hidden = !open;
+      sortBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    if (sortBtn && sortMenu) {
+      sortBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleSortMenu(sortMenu.hidden);
+      });
+
+      sortOpts.forEach((opt) => {
+        opt.addEventListener("click", () => {
+          setSortUI(opt.dataset.sortOpt);
+          state.page = 1;
+          toggleSortMenu(false);
+          render();
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (sortBox && !sortBox.contains(e.target)) toggleSortMenu(false);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") toggleSortMenu(false);
       });
     }
 
@@ -778,10 +924,8 @@ document.documentElement.classList.add("js");
       levelInputs.forEach((i) => (i.checked = i.value === "all"));
       priceInputs.forEach((i) => (i.checked = i.value === "all"));
       if (stockInput) stockInput.checked = false;
-      if (sortEl) {
-        state.sort = "featured";
-        sortEl.value = "featured";
-      }
+      setSortUI("featured");
+      toggleSortMenu(false);
       if (window.history.replaceState) {
         window.history.replaceState(null, "", window.location.pathname);
       }
@@ -807,13 +951,14 @@ document.documentElement.classList.add("js");
 
     const focus = params.get("focus");
     if (focus === "starter") {
-      const kit = cards.find((c) => c.dataset.category === "journaling");
+      const kit = cards.find((c) => c.dataset.starter === "true") || cards.find((c) => c.dataset.category === "journaling");
       if (kit) {
         cards.forEach((c) => (c.hidden = c !== kit));
         if (countEl) countEl.textContent = "1";
         if (pagination) pagination.hidden = true;
         if (emptyEl) emptyEl.hidden = true;
-        toast("Showing the Everyday Journaling starter kit.");
+        const kitTitle = kit.querySelector("h3") ? kit.querySelector("h3").textContent.trim() : "starter kit";
+        toast("Showing the " + kitTitle + ".");
       }
     } else {
       render();
