@@ -97,9 +97,9 @@ The interface uses a warm, editorial five-color palette: cream surfaces, blush c
 
 ### Typography
 
-- **Display & editorial serif:** **Crimson Text** (Regular, Italic, SemiBold, Bold) — brand wordmark, hero taglines, section headings, journal articles, and usage-guide titles.
-- **UI & body sans-serif:** **Guyot Sans** (Light, Regular, Italic, SemiBold) — navigation, product descriptions, buttons, forms, reviews, and general UI text.
-- **Numerals & data sans-serif:** **Karol Sans** (Regular, Book, SemiBold) — prices, stock counts, cart totals, order IDs, invoices, and admin dashboard metrics.
+- **Footer wordmark:** **Style Script** (Regular) — `Sketchify` wordmark in the footer.
+- **Display & editorial serif:** **Crimson Text** (Regular, Italic, SemiBold, Bold) — hero taglines, section headings, journal articles, and usage-guide titles.
+- **UI, body & numerals sans-serif:** **Source Sans 3** (Light, Regular, Italic, SemiBold, Bold) — navigation, product descriptions, buttons, forms, reviews, pricing, stock counts, cart totals, invoices, and admin dashboard metrics.
 
 ## Non-functional targets
 
