@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Start here — Sketchify</title>
+  <meta name="description" content="A first-page guide to Sketchify starter sets: three beginner routes, what each set makes, and the pieces we would hand a friend who is just beginning.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Source+Sans+3:ital,wght@0,300..700;1,300..600&amp;family=Style+Script&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/site.js" defer></script>
+  <style>
+    /* Start-here page only — scoped so no other page changes */
+    .start-hero {
+      background:
+        radial-gradient(58% 90% at 84% 4%, rgba(199, 125, 131, 0.18) 0%, rgba(199, 125, 131, 0) 62%),
+        radial-gradient(40% 70% at 4% 100%, rgba(255, 253, 250, 0.9) 0%, rgba(255, 253, 250, 0) 70%),
+        var(--cream);
+      border-bottom: 1px solid var(--line);
+      padding-block: clamp(30px, 4vw, 48px) clamp(48px, 5.5vw, 78px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .start-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.78fr);
+      gap: clamp(36px, 5vw, 76px);
+      align-items: center;
+    }
+
+    .start-hero .crumbs {
+      margin-bottom: clamp(26px, 3vw, 42px);
+    }
+
+    .start-hero h1 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(54px, 7.2vw, 104px);
+      line-height: 0.94;
+      letter-spacing: -0.03em;
+      color: var(--plum);
+      margin-bottom: 22px;
+    }
+
+    .start-hero h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--rose-deep);
+    }
+
+    .start-lede {
+      max-width: 47ch;
+      font-size: 16.5px;
+      line-height: 1.7;
+      color: #6f5665;
+    }
+
+    .start-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 28px;
+      margin-top: 30px;
+    }
+
+    .start-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px 44px;
+      margin-top: 38px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .start-facts div {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .start-facts strong {
+      font-family: var(--font-data);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--plum);
+    }
+
+    .start-facts span {
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .start-hero-figure {
+      position: relative;
+      margin: 0;
+      width: min(100%, 420px);
+      justify-self: end;
+    }
+
+    .start-hero-figure img {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: auto;
+      box-shadow: 0 26px 50px rgba(82, 52, 73, 0.16);
+      transform: rotate(-1.3deg);
+      transition: transform 0.7s var(--ease), box-shadow 0.7s var(--ease);
+    }
+
+    .start-hero-figure:hover img {
+      transform: rotate(0deg) translateY(-4px);
+      box-shadow: 0 32px 58px rgba(82, 52, 73, 0.2);
+    }
+
+    .start-media-note {
+      position: absolute;
+      z-index: 3;
+      font-family: var(--font-logo);
+      font-size: clamp(22px, 2vw, 30px);
+      line-height: 1;
+      color: var(--rose-deep);
+      pointer-events: none;
+    }
+
+    .start-hero-figure .start-media-note {
+      top: -18px;
+      left: -4px;
+      transform: rotate(-3deg);
+    }
+
+    .start-hero-figure figcaption {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 24px;
+      font-family: var(--font-data);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .start-float {
+      position: absolute;
+      z-index: 2;
+      left: -34px;
+      bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 15px 15px 15px 20px;
+      background: var(--cream);
+      border: 1px solid var(--line);
+      box-shadow: 0 0 0 5px rgba(255, 249, 244, 0.5), 0 22px 46px rgba(82, 52, 73, 0.13);
+      transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
+    }
+
+    .start-float:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 0 0 5px rgba(255, 249, 244, 0.5), 0 26px 54px rgba(82, 52, 73, 0.18);
+    }
+
+    .start-float-tag {
+      font-family: var(--font-data);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--rose-deep);
+      padding-right: 16px;
+      border-right: 1px solid var(--line);
+    }
+
+    .start-float strong {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 1.15;
+      color: var(--plum);
+    }
+
+    .start-float small {
+      font-family: var(--font-data);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .start-float-go {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--plum);
+      transition: background 0.35s var(--ease), color 0.35s var(--ease), border-color 0.35s var(--ease);
+    }
+
+    .start-float:hover .start-float-go {
+      background: var(--plum);
+      border-color: var(--plum);
+      color: var(--cream);
+    }
+
+    .start-float-go svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .start-section {
+      padding-block: clamp(54px, 6vw, 88px);
+    }
+
+    .start-principles {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .start-principles-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(34px, 5vw, 84px);
+      align-items: start;
+    }
+
+    .start-principles h2,
+    .start-anatomy h2,
+    .start-week h2 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(34px, 3.6vw, 52px);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: var(--plum);
+      margin-bottom: 18px;
+    }
+
+    .start-principles-copy p {
+      max-width: 40ch;
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: #6f5665;
+    }
+
+    .start-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .start-list li {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 18px;
+      padding-block: 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .start-list li:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .start-list .n {
+      font-family: var(--font-display);
+      font-size: 22px;
+      line-height: 1;
+      color: var(--rose-deep);
+      padding-top: 4px;
+    }
+
+    .start-list h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 23px;
+      line-height: 1.15;
+      color: var(--plum);
+      margin-bottom: 6px;
+    }
+
+    .start-list p {
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: var(--muted);
+    }
+
+    .start-routes .section-head {
+      margin-bottom: clamp(26px, 3vw, 40px);
+    }
+
+    .start-route {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: clamp(28px, 4.5vw, 64px);
+      align-items: center;
+      padding-block: clamp(34px, 4vw, 54px);
+      border-top: 1px solid var(--line);
+    }
+
+    .start-route--flip .start-route-media {
+      order: 2;
+    }
+
+    .start-route-media {
+      position: relative;
+      margin: 0;
+    }
+
+    .start-route-media > img {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      box-shadow: 0 22px 44px rgba(82, 52, 73, 0.14);
+      transition: transform 0.7s var(--ease), box-shadow 0.7s var(--ease);
+    }
+
+    .start-route-media:hover > img {
+      transform: translateY(-4px);
+      box-shadow: 0 28px 54px rgba(82, 52, 73, 0.18);
+    }
+
+    .start-route-media .start-media-note {
+      top: -20px;
+      right: 6px;
+      transform: rotate(2.5deg);
+    }
+
+    .start-route--flip .start-route-media .start-media-note {
+      right: auto;
+      left: 6px;
+      transform: rotate(-2.5deg);
+    }
+
+    .start-route-detail {
+      position: absolute;
+      z-index: 2;
+      right: -24px;
+      bottom: -22px;
+      width: 40%;
+      aspect-ratio: 1;
+      box-shadow: 0 18px 38px rgba(82, 52, 73, 0.2);
+      transform: rotate(2.6deg);
+      transition: transform 0.7s var(--ease);
+    }
+
+    .start-route--flip .start-route-detail {
+      right: auto;
+      left: -24px;
+      transform: rotate(-2.6deg);
+    }
+
+    .start-route-media:hover .start-route-detail {
+      transform: rotate(0.6deg) translateY(-5px);
+    }
+
+    .start-route--flip .start-route-media:hover .start-route-detail {
+      transform: rotate(-0.6deg) translateY(-5px);
+    }
+
+    .start-route-detail img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .start-route-copy .eyebrow {
+      margin-bottom: 14px;
+    }
+
+    .start-route-copy h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(30px, 3.1vw, 44px);
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      color: var(--plum);
+      margin-bottom: 14px;
+    }
+
+    .start-route-copy > p {
+      max-width: 52ch;
+      font-size: 15px;
+      line-height: 1.7;
+      color: #6f5665;
+    }
+
+    .start-route-meta {
+      margin-top: 16px;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .start-route-list {
+      list-style: none;
+      margin: 22px 0 0;
+      padding: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .start-route-list a {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-block: 11px;
+      border-bottom: 1px solid var(--line);
+      transition: background 0.3s var(--ease);
+    }
+
+    .start-route-list a:hover {
+      background: rgba(245, 227, 224, 0.45);
+    }
+
+    .start-route-list img {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      flex: none;
+    }
+
+    .start-route-list .t {
+      flex: 1;
+      font-size: 14.5px;
+      line-height: 1.3;
+      color: var(--plum);
+    }
+
+    .start-route-list .p {
+      font-family: var(--font-data);
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .start-anatomy {
+      background: var(--blush);
+      border-block: 1px solid var(--line);
+    }
+
+    .start-anatomy-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(32px, 5vw, 76px);
+      align-items: center;
+    }
+
+    .start-anatomy figure {
+      margin: 0;
+    }
+
+    .start-anatomy figure img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: var(--cream);
+    }
+
+    .start-anatomy figcaption {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 12px;
+      font-family: var(--font-data);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .start-bill {
+      list-style: none;
+      margin: 26px 0 0;
+      padding: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .start-bill li {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding-block: 13px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14.5px;
+      line-height: 1.4;
+      color: #5d4553;
+    }
+
+    .start-bill .p {
+      font-family: var(--font-data);
+      white-space: nowrap;
+      color: var(--plum);
+    }
+
+    .start-bill-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 18px;
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .start-bill-total strong {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 28px;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--plum);
+    }
+
+    .start-anatomy-note {
+      margin-top: 18px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #6f5665;
+      max-width: 52ch;
+    }
+
+    .start-anatomy-note a {
+      color: var(--rose-deep);
+      border-bottom: 1px solid currentColor;
+    }
+
+    .start-week-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(16px, 2vw, 24px);
+      margin-top: 30px;
+    }
+
+    .start-week article {
+      display: flex;
+      flex-direction: column;
+      padding: 26px 24px;
+      border: 1px solid var(--line);
+      background: var(--cream);
+    }
+
+    .start-day {
+      font-family: var(--font-data);
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--rose-deep);
+    }
+
+    .start-week h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 24px;
+      line-height: 1.15;
+      color: var(--plum);
+      margin: 12px 0 8px;
+    }
+
+    .start-week p {
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: var(--muted);
+    }
+
+    .start-week .meta {
+      margin-top: auto;
+      padding-top: 20px;
+      font-family: var(--font-data);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted-light);
+    }
+
+    .start-shelf {
+      background: var(--cream-deep);
+      border-top: 1px solid var(--line);
+    }
+
+    .start-picks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(24px, 3vw, 38px) clamp(18px, 2.4vw, 30px);
+    }
+
+    .start-pick {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .start-pick-img {
+      display: block;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--blush);
+    }
+
+    .start-pick-img img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s var(--ease-slow);
+    }
+
+    .start-pick:hover .start-pick-img img {
+      transform: scale(1.04);
+    }
+
+    .start-pick-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding-top: 14px;
+    }
+
+    .start-pick .kicker {
+      font-size: 10.5px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .start-pick h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 21.5px;
+      line-height: 1.18;
+      color: var(--plum);
+      margin-bottom: 6px;
+    }
+
+    .start-pick h3 a {
+      transition: color 0.3s;
+    }
+
+    .start-pick h3 a:hover {
+      color: var(--rose-deep);
+    }
+
+    .start-pick .why {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .start-pick .foot {
+      margin-top: auto;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .start-view {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--rose-deep);
+      transition: color 0.3s;
+    }
+
+    .start-view svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .start-view:hover {
+      color: var(--plum);
+    }
+
+    .start-cta {
+      background: var(--cream);
+      padding-block: clamp(52px, 6.5vw, 92px);
+    }
+
+    .start-cta-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 36px;
+      flex-wrap: wrap;
+      padding: clamp(30px, 4.5vw, 58px);
+      background: var(--blush);
+      border: 1px solid var(--line);
+    }
+
+    .start-cta .eyebrow {
+      margin-bottom: 14px;
+    }
+
+    .start-cta h2 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(32px, 4vw, 54px);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: var(--plum);
+      max-width: 20ch;
+    }
+
+    .start-cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 26px;
+    }
+
+    .start-cta .btn {
+      background: var(--rose);
+      color: var(--cream);
+    }
+
+    .start-cta .btn:hover {
+      background: var(--plum);
+    }
+
+    @media (max-width: 980px) {
+      .start-hero-grid,
+      .start-principles-grid,
+      .start-anatomy-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .start-hero-figure {
+        justify-self: start;
+        width: min(100%, 460px);
+      }
+
+      .start-route {
+        grid-template-columns: 1fr;
+        gap: 26px;
+      }
+
+      .start-route--flip .start-route-media {
+        order: 0;
+      }
+
+      .start-week-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .start-picks {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .start-hero h1 {
+        font-size: clamp(46px, 13vw, 66px);
+      }
+
+      .start-media-note {
+        font-size: 22px;
+      }
+
+      .start-hero-figure .start-media-note {
+        top: -15px;
+      }
+
+      .start-route-media .start-media-note {
+        top: -16px;
+      }
+
+      .start-route-detail {
+        right: -12px;
+        bottom: -14px;
+        width: 46%;
+      }
+
+      .start-route--flip .start-route-detail {
+        left: -12px;
+      }
+
+      .start-float {
+        position: relative;
+        z-index: 2;
+        left: 0;
+        margin-top: 14px;
+        width: fit-content;
+      }
+
+      .start-hero-figure figcaption {
+        display: none;
+      }
+
+      .start-picks {
+        grid-template-columns: 1fr;
+      }
+
+      .start-actions {
+        align-items: flex-start;
+      }
+
+      .start-bill li {
+        font-size: 13.5px;
+      }
+    }
+  </style>
+</head>
+<body data-page="starter">
+  <div data-site-header></div>
+
+  <main id="main">
+    <header class="start-hero">
+      <div class="wrap start-hero-grid">
+        <div class="start-hero-copy">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="index.html">Home</a>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+            <span>Start here</span>
+          </nav>
+
+          <p class="eyebrow">The first-page guide</p>
+          <h1>Start here,<br><em>not everywhere.</em></h1>
+          <p class="start-lede">A first set doesn't need to be big. It needs to be honest — paper that takes a mark, tools that behave, and just enough range to make something you'd keep. Three routes in, chosen the way we'd choose for a friend.</p>
+
+          <div class="start-actions">
+            <a class="btn btn-primary" href="#routes">Choose a route
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
+            <a class="link-arrow" href="#shelf">See the starter shelf
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
+          </div>
+
+          <div class="start-facts">
+            <div><strong>3 routes</strong><span>Draw, keep, letter</span></div>
+            <div><strong>9 picks</strong><span>All beginner-tested</span></div>
+            <div><strong>From Tk. 140</strong><span>No big first spend</span></div>
+          </div>
+        </div>
+
+        <figure class="start-hero-figure">
+          <span class="start-media-note">the first set</span>
+          <img src="assets/img/products/pocket-sketch-kit.jpg" width="600" height="600" alt="Blush plaid zip case open with pencils, an eraser and a small sketchbook." fetchpriority="high">
+          <figcaption><span>Fig. 01 — The first set</span><span>Pocket Sketch Kit</span></figcaption>
+          <a class="start-float" href="shop.html?q=pocket%20sketch%20kit">
+            <span class="start-float-tag">No. 01</span>
+            <span><strong>Pocket Sketch Kit</strong><small>Tk. 850 · Blush plaid</small></span>
+            <span class="start-float-go"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
+          </a>
+        </figure>
+      </div>
+    </header>
+
+    <section class="start-section start-principles">
+      <div class="wrap start-principles-grid">
+        <div class="start-principles-copy">
+          <p class="eyebrow">Why a set, not a haul</p>
+          <h2>Fewer tools. More first pages.</h2>
+          <p>The fastest way to stop making is to own twelve things you don't understand. A starter set is a short sentence — this paper, this pencil, this eraser. Learn the sentence first, then add words.</p>
+        </div>
+
+        <ol class="start-list">
+          <li>
+            <span class="n">01</span>
+            <div>
+              <h3>Buy for the first ten pages</h3>
+              <p>One sketchbook you aren't afraid to ruin beats five you're saving for later.</p>
+            </div>
+          </li>
+          <li>
+            <span class="n">02</span>
+            <div>
+              <h3>Pair tools, not categories</h3>
+              <p>Every set here is chosen so the pieces work together — no bleed-through, no fighting the paper.</p>
+            </div>
+          </li>
+          <li>
+            <span class="n">03</span>
+            <div>
+              <h3>Leave room to grow</h3>
+              <p>Start in the middle of the range. Upgrade when a tool asks you to, not when a trend does.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="start-section start-routes" id="routes">
+      <div class="wrap">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">Three routes in</p>
+            <h2>Pick the work you want to make.</h2>
+          </div>
+          <a class="link-arrow section-link" href="shop.html">All supplies
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </a>
+        </header>
+
+        <article class="start-route">
+          <figure class="start-route-media">
+            <span class="start-media-note">the draw kit</span>
+            <img src="assets/img/products/mechanical-pencils.jpg" width="736" height="736" alt="Two Mono Graph mechanical pencils in cream and graphite on a pale desk.">
+            <span class="start-route-detail" aria-hidden="true"><img src="assets/img/products/bachmore-sketchbook.jpg" width="736" height="892" alt=""></span>
+          </figure>
+          <div class="start-route-copy">
+            <p class="eyebrow">Route 01 — Draw</p>
+            <h3>Learn to see before you learn to shade.</h3>
+            <p>A soft pencil, a patient eraser and paper with a little tooth. This route is about looking longer, not drawing faster — the shading takes care of itself once the shapes are honest.</p>
+            <p class="start-route-meta">What you'll make · value scales, object studies, one still life you don't erase</p>
+            <ul class="start-route-list">
+              <li>
+                <a href="shop.html?q=bachmore">
+                  <img src="assets/img/products/bachmore-sketchbook.jpg" width="736" height="892" alt="Bachmore top-spiral sketchbook on a wooden table.">
+                  <span class="t">Bachmore Top-Spiral Sketch Book — 100 sheets</span>
+                  <span class="p">Tk. 780</span>
+                </a>
+              </li>
+              <li>
+                <a href="shop.html?q=mono%20graph">
+                  <img src="assets/img/products/mechanical-pencils.jpg" width="736" height="736" alt="Mono Graph mechanical pencils.">
+                  <span class="t">Mono Graph Mechanical Pencils — Set of 2</span>
+                  <span class="p">Tk. 450</span>
+                </a>
+              </li>
+              <li>
+                <a href="shop.html?q=hedera">
+                  <img src="assets/img/products/hedera-eraser.jpg" width="500" height="500" alt="Hedera Japanese plastic eraser.">
+                  <span class="t">Hedera Japanese Plastic Eraser</span>
+                  <span class="p">Tk. 140</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="start-route start-route--flip">
+          <figure class="start-route-media">
+            <span class="start-media-note">the keep kit</span>
+            <img src="assets/img/products/yunnan-journal.jpg" width="736" height="736" alt="Yunnan illustrated hardcover journal with a floral cover.">
+            <span class="start-route-detail" aria-hidden="true"><img src="assets/img/products/washi-tape.jpg" width="559" height="560" alt=""></span>
+          </figure>
+          <div class="start-route-copy">
+            <p class="eyebrow">Route 02 — Keep</p>
+            <h3>A page a day, finished badly.</h3>
+            <p>Journaling is the lowest-pressure way to use your hands. A dated page, a strip of tape, a pen that doesn't smudge — that's the whole practice. The pages get better because you kept them, not because you tried harder.</p>
+            <p class="start-route-meta">What you'll make · daily spreads, ticket stubs, a page you don't overthink</p>
+            <ul class="start-route-list">
+              <li>
+                <a href="shop.html?q=yunnan">
+                  <img src="assets/img/products/yunnan-journal.jpg" width="736" height="736" alt="Yunnan illustrated hardcover journal.">
+                  <span class="t">Yunnan Illustrated Hardcover Journal</span>
+                  <span class="p">Tk. 850</span>
+                </a>
+              </li>
+              <li>
+                <a href="shop.html?q=scalloped">
+                  <img src="assets/img/products/washi-tape.jpg" width="559" height="560" alt="Scalloped bow washi tape in blue, rose and plum.">
+                  <span class="t">Scalloped Bow Washi Tape — Set of 3</span>
+                  <span class="p">Tk. 380</span>
+                </a>
+              </li>
+              <li>
+                <a href="shop.html?q=pastel%20gel">
+                  <img src="assets/img/products/pastel-gel-pens.jpg" width="736" height="980" alt="Pastel gel pens arranged on a pale surface.">
+                  <span class="t">Pastel Gel Pens — Set of 8</span>
+                  <span class="p">Tk. 580</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="start-route">
+          <figure class="start-route-media">
+            <span class="start-media-note">the letter kit</span>
+            <img src="assets/img/products/brush-pen-set.jpg" width="736" height="980" alt="Watercolour brush pens in a pastel case, tips fanned.">
+            <span class="start-route-detail" aria-hidden="true"><img src="assets/img/products/fineliner-set.jpg" width="720" height="720" alt=""></span>
+          </figure>
+          <div class="start-route-copy">
+            <p class="eyebrow">Route 03 — Letter</p>
+            <h3>Drills first. Flourishes later.</h3>
+            <p>Lettering rewards repetition more than talent. Start with one fineliner, one brush pen and paper smooth enough to forgive a wobble. The first alphabet will be ugly. The fourth will be yours.</p>
+            <p class="start-route-meta">What you'll make · alphabet drills, gift tags, a quote worth framing</p>
+            <ul class="start-route-list">
+              <li>
+                <a href="shop.html?q=fineliners">
+                  <img src="assets/img/products/fineliner-set.jpg" width="720" height="720" alt="Waterproof pigment fineliners in a row.">
+                  <span class="t">Waterproof Pigment Fineliners — Set of 6</span>
+                  <span class="p">Tk. 680</span>
+                </a>
+              </li>
+              <li>
+                <a href="shop.html?q=brush%20pens">
+                  <img src="assets/img/products/brush-pen-set.jpg" width="736" height="980" alt="Watercolour brush pens.">
+                  <span class="t">Watercolour Brush Pens — Set of 48</span>
+                  <span class="p">Tk. 1,650</span>
+                </a>
+              </li>
+              <li>
+                <a href="shop.html?q=ohuhu">
+                  <img src="assets/img/products/ohuhu-pad.jpg" width="736" height="736" alt="Ohuhu cotton watercolour pad.">
+                  <span class="t">Ohuhu Wailua Cotton Watercolour Pad — A4</span>
+                  <span class="p">Tk. 1,450</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="start-section start-anatomy" id="anatomy">
+      <div class="wrap start-anatomy-grid">
+        <figure>
+          <img src="assets/img/products/bachmore-sketchbook.jpg" width="736" height="892" alt="Bachmore top-spiral sketchbook open to a clean page on a wooden desk.">
+          <figcaption><span>Fig. 02 — The everyday sketch set</span><span>Tk. 1,550</span></figcaption>
+        </figure>
+
+        <div>
+          <p class="eyebrow">What's inside</p>
+          <h2>The everyday sketch set, itemised.</h2>
+          <p class="start-anatomy-note">Four pieces, no filler. This is the set we'd put in a friend's hands on their first afternoon — and the one most of us still reach for years later.</p>
+
+          <ul class="start-bill">
+            <li><span>Bachmore Top-Spiral Sketch Book — 100 sheets</span><span class="p">Tk. 780</span></li>
+            <li><span>Mono Graph Mechanical Pencils — Set of 2</span><span class="p">Tk. 450</span></li>
+            <li><span>Hedera Japanese Plastic Eraser</span><span class="p">Tk. 140</span></li>
+            <li><span>Minimalist Pocket Sharpener — Cream</span><span class="p">Tk. 180</span></li>
+          </ul>
+          <p class="start-bill-total"><span>Set total</span><strong>Tk. 1,550</strong></p>
+
+          <p class="start-anatomy-note">Why these four: paper with enough tooth to hold graphite, a pencil that never needs sharpening mid-page, an eraser that lifts cleanly, and a sharpener that catches its own shavings. Nothing here needs a tutorial to use. <a href="shop.html">Shop the collection</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="start-section start-week">
+      <div class="wrap">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">Your first week</p>
+            <h2>Three sittings. One habit.</h2>
+          </div>
+        </header>
+
+        <div class="start-week-grid">
+          <article>
+            <span class="start-day">Day 01</span>
+            <h3>Fill a page with nothing</h3>
+            <p>Swatch every pencil and pen in the set. Date the page. This is your baseline, not a drawing — and it makes the tools feel like yours.</p>
+            <span class="meta">20 minutes · no erasing</span>
+          </article>
+          <article>
+            <span class="start-day">Day 02</span>
+            <h3>Draw one object, four times</h3>
+            <p>Same mug, four angles, one page. Stop while it's still fun — that is the trick that keeps the habit alive past week one.</p>
+            <span class="meta">30 minutes · one object</span>
+          </article>
+          <article>
+            <span class="start-day">Day 03</span>
+            <h3>Finish something small</h3>
+            <p>A tag, a bookmark, a note to someone. Finished beats perfect for the first month; the set already gives you everything you need.</p>
+            <span class="meta">25 minutes · one small piece</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="start-section start-shelf" id="shelf">
+      <div class="wrap">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">The starter shelf</p>
+            <h2>Sets we'd hand a beginner.</h2>
+          </div>
+          <a class="link-arrow section-link" href="shop.html">All 180 pieces
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </a>
+        </header>
+
+        <div class="start-picks">
+          <article class="start-pick">
+            <a class="start-pick-img" href="shop.html?q=pocket%20sketch%20kit">
+              <img src="assets/img/products/pocket-sketch-kit.jpg" width="600" height="600" alt="Pocket sketch kit in blush plaid, open with pencils and an eraser.">
+            </a>
+            <div class="start-pick-body">
+              <span class="kicker">Kit · Beginner</span>
+              <h3><a href="shop.html?q=pocket%20sketch%20kit">Pocket Sketch Kit — Blush Plaid</a></h3>
+              <p class="why">A book, pencils and an eraser in one zip case — the smallest complete set we sell.</p>
+              <div class="foot">
+                <span class="price">Tk. 850</span>
+                <a class="start-view" href="shop.html?q=pocket%20sketch%20kit">View
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="start-pick">
+            <a class="start-pick-img" href="shop.html?q=studio%20acrylic">
+              <img src="assets/img/products/acrylic-paint-kit.jpg" width="736" height="981" alt="Studio acrylic paint and brush starter kit laid out with a canvas.">
+            </a>
+            <div class="start-pick-body">
+              <span class="kicker">Kit · Beginner</span>
+              <h3><a href="shop.html?q=studio%20acrylic">Studio Acrylic Paint &amp; Brush Starter Kit</a></h3>
+              <p class="why">Six colours, two brushes, one small canvas. Everything dries fast, so a first painting can happen in an evening.</p>
+              <div class="foot">
+                <span class="price">Tk. 1,750</span>
+                <a class="start-view" href="shop.html?q=studio%20acrylic">View
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="start-pick">
+            <a class="start-pick-img" href="shop.html?q=watercolour%20travel">
+              <img src="assets/img/products/watercolor-travel-kit.jpg" width="736" height="736" alt="Watercolour travel kit with half pans and a folding brush.">
+            </a>
+            <div class="start-pick-body">
+              <span class="kicker">Kit · Intermediate</span>
+              <h3><a href="shop.html?q=watercolour%20travel">Watercolour Travel Kit</a></h3>
+              <p class="why">Half pans, a water brush and a pocket book — for the first time you want to paint away from your desk.</p>
+              <div class="foot">
+                <span class="price">Tk. 2,950</span>
+                <a class="start-view" href="shop.html?q=watercolour%20travel">View
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="start-pick">
+            <a class="start-pick-img" href="shop.html?q=graphite%20pencil">
+              <img src="assets/img/products/pencil-gift-sets.jpg" width="667" height="1000" alt="Graphite pencil gift sleeves holding four pencils.">
+            </a>
+            <div class="start-pick-body">
+              <span class="kicker">Kit · Beginner</span>
+              <h3><a href="shop.html?q=graphite%20pencil">Graphite Pencil Gift Sleeves — Set of 4</a></h3>
+              <p class="why">Four grades, sharpened and sleeve-wrapped. The easiest way to test which pencil suits your hand.</p>
+              <div class="foot">
+                <span class="price">Tk. 620</span>
+                <a class="start-view" href="shop.html?q=graphite%20pencil">View
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="start-pick">
+            <a class="start-pick-img" href="shop.html?q=scalloped">
+              <img src="assets/img/products/washi-tape.jpg" width="559" height="560" alt="Three scalloped washi tape rolls in slate blue, rose and plum.">
+            </a>
+            <div class="start-pick-body">
+              <span class="kicker">Journaling · Beginner</span>
+              <h3><a href="shop.html?q=scalloped">Scalloped Bow Washi Tape — Set of 3</a></h3>
+              <p class="why">The cheapest way to finish a page. Three muted rolls that agree with every notebook in the shop.</p>
+              <div class="foot">
+                <span class="price">Tk. 380</span>
+                <a class="start-view" href="shop.html?q=scalloped">View
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="start-pick">
+            <a class="start-pick-img" href="shop.html?q=fineliners">
+              <img src="assets/img/products/fineliner-set.jpg" width="720" height="720" alt="Six waterproof pigment fineliners lined up on a pale surface.">
+            </a>
+            <div class="start-pick-body">
+              <span class="kicker">Lettering · Beginner</span>
+              <h3><a href="shop.html?q=fineliners">Waterproof Pigment Fineliners — Set of 6</a></h3>
+              <p class="why">Lines that hold up under watercolour, and nibs steady enough for a first alphabet.</p>
+              <div class="foot">
+                <span class="price">Tk. 680</span>
+                <a class="start-view" href="shop.html?q=fineliners">View
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="start-cta">
+      <div class="wrap">
+        <div class="start-cta-card">
+          <div>
+            <p class="eyebrow">Still deciding?</p>
+            <h2>Tell us the page. We'll pick the pen.</h2>
+          </div>
+          <div class="start-cta-actions">
+            <a class="btn" href="shop.html">Browse the collection</a>
+            <a class="link-arrow" href="about.html#starter">Read the starter guide
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-site-footer></div>
+</body>
+</html>

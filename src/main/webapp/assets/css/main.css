@@ -2536,6 +2536,10 @@ body[data-announce="off"] .announce {
   align-items: start;
 }
 
+.shop-main {
+  min-width: 0;
+}
+
 .filters {
   position: sticky;
   top: calc(var(--header-h) + 20px);
@@ -2888,6 +2892,7 @@ body[data-announce="off"] .announce {
 
 .pagination {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 8px;
@@ -3861,6 +3866,17 @@ html.js .reveal.is-visible {
 
   .shop-toolbar {
     flex-wrap: wrap;
+  }
+
+  .pagination {
+    gap: 6px;
+  }
+
+  .pagination button {
+    min-width: 36px;
+    height: 36px;
+    padding-inline: 8px;
+    font-size: 13.5px;
   }
 
   .page-hero--shop {

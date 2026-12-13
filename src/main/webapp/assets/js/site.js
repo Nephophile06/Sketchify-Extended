@@ -253,9 +253,10 @@ document.documentElement.classList.add("js");
         </a>
         <nav class="main-nav" aria-label="Primary">
           <a href="shop.html" data-nav="shop">Collection</a>
-          <a href="shop.html?focus=starter">Starter kits</a>
+          <a href="starter.html" data-nav="starter">Start here</a>
           <a href="about.html#journal">Journal</a>
           <a href="about.html" data-nav="about">About</a>
+          <a href="wishlist.html" data-nav="wishlist">Wishlist</a>
         </nav>
         <div class="header-actions">
           <button class="icon-btn" data-search-open aria-label="Search products">
@@ -282,10 +283,11 @@ document.documentElement.classList.add("js");
       </div>
       <nav class="mobile-links" aria-label="Mobile">
         <a href="shop.html">Collection <span>01</span></a>
-        <a href="shop.html?focus=starter">Starter kits <span>02</span></a>
+        <a href="starter.html">Start here <span>02</span></a>
         <a href="about.html#journal">Journal <span>03</span></a>
         <a href="about.html">About <span>04</span></a>
-        <a href="login.html">Account <span>05</span></a>
+        <a href="wishlist.html">Wishlist <span>05</span></a>
+        <a href="login.html">Account <span>06</span></a>
       </nav>
       <div class="mobile-menu-foot">
         <span>Dhaka, Bangladesh</span>
@@ -366,7 +368,7 @@ document.documentElement.classList.add("js");
   if (footerHost) footerHost.innerHTML = footerHTML;
 
   const page = document.body.dataset.page;
-  if (page === "shop" || page === "about") {
+  if (page === "shop" || page === "about" || page === "wishlist" || page === "starter") {
     const link = $(`[data-nav="${page}"]`);
     if (link) link.setAttribute("aria-current", "page");
   }
@@ -446,33 +448,78 @@ document.documentElement.classList.add("js");
 
   const WISH_KEY = "sketchify.wish";
 
+  function wishName(label) {
+    return (label || "")
+      .replace(/^Save\s+/i, "")
+      .replace(/\s+to wishlist$/i, "")
+      .trim();
+  }
+
+  /* Entries are objects so the wishlist page can render without refetching
+     the catalogue. Older string entries are migrated to { name } on read. */
   function readWish() {
     try {
       const raw = localStorage.getItem(WISH_KEY);
-      return raw ? new Set(JSON.parse(raw)) : new Set();
+      const list = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) return [];
+      return list
+        .map((item) => {
+          if (typeof item === "string") return { name: wishName(item) };
+          return item && item.name ? item : null;
+        })
+        .filter(Boolean);
     } catch (err) {
-      return new Set();
+      return [];
     }
   }
 
-  function writeWish(set) {
+  function writeWish(list) {
     try {
-      localStorage.setItem(WISH_KEY, JSON.stringify(Array.from(set)));
+      localStorage.setItem(WISH_KEY, JSON.stringify(list));
     } catch (err) {
       /* storage unavailable */
     }
   }
 
+  function wishSnapshot(card, name) {
+    const img = card ? card.querySelector(".product-photo") : null;
+    const media = card ? card.querySelector(".product-media") : null;
+    const price = card ? card.querySelector(".price") : null;
+    const label = card ? card.querySelector(".product-meta > span") : null;
+    const desc = card ? card.querySelector(".product-desc") : null;
+    const rating = card ? card.querySelector(".rating > span") : null;
+    return {
+      name: name,
+      price: price ? price.textContent.trim() : "",
+      label: label ? label.textContent.trim() : "",
+      desc: desc ? desc.textContent.trim() : "",
+      rating: (card && card.dataset.rating) || (rating ? rating.textContent.trim() : ""),
+      img: img ? img.getAttribute("src") : "",
+      width: img ? img.getAttribute("width") : "",
+      height: img ? img.getAttribute("height") : "",
+      alt: img ? img.getAttribute("alt") : "",
+      tone: media && media.classList.contains("tone-2") ? "tone-2" : "",
+      savedAt: Date.now()
+    };
+  }
+
   const savedWish = readWish();
   $$("[data-wish]").forEach((btn, idx) => {
-    const key = btn.getAttribute("aria-label") || String(idx);
-    if (savedWish.has(key)) btn.setAttribute("aria-pressed", "true");
+    const label = btn.getAttribute("aria-label") || String(idx);
+    const name = wishName(label) || label;
+    const card = btn.closest(".product-card");
+    if (savedWish.some((item) => item.name === name)) btn.setAttribute("aria-pressed", "true");
     btn.addEventListener("click", () => {
       const on = btn.getAttribute("aria-pressed") === "true";
+      const list = readWish();
+      const at = list.findIndex((item) => item.name === name);
       btn.setAttribute("aria-pressed", String(!on));
-      if (on) savedWish.delete(key);
-      else savedWish.add(key);
-      writeWish(savedWish);
+      if (on) {
+        if (at > -1) list.splice(at, 1);
+      } else if (at < 0) {
+        list.unshift(wishSnapshot(card, name));
+      }
+      writeWish(list);
       toast(on ? "Removed from your wishlist." : "Saved to your wishlist.");
     });
   });
@@ -749,7 +796,7 @@ document.documentElement.classList.add("js");
     function match(card) {
       const price = Number(card.dataset.price);
       if (state.cats.size && !state.cats.has(card.dataset.category)) return false;
-      if (state.level !== "all" && card.dataset.level !== state.level) return false;
+      if (state.level !== "all" && card.dataset.category !== "gifts" && card.dataset.level !== state.level) return false;
       if (state.price === "under" && price >= 500) return false;
       if (state.price === "mid" && (price < 500 || price > 1000)) return false;
       if (state.price === "high" && (price <= 1000 || price > 2000)) return false;
@@ -759,24 +806,31 @@ document.documentElement.classList.add("js");
       return true;
     }
 
+    /* Alphabetical tie-breaker so equal prices or ratings stay predictable. */
+    const nameOf = (card) => {
+      const title = card.querySelector("h3");
+      return (title ? title.textContent : "").replace(/\s+/g, " ").trim().toLowerCase();
+    };
+    const byName = (a, b) => nameOf(a).localeCompare(nameOf(b));
+
     function render() {
       let list = cards.filter(match);
 
       switch (state.sort) {
         case "price-asc":
-          list.sort((a, b) => a.dataset.price - b.dataset.price);
+          list.sort((a, b) => a.dataset.price - b.dataset.price || byName(a, b));
           break;
         case "price-desc":
-          list.sort((a, b) => b.dataset.price - a.dataset.price);
+          list.sort((a, b) => b.dataset.price - a.dataset.price || byName(a, b));
           break;
         case "rating":
-          list.sort((a, b) => b.dataset.rating - a.dataset.rating);
+          list.sort((a, b) => b.dataset.rating - a.dataset.rating || byName(a, b));
           break;
         case "newest":
-          list.sort((a, b) => b.dataset.index - a.dataset.index);
+          list.sort((a, b) => b.dataset.index - a.dataset.index || byName(a, b));
           break;
         default:
-          list.sort((a, b) => a.dataset.index - b.dataset.index);
+          list.sort((a, b) => a.dataset.index - b.dataset.index || byName(a, b));
       }
 
       /* Reorder the grid so sorted results render in order. */

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wishlist — Sketchify</title>
+  <meta name="description" content="Pieces you have saved from the Sketchify collection. Your wishlist is kept in this browser — no account needed.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Source+Sans+3:ital,wght@0,300..700;1,300..600&amp;family=Style+Script&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body data-page="wishlist">
+  <div data-site-header></div>
+
+  <main id="main">
+    <header class="page-hero">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          <span>Wishlist</span>
+        </nav>
+        <div class="page-hero-row">
+          <h1>Saved for later.</h1>
+          <p class="page-hero-note">Kept in this browser, no account needed. Tap the heart on any piece in the collection and it will wait here, even after you close the tab.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="shop-section">
+      <div class="wrap">
+        <div class="shop-toolbar">
+          <p class="result-count" aria-live="polite"><strong data-wish-count>0</strong> saved pieces</p>
+          <button class="filters-clear" type="button" data-wish-clear hidden>Clear all</button>
+        </div>
+
+        <div class="product-grid shop-grid" data-wishlist-grid></div>
+
+        <div class="empty-state" data-wish-empty hidden>
+          <h3>Nothing saved yet.</h3>
+          <p>Tap the heart on any piece and it will wait here for you.</p>
+          <a class="btn btn-ghost btn-small" href="shop.html">Browse the collection</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-site-footer></div>
+
+  <script>
+    (function () {
+      var KEY = "sketchify.wish";
+      var grid = document.querySelector("[data-wishlist-grid]");
+      var countEl = document.querySelector("[data-wish-count]");
+      var emptyEl = document.querySelector("[data-wish-empty]");
+      var clearBtn = document.querySelector("[data-wish-clear]");
+      if (!grid) return;
+
+      function nameOf(item) {
+        if (typeof item === "string") {
+          return item.replace(/^Save\s+/i, "").replace(/\s+to wishlist$/i, "").trim();
+        }
+        return item && item.name ? String(item.name) : "";
+      }
+
+      function read() {
+        try {
+          var raw = localStorage.getItem(KEY);
+          var list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list)) return [];
+          return list
+            .map(function (item) {
+              return typeof item === "string" ? { name: nameOf(item) } : item;
+            })
+            .filter(function (item) {
+              return item && item.name;
+            });
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function write(list) {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(list));
+        } catch (err) {
+          /* storage unavailable */
+        }
+      }
+
+      function esc(value) {
+        return String(value).replace(/[&<>"']/g, function (ch) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+      }
+
+      function cardHTML(item) {
+        var removeBtn = '<button class="wish-btn" type="button" data-remove="' + esc(item.name) + '" aria-label="Remove ' + esc(item.name) + ' from wishlist">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>' +
+        '</button>';
+
+        var media = item.img
+          ? '<div class="product-media' + (item.tone ? " " + esc(item.tone) : "") + '">' +
+              '<img class="product-photo" src="' + esc(item.img) + '" width="' + esc(item.width || "736") + '" height="' + esc(item.height || "736") + '" loading="lazy" alt="' + esc(item.alt || item.name) + '">' +
+              removeBtn +
+            '</div>'
+          : removeBtn;
+
+        var meta = '<span>' + esc(item.label || "Saved") + "</span>";
+        var rating = item.rating
+          ? '<span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"></use></svg><span>' + esc(item.rating) + "</span></span>"
+          : "";
+
+        return '<article class="product-card">' +
+          media +
+          '<div class="product-body">' +
+            '<div class="product-meta">' + meta + rating + '</div>' +
+            '<h3><a href="shop.html">' + esc(item.name) + '</a></h3>' +
+            (item.desc ? '<p class="product-desc">' + esc(item.desc) + '</p>' : "") +
+            '<div class="product-foot">' +
+              '<span class="price">' + esc(item.price || "") + '</span>' +
+              '<button class="add-btn" type="button" data-add data-name="' + esc(item.name) + '">Add' +
+                '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }
+
+      function syncChrome(total) {
+        var empty = total === 0;
+        if (countEl) countEl.textContent = String(total);
+        if (emptyEl) emptyEl.hidden = !empty;
+        if (clearBtn) clearBtn.hidden = empty;
+        grid.hidden = empty;
+      }
+
+      function paint() {
+        var list = read();
+        grid.innerHTML = list.map(cardHTML).join("");
+        syncChrome(list.length);
+      }
+
+      grid.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-remove]");
+        if (!btn) return;
+        var name = btn.getAttribute("data-remove");
+        var list = read().filter(function (item) {
+          return item.name !== name;
+        });
+        write(list);
+        var card = btn.closest(".product-card");
+        if (card) card.remove();
+        syncChrome(list.length);
+      });
+
+      if (clearBtn) {
+        clearBtn.addEventListener("click", function () {
+          write([]);
+          grid.innerHTML = "";
+          syncChrome(0);
+        });
+      }
+
+      paint();
+    })();
+  </script>
+</body>
+</html>
