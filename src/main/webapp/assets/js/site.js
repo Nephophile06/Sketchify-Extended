@@ -241,7 +241,7 @@ document.documentElement.classList.add("js");
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="announce" role="note">
       <strong>Complimentary delivery</strong> over Tk. 2,500 &middot; hand-wrapped in Dhaka
-      <a href="shop.html">Collection</a>
+      <a href="collection.html">Collection</a>
     </div>
     <header class="site-header">
       <div class="wrap header-inner">
@@ -252,9 +252,9 @@ document.documentElement.classList.add("js");
           <img src="assets/img/logo.png" alt="Sketchify" width="720" height="310">
         </a>
         <nav class="main-nav" aria-label="Primary">
-          <a href="shop.html" data-nav="shop">Collection</a>
-          <a href="starter.html" data-nav="starter">Start here</a>
           <a href="about.html#journal">Journal</a>
+          <a href="starter.html" data-nav="starter">Start here</a>
+          <a href="collection.html" data-nav="collection">Collection</a>
           <a href="about.html" data-nav="about">About</a>
           <a href="wishlist.html" data-nav="wishlist">Wishlist</a>
         </nav>
@@ -282,9 +282,9 @@ document.documentElement.classList.add("js");
         </button>
       </div>
       <nav class="mobile-links" aria-label="Mobile">
-        <a href="shop.html">Collection <span>01</span></a>
+        <a href="about.html#journal">Journal <span>01</span></a>
         <a href="starter.html">Start here <span>02</span></a>
-        <a href="about.html#journal">Journal <span>03</span></a>
+        <a href="collection.html">Collection <span>03</span></a>
         <a href="about.html">About <span>04</span></a>
         <a href="wishlist.html">Wishlist <span>05</span></a>
         <a href="login.html">Account <span>06</span></a>
@@ -334,9 +334,9 @@ document.documentElement.classList.add("js");
             </div>
             <div class="footer-col">
               <h4>Support</h4>
-              <a href="shop.html">Shipping &amp; returns</a>
-              <a href="shop.html">Order tracking</a>
-              <a href="shop.html">Questions</a>
+              <a href="collection.html">Shipping &amp; returns</a>
+              <a href="collection.html">Order tracking</a>
+              <a href="collection.html">Questions</a>
               <a href="login.html">Contact</a>
             </div>
           </div>
@@ -368,7 +368,7 @@ document.documentElement.classList.add("js");
   if (footerHost) footerHost.innerHTML = footerHTML;
 
   const page = document.body.dataset.page;
-  if (page === "shop" || page === "about" || page === "wishlist" || page === "starter") {
+  if (page === "collection" || page === "about" || page === "wishlist" || page === "starter") {
     const link = $(`[data-nav="${page}"]`);
     if (link) link.setAttribute("aria-current", "page");
   }
@@ -589,7 +589,7 @@ document.documentElement.classList.add("js");
     searchForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const q = searchForm.querySelector("input[name='q']").value.trim();
-      window.location.href = "shop.html" + (q ? "?q=" + encodeURIComponent(q) : "");
+      window.location.href = "collection.html" + (q ? "?q=" + encodeURIComponent(q) : "");
     });
   }
 
@@ -793,10 +793,12 @@ document.documentElement.classList.add("js");
     const priceInputs = $$('input[name="price"]');
     const stockInput = $('[data-filter="stock"]');
 
+    const lifestyleCats = new Set(["cameras", "bags", "cups-decor", "plush-gifts", "others"]);
+
     function match(card) {
       const price = Number(card.dataset.price);
       if (state.cats.size && !state.cats.has(card.dataset.category)) return false;
-      if (state.level !== "all" && card.dataset.category !== "gifts" && card.dataset.level !== state.level) return false;
+      if (state.level !== "all" && !lifestyleCats.has(card.dataset.category) && card.dataset.level !== state.level) return false;
       if (state.price === "under" && price >= 500) return false;
       if (state.price === "mid" && (price < 500 || price > 1000)) return false;
       if (state.price === "high" && (price <= 1000 || price > 2000)) return false;
@@ -855,26 +857,56 @@ document.documentElement.classList.add("js");
 
     function renderPagination(pages) {
       if (!pagination) return;
+      const cur = state.page;
       const buttons = [];
-      buttons.push(
-        '<button type="button" data-page-go="prev" aria-label="Previous page"' +
-          (state.page === 1 ? " disabled" : "") +
-          '><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>'
-      );
-      for (let i = 1; i <= pages; i += 1) {
+      const addBtn = (p) => {
         buttons.push(
           '<button type="button" data-page-go="' +
-            i +
+            p +
             '"' +
-            (i === state.page ? ' aria-current="page"' : "") +
+            (p === cur ? ' aria-current="page"' : "") +
             ">" +
-            i +
+            p +
             "</button>"
         );
+      };
+      const addDots = () => {
+        buttons.push('<span class="page-ellipsis" aria-hidden="true">&hellip;</span>');
+      };
+
+      buttons.push(
+        '<button type="button" data-page-go="prev" aria-label="Previous page"' +
+          (cur === 1 ? " disabled" : "") +
+          '><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>'
+      );
+
+      if (pages <= 7) {
+        for (let i = 1; i <= pages; i += 1) addBtn(i);
+      } else {
+        addBtn(1);
+        addBtn(2);
+
+        if (cur <= 4) {
+          for (let i = 3; i <= Math.max(4, cur + 1); i += 1) addBtn(i);
+          addDots();
+        } else if (cur >= pages - 3) {
+          addDots();
+          for (let i = Math.min(pages - 3, cur - 1); i <= pages - 2; i += 1) addBtn(i);
+        } else {
+          if (cur > 5) addDots();
+          else addBtn(3);
+          for (let i = Math.max(3, cur - 1); i <= Math.min(pages - 2, cur + 1); i += 1) addBtn(i);
+          if (cur < pages - 4) addDots();
+          else addBtn(pages - 2);
+        }
+
+        addBtn(pages - 1);
+        addBtn(pages);
       }
+
       buttons.push(
         '<button type="button" data-page-go="next" aria-label="Next page"' +
-          (state.page === pages ? " disabled" : "") +
+          (cur === pages ? " disabled" : "") +
           '><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>'
       );
       pagination.innerHTML = buttons.join("");
@@ -1005,7 +1037,7 @@ document.documentElement.classList.add("js");
 
     const focus = params.get("focus");
     if (focus === "starter") {
-      const kit = cards.find((c) => c.dataset.starter === "true") || cards.find((c) => c.dataset.category === "journaling");
+      const kit = cards.find((c) => c.dataset.starter === "true") || cards.find((c) => c.dataset.category === "kits");
       if (kit) {
         cards.forEach((c) => (c.hidden = c !== kit));
         if (countEl) countEl.textContent = "1";
