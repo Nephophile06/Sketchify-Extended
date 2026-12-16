@@ -252,7 +252,7 @@ document.documentElement.classList.add("js");
           <img src="assets/img/logo.png" alt="Sketchify" width="720" height="310">
         </a>
         <nav class="main-nav" aria-label="Primary">
-          <a href="about.html#journal">Journal</a>
+          <a href="journal.html" data-nav="journal">Journal</a>
           <a href="starter.html" data-nav="starter">Start here</a>
           <a href="collection.html" data-nav="collection">Collection</a>
           <a href="about.html" data-nav="about">About</a>
@@ -282,7 +282,7 @@ document.documentElement.classList.add("js");
         </button>
       </div>
       <nav class="mobile-links" aria-label="Mobile">
-        <a href="about.html#journal">Journal <span>01</span></a>
+        <a href="journal.html">Journal <span>01</span></a>
         <a href="starter.html">Start here <span>02</span></a>
         <a href="collection.html">Collection <span>03</span></a>
         <a href="about.html">About <span>04</span></a>
@@ -327,8 +327,8 @@ document.documentElement.classList.add("js");
           <div class="footer-cols">
             <div class="footer-col">
               <h4>Studio</h4>
-              <a href="about.html#journal">The journal</a>
-              <a href="about.html#starter">Starter guides</a>
+              <a href="journal.html">The journal</a>
+              <a href="starter.html">Starter guides</a>
               <a href="about.html">Our story</a>
               <a href="login.html">Creative profile</a>
             </div>
@@ -368,7 +368,7 @@ document.documentElement.classList.add("js");
   if (footerHost) footerHost.innerHTML = footerHTML;
 
   const page = document.body.dataset.page;
-  if (page === "collection" || page === "about" || page === "wishlist" || page === "starter") {
+  if (page === "collection" || page === "about" || page === "journal" || page === "wishlist" || page === "starter") {
     const link = $(`[data-nav="${page}"]`);
     if (link) link.setAttribute("aria-current", "page");
   }
@@ -926,6 +926,16 @@ document.documentElement.classList.add("js");
       });
     }
 
+    const catParam = (params.get("cat") || "").trim();
+    if (catParam) {
+      catInputs.forEach((input) => {
+        if (input.value === catParam) {
+          input.checked = true;
+          state.cats.add(catParam);
+        }
+      });
+    }
+
     catInputs.forEach((input) => {
       input.addEventListener("change", () => {
         if (input.checked) state.cats.add(input.value);
@@ -1123,9 +1133,10 @@ document.documentElement.classList.add("js");
       if (nextBtn) nextBtn.disabled = shelf.scrollLeft >= maxScroll - 2;
       if (thumb && shelf.scrollWidth > 0) {
         const ratio = Math.min(1, shelf.clientWidth / shelf.scrollWidth);
-        const leftRatio = shelf.scrollLeft / shelf.scrollWidth;
+        const maxLeft = 1 - ratio;
+        const progress = maxScroll > 0 ? Math.min(1, Math.max(0, shelf.scrollLeft / maxScroll)) : 0;
         thumb.style.width = (ratio * 100) + "%";
-        thumb.style.left = (leftRatio * 100) + "%";
+        thumb.style.left = (progress * maxLeft * 100) + "%";
       }
     };
 
@@ -1145,11 +1156,54 @@ document.documentElement.classList.add("js");
         shelf.scrollBy({ left: step(), behavior: "smooth" });
       });
     }
-    if (track) {
-      track.addEventListener("click", (e) => {
-        const rect = track.getBoundingClientRect();
-        const clickRatio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+
+    if (track && thumb) {
+      let dragging = false;
+      let startX = 0;
+      let startScroll = 0;
+
+      thumb.addEventListener("pointerdown", (e) => {
         const maxScroll = shelf.scrollWidth - shelf.clientWidth;
+        if (maxScroll <= 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        dragging = true;
+        startX = e.clientX;
+        startScroll = shelf.scrollLeft;
+        thumb.classList.add("is-dragging");
+        thumb.setPointerCapture(e.pointerId);
+      });
+
+      thumb.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const trackRect = track.getBoundingClientRect();
+        const thumbRect = thumb.getBoundingClientRect();
+        const usable = Math.max(1, trackRect.width - thumbRect.width);
+        const maxScroll = Math.max(0, shelf.scrollWidth - shelf.clientWidth);
+        const deltaRatio = (e.clientX - startX) / usable;
+        shelf.scrollLeft = Math.max(0, Math.min(maxScroll, startScroll + deltaRatio * maxScroll));
+      });
+
+      const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        thumb.classList.remove("is-dragging");
+        if (e && e.pointerId !== undefined && thumb.hasPointerCapture(e.pointerId)) {
+          thumb.releasePointerCapture(e.pointerId);
+        }
+      };
+
+      thumb.addEventListener("pointerup", endDrag);
+      thumb.addEventListener("pointercancel", endDrag);
+
+      track.addEventListener("click", (e) => {
+        if (e.target === thumb) return;
+        const rect = track.getBoundingClientRect();
+        const thumbW = thumb.getBoundingClientRect().width;
+        const usable = Math.max(1, rect.width - thumbW);
+        const pos = e.clientX - rect.left - thumbW / 2;
+        const clickRatio = Math.max(0, Math.min(1, pos / usable));
+        const maxScroll = Math.max(0, shelf.scrollWidth - shelf.clientWidth);
         shelf.scrollTo({ left: clickRatio * maxScroll, behavior: "smooth" });
       });
     }

@@ -11,92 +11,1379 @@
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Source+Sans+3:ital,wght@0,300..700;1,300..600&amp;family=Style+Script&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/main.css">
   <script src="assets/js/site.js" defer></script>
+  <style>
+    /* Page-scoped styles for about.html */
+    .ab-hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(32px, 5vw, 56px) 0 clamp(56px, 8vw, 96px);
+      background:
+        radial-gradient(64% 80% at 88% 18%, rgba(232, 196, 196, 0.55) 0%, rgba(232, 196, 196, 0) 68%),
+        linear-gradient(165deg, var(--blush) 0%, var(--cream-deep) 60%, var(--cream) 100%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ab-hero .crumbs {
+      margin-bottom: clamp(24px, 4vw, 40px);
+    }
+
+    .ab-hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: clamp(32px, 5vw, 64px);
+      align-items: center;
+    }
+
+    .ab-hero-copy h1 {
+      margin: 14px 0 20px;
+      font-family: var(--font-display);
+      font-size: clamp(44px, 6vw, 76px);
+      font-weight: 400;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      color: var(--plum);
+    }
+
+    .ab-hero-copy h1 em {
+      font-style: italic;
+      color: var(--rose);
+    }
+
+    .ab-hero-lede {
+      margin: 0 0 28px;
+      max-width: 52ch;
+      font-size: clamp(17px, 1.4vw, 18px);
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .ab-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Hero folio-bento showcase */
+    .ab-showcase {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ab-studio-pill {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 253, 250, 0.86);
+      border: 1px solid rgba(104, 70, 95, 0.16);
+      box-shadow: 0 10px 24px -18px rgba(82, 52, 73, 0.35);
+      font-size: 12px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--plum);
+    }
+
+    .ab-studio-pill svg {
+      width: 15px;
+      height: 15px;
+      color: var(--rose);
+      flex: none;
+    }
+
+    .ab-studio-pill em {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 15px;
+      letter-spacing: 0.01em;
+      text-transform: none;
+      color: var(--rose-deep);
+    }
+
+    .ab-pill-sep {
+      color: var(--rose-soft);
+    }
+
+    .ab-bento {
+      display: grid;
+      grid-template-columns: 1.02fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .ab-bento-item {
+      position: relative;
+      margin: 0;
+      overflow: hidden;
+      background: var(--blush-deep);
+      border: 1px solid rgba(104, 70, 95, 0.14);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .ab-bento-item img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s var(--ease);
+    }
+
+    .ab-bento-item:hover img {
+      transform: scale(1.05);
+    }
+
+    .ab-bento-item--tall {
+      position: relative;
+      grid-row: 1 / span 2;
+      height: 100%;
+      border-radius: 22px 6px 6px 22px;
+    }
+
+    .ab-bento-item--tall img {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ab-bento-item--top {
+      aspect-ratio: 4 / 2.7;
+      border-radius: 6px 22px 6px 6px;
+    }
+
+    .ab-bento-item--bot {
+      aspect-ratio: 4 / 2.7;
+      border-radius: 6px 6px 22px 6px;
+    }
+
+    .ab-bento-item figcaption {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(255, 249, 244, 0.9);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(104, 70, 95, 0.14);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--plum);
+    }
+
+    .ab-bento-item figcaption span {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 14px;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--rose-deep);
+    }
+
+    /* Seamless full-width marquee groups */
+    .ab-marquee .marquee-track {
+      gap: 0;
+    }
+
+    .ab-marquee-group {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      padding-right: 34px;
+      flex: none;
+    }
+
+    /* Section base */
+    .ab-sec {
+      padding: clamp(64px, 9vw, 120px) 0;
+    }
+
+    .ab-sec--cream {
+      background: var(--cream);
+    }
+
+    .ab-sec--paper {
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ab-sec--plum {
+      background:
+        radial-gradient(60% 80% at 12% 20%, rgba(199, 125, 131, 0.16) 0%, transparent 65%),
+        var(--plum-deep);
+      color: var(--cream);
+    }
+
+    .ab-sec--blush {
+      background:
+        radial-gradient(65% 85% at 88% 85%, rgba(232, 196, 196, 0.52) 0%, transparent 70%),
+        var(--blush);
+      border-top: 1px solid var(--line);
+    }
+
+    .ab-head {
+      max-width: 680px;
+      margin-bottom: clamp(32px, 5vw, 52px);
+    }
+
+    .ab-head h2 {
+      margin: 12px 0 0;
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4.2vw, 50px);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      color: var(--plum);
+    }
+
+    .ab-head-sub {
+      margin: 12px 0 0;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .ab-sec--plum .ab-head h2 {
+      color: var(--cream);
+    }
+
+    /* Story / Manifesto */
+    .ab-story-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: clamp(32px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .ab-quote {
+      position: relative;
+      margin: 0;
+      padding-top: 22px;
+    }
+
+    .ab-quote-mark {
+      position: absolute;
+      top: -28px;
+      left: -6px;
+      font-family: var(--font-display);
+      font-size: 112px;
+      line-height: 1;
+      color: var(--rose-soft);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .ab-quote blockquote {
+      position: relative;
+      margin: 0 0 18px;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(28px, 3.4vw, 42px);
+      line-height: 1.2;
+      color: var(--plum);
+    }
+
+    .ab-quote figcaption {
+      font-family: var(--font-logo);
+      font-size: 26px;
+      color: var(--rose);
+    }
+
+    .ab-notes {
+      display: grid;
+      gap: 24px;
+    }
+
+    .ab-note {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 14px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ab-note:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .ab-note-num {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rose);
+      line-height: 1.2;
+    }
+
+    .ab-note h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--plum);
+    }
+
+    .ab-note p {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .ab-stats {
+      margin-top: clamp(44px, 6vw, 68px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ab-stat {
+      padding: clamp(20px, 3vw, 30px) 18px;
+      text-align: center;
+      border-right: 1px solid var(--line);
+    }
+
+    .ab-stat:last-child {
+      border-right: 0;
+    }
+
+    .ab-stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: clamp(34px, 4vw, 48px);
+      font-weight: 400;
+      line-height: 1.05;
+      color: var(--plum);
+    }
+
+    .ab-stat span {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Shelves & Collections */
+    .ab-shelves-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(24px, 3.6vw, 44px);
+    }
+
+    .ab-shelf-panel {
+      background: var(--cream);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: clamp(22px, 3vw, 32px);
+    }
+
+    .ab-shelf-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ab-shelf-head h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(24px, 2.4vw, 30px);
+      font-weight: 600;
+      color: var(--plum);
+    }
+
+    .ab-shelf-script {
+      font-family: var(--font-logo);
+      font-size: 22px;
+      color: var(--rose);
+    }
+
+    .ab-tiles {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .ab-tile {
+      display: grid;
+      grid-template-columns: 78px 1fr 22px;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 12px 10px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      text-decoration: none;
+      color: inherit;
+      transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease);
+    }
+
+    .ab-tile:hover {
+      background: var(--blush);
+      border-color: var(--line);
+    }
+
+    .ab-tile-thumb {
+      width: 78px;
+      height: 78px;
+      border-radius: 14px 4px 14px 14px;
+      border: 1px solid rgba(104, 70, 95, 0.12);
+      overflow: hidden;
+      background: var(--blush-deep);
+    }
+
+    .ab-tile-thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s var(--ease);
+    }
+
+    .ab-tile:hover .ab-tile-thumb img {
+      transform: scale(1.06);
+    }
+
+    .ab-tile-body strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--plum);
+    }
+
+    .ab-tile-body span {
+      display: block;
+      margin-top: 3px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .ab-tile-arrow {
+      width: 18px;
+      height: 18px;
+      color: var(--rose);
+      transition: transform 0.25s var(--ease);
+    }
+
+    .ab-tile:hover .ab-tile-arrow {
+      transform: translate(2px, -2px);
+    }
+
+    /* Features 4x2 */
+    .ab-features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(16px, 2vw, 24px);
+    }
+
+    .ab-feat {
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 24px 22px 22px;
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
+    }
+
+    .ab-feat:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-soft);
+      border-color: var(--line-strong);
+    }
+
+    .ab-feat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .ab-feat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--blush);
+      display: grid;
+      place-items: center;
+      color: var(--plum);
+    }
+
+    .ab-feat-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .ab-feat-num {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--rose);
+    }
+
+    .ab-feat h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--plum);
+    }
+
+    .ab-feat p {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    /* Process (Plum deep band) */
+    .ab-steps {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(20px, 3vw, 32px);
+    }
+
+    .ab-steps::before {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 28px;
+      border-top: 1.5px dashed rgba(232, 196, 196, 0.45);
+      pointer-events: none;
+    }
+
+    .ab-step {
+      position: relative;
+      z-index: 1;
+    }
+
+    .ab-step-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--plum);
+      border: 1.5px solid var(--rose-soft);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 22px;
+      color: var(--cream);
+      margin-bottom: 18px;
+    }
+
+    .ab-step h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 600;
+      color: var(--cream);
+    }
+
+    .ab-step p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.6;
+      color: rgba(255, 249, 244, 0.78);
+    }
+
+    /* Skill levels */
+    .ab-levels-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(18px, 2.6vw, 28px);
+    }
+
+    .ab-level-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 28px 26px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
+    }
+
+    .ab-level-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-soft);
+      border-color: var(--rose);
+    }
+
+    .ab-level-script {
+      font-family: var(--font-logo);
+      font-size: 24px;
+      line-height: 1.1;
+      color: var(--rose);
+      margin-bottom: 6px;
+    }
+
+    .ab-level-card h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--plum);
+    }
+
+    .ab-level-card p {
+      margin: 0 0 20px;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    /* Closing CTA */
+    .ab-cta-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: clamp(32px, 5vw, 64px);
+      align-items: center;
+    }
+
+    .ab-cta-script {
+      display: block;
+      margin-bottom: 8px;
+      font-family: var(--font-logo);
+      font-size: 28px;
+      color: var(--rose);
+    }
+
+    .ab-cta-copy h2 {
+      margin: 0 0 18px;
+      font-family: var(--font-display);
+      font-size: clamp(34px, 4.5vw, 54px);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      color: var(--plum);
+    }
+
+    .ab-cta-copy p {
+      margin: 0 0 26px;
+      max-width: 46ch;
+      font-size: 16.5px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    /* CTA folio-bento triptych */
+    .ab-triptych {
+      display: grid;
+      grid-template-columns: 0.96fr 1.04fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .ab-trip {
+      margin: 0;
+      overflow: hidden;
+      background: var(--blush-deep);
+      border: 1px solid rgba(104, 70, 95, 0.14);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .ab-trip img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s var(--ease);
+    }
+
+    .ab-trip:hover img {
+      transform: scale(1.05);
+    }
+
+    .ab-trip--tall {
+      position: relative;
+      grid-row: 1 / span 2;
+      height: 100%;
+      border-radius: 22px 6px 6px 22px;
+    }
+
+    .ab-trip--tall img {
+      position: absolute;
+      inset: 0;
+    }
+
+    .ab-trip--top {
+      aspect-ratio: 4 / 2.65;
+      border-radius: 6px 22px 6px 6px;
+    }
+
+    .ab-trip--bot {
+      aspect-ratio: 4 / 2.65;
+      border-radius: 6px 6px 22px 6px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .ab-features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .ab-hero-grid,
+      .ab-story-grid,
+      .ab-shelves-grid,
+      .ab-cta-grid,
+      .ab-levels-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ab-showcase {
+        max-width: 520px;
+        margin: 12px auto 0;
+        width: 100%;
+      }
+
+      .ab-steps {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding-left: 12px;
+      }
+
+      .ab-steps::before {
+        left: 39px;
+        right: auto;
+        top: 28px;
+        bottom: 28px;
+        border-top: 0;
+        border-left: 1.5px dashed rgba(232, 196, 196, 0.45);
+      }
+
+      .ab-step {
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+
+      .ab-step-badge {
+        margin-bottom: 0;
+      }
+
+      .ab-triptych {
+        max-width: 480px;
+        margin: 0 auto;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .ab-hero-copy h1 {
+        font-size: clamp(36px, 10vw, 48px);
+      }
+
+      .ab-features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ab-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .ab-stat:nth-child(2n) {
+        border-right: 0;
+      }
+
+      .ab-stat:nth-child(-n+2) {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .ab-studio-pill {
+        font-size: 10.5px;
+        padding: 7px 13px;
+        flex-wrap: wrap;
+      }
+
+      .ab-bento,
+      .ab-triptych {
+        gap: 10px;
+      }
+
+      .ab-bento-item figcaption {
+        left: 8px;
+        bottom: 8px;
+        padding: 4px 8px;
+        font-size: 9.5px;
+      }
+
+      .ab-tile {
+        grid-template-columns: 64px 1fr 18px;
+        gap: 12px;
+      }
+
+      .ab-tile-thumb {
+        width: 64px;
+        height: 64px;
+      }
+    }
+  </style>
 </head>
 <body data-page="about">
   <div data-site-header></div>
 
   <main id="main">
-    <header class="page-hero">
+    <section class="ab-hero">
       <div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb">
           <a href="index.html">Home</a>
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
           <span>About</span>
         </nav>
-        <div class="page-hero-row">
-          <h1>About Sketchify</h1>
-          <p class="page-hero-note">Supplies chosen for how they behave on the page — paired with honest guides and studio notes from Dhaka.</p>
+
+        <div class="ab-hero-grid">
+          <div class="ab-hero-copy">
+            <p class="eyebrow">Our story</p>
+            <h1>A quieter kind of <em>art shop.</em></h1>
+            <p class="ab-hero-lede">Sketchify is a small Dhaka studio for pencils, paper, paint and the little things that make a desk feel like yours. Every piece is tried on real pages first, then paired with honest notes so you can buy once and make more.</p>
+            <div class="ab-hero-actions">
+              <a class="btn btn-primary" href="collection.html">Browse the collection
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+              </a>
+              <a class="btn btn-ghost" href="starter.html">Start here</a>
+            </div>
+          </div>
+
+          <div class="ab-showcase" aria-label="Studio moments">
+            <div class="ab-studio-pill">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spark"></use></svg>
+              <span>Dhaka Studio</span>
+              <span class="ab-pill-sep" aria-hidden="true">&middot;</span>
+              <em>Tested, paired &amp; hand-wrapped</em>
+            </div>
+
+            <div class="ab-bento">
+              <figure class="ab-bento-item ab-bento-item--tall">
+                <img src="assets/img/products/sage-velvet-album.jpg" width="736" height="1104" alt="Sage green velvet keepsake journal tied with sheer ribbon">
+                <figcaption><span>01</span>chosen slowly</figcaption>
+              </figure>
+              <figure class="ab-bento-item ab-bento-item--top">
+                <img src="assets/img/products/gansai-tambi-48.jpg" width="736" height="688" alt="Three-tier floral wooden box of Kuretake Gansai Tambi watercolour pans">
+                <figcaption><span>02</span>tested on paper</figcaption>
+              </figure>
+              <figure class="ab-bento-item ab-bento-item--bot">
+                <img src="assets/img/products/emerald-glass-dip-pen.jpg" width="700" height="525" alt="Twisted emerald glass dip pen beside its faceted inkwell">
+                <figcaption><span>03</span>wrapped by hand</figcaption>
+              </figure>
+            </div>
+          </div>
         </div>
       </div>
-    </header>
+    </section>
 
-    <div class="marquee" aria-hidden="true">
+    <div class="marquee ab-marquee" aria-hidden="true">
       <div class="marquee-track">
-        <span>Graphite</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Watercolour</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Journaling</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Lettering</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Paper</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Tools</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Starter kits</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Graphite</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Watercolour</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Journaling</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Lettering</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Paper</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Tools</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
-        <span>Starter kits</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+        <div class="ab-marquee-group">
+          <span>Pencils &amp; Sketching</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Painting</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Pens &amp; Markers</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Notebooks &amp; Journals</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Sketchbooks &amp; Paper</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Memos &amp; Cards</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Studio Kits</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Craft Tools</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Desk &amp; Storage</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Cameras &amp; Gear</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Bags &amp; Pouches</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Cups &amp; Bottles</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Plush &amp; Decor</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Other Finds</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+        </div>
+        <div class="ab-marquee-group">
+          <span>Pencils &amp; Sketching</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Painting</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Pens &amp; Markers</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Notebooks &amp; Journals</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Sketchbooks &amp; Paper</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Memos &amp; Cards</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Studio Kits</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Craft Tools</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Desk &amp; Storage</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Cameras &amp; Gear</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Bags &amp; Pouches</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Cups &amp; Bottles</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Plush &amp; Decor</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+          <span>Other Finds</span><svg viewBox="0 0 24 24"><use href="#i-spark"></use></svg>
+        </div>
       </div>
     </div>
 
-    <section class="journal" id="journal">
+    <section class="ab-sec ab-sec--cream" id="story">
       <div class="wrap">
-        <header class="section-head">
-          <div>
-            <p class="eyebrow">The journal</p>
-            <h2>Notes from the studio.</h2>
+        <div class="ab-story-grid">
+          <figure class="ab-quote reveal">
+            <span class="ab-quote-mark" aria-hidden="true">&ldquo;</span>
+            <blockquote>We know how frustrating it is to love a pen, only to realise it bleeds through your favourite sketchbook.</blockquote>
+            <figcaption>&mdash; the Sketchify studio, Dhaka</figcaption>
+          </figure>
+
+          <div class="ab-notes reveal">
+            <div class="ab-note">
+              <span class="ab-note-num">01</span>
+              <div>
+                <h3>How it started</h3>
+                <p>Born out of a frustration with supplies that look lovely in their boxes and disappoint the moment ink touches paper. We wanted a studio shelf you can trust without guessing.</p>
+              </div>
+            </div>
+            <div class="ab-note">
+              <span class="ab-note-num">02</span>
+              <div>
+                <h3>How we test</h3>
+                <p>Ink bleed, paper tooth, gsm weight, grip balance and drying time are checked on real pages and noted right alongside every piece.</p>
+              </div>
+            </div>
+            <div class="ab-note">
+              <span class="ab-note-num">03</span>
+              <div>
+                <h3>How it reaches you</h3>
+                <p>Every parcel is hand-wrapped in our Dhaka studio, cushioned for corners and nibs, with complimentary delivery on orders over Tk. 2,500.</p>
+              </div>
+            </div>
           </div>
-          <a class="link-arrow section-link" href="#journal">All entries
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
-          </a>
+        </div>
+
+        <div class="ab-stats reveal">
+          <div class="ab-stat">
+            <strong>14</strong>
+            <span>Collections</span>
+          </div>
+          <div class="ab-stat">
+            <strong>2</strong>
+            <span>Shelves</span>
+          </div>
+          <div class="ab-stat">
+            <strong>3</strong>
+            <span>Skill levels</span>
+          </div>
+          <div class="ab-stat">
+            <strong>Tk. 120</strong>
+            <span>Starting price</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ab-sec ab-sec--paper" id="shelves">
+      <div class="wrap">
+        <header class="ab-head reveal">
+          <p class="eyebrow">What we stock</p>
+          <h2>Two shelves, fourteen collections.</h2>
+          <p class="ab-head-sub">Tap any collection to open it already filtered.</p>
         </header>
 
-        <div class="journal-grid reveal">
-          <article class="j-card j-card--dark">
-            <span class="j-index">No. 01</span>
-            <div class="j-body">
-              <p class="j-tag">Watercolour · 6 min read</p>
-              <h3>A beginner's palette, chosen in five colours.</h3>
-              <p class="j-excerpt">Why a small, warm range teaches more than a box of twenty-four — and which five pans to start with.</p>
-              <a class="link-arrow" href="#journal">Read the entry
-                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+        <div class="ab-shelves-grid">
+          <div class="ab-shelf-panel reveal">
+            <div class="ab-shelf-head">
+              <h3>Art &amp; Stationery</h3>
+              <span class="ab-shelf-script">shelf one</span>
+            </div>
+            <div class="ab-tiles">
+              <a class="ab-tile" href="collection.html?cat=sketching">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/luxury-pencil-set.jpg" width="443" height="667" loading="lazy" alt="Pastel sage and blush drawing pencils beside a metal tin">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Pencils &amp; Sketching</strong>
+                  <span>Graphite &amp; coloured pencils, crayons, erasers, sharpeners.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+
+              <a class="ab-tile" href="collection.html?cat=painting">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/himi-jelly-gouache-18.jpg" width="736" height="800" loading="lazy" alt="Open cream HIMI jelly gouache case with 18 paint cups">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Painting</strong>
+                  <span>Gouache, watercolour pans, acrylics, pastels and brushes.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+
+              <a class="ab-tile" href="collection.html?cat=pens">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/glass-ball-desk-pen.jpg" width="632" height="709" loading="lazy" alt="Crystal orb glass desk pen stand holding a matte black pen">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Pens &amp; Markers</strong>
+                  <span>Fineliners, gel pens, brush pens, markers, highlighters.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+
+              <a class="ab-tile" href="collection.html?cat=notebooks">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/linen-keepsake-journals.jpg" width="736" height="1104" loading="lazy" alt="Cream and slate linen-bound keepsake journals with ribbons">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Notebooks &amp; Journals</strong>
+                  <span>Hardcover journals, spiral notebooks, keepsake albums.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+
+              <a class="ab-tile" href="collection.html?cat=art-paper">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/hahnemuhle-watercolor-book-a5.jpg" width="736" height="981" loading="lazy" alt="Black linen Hahnemuhle A5 landscape watercolour book">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Sketchbooks &amp; Paper</strong>
+                  <span>Sketchbooks, watercolour pads, cardstock, wrapping paper.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+
+              <a class="ab-tile" href="collection.html?cat=notes-cards">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/crochet-sakura-bookmark.jpg" width="736" height="981" loading="lazy" alt="Handmade pink crochet sakura flower bookmark in an open book">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Memos &amp; Cards</strong>
+                  <span>Sticky notes, page tabs, envelopes, bookmarks, washi.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+
+              <a class="ab-tile" href="collection.html?cat=kits">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/artskills-sketch-essentials.jpg" width="736" height="981" loading="lazy" alt="ArtSkills Sketch Essentials set with pad, graphite pencils and eraser">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Studio Kits</strong>
+                  <span>Tested combos — pads with pens, sketch sets, bundles.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
               </a>
             </div>
+          </div>
+
+          <div class="ab-shelf-panel reveal">
+            <div class="ab-shelf-head">
+              <h3>Desk &amp; Lifestyle</h3>
+              <span class="ab-shelf-script">shelf two</span>
+            </div>
+            <div class="ab-tiles">
+              <a class="ab-tile" href="collection.html?cat=craft-tools">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/wooden-spool-lace-4.jpg" width="735" height="1101" loading="lazy" alt="Four wooden bobbins wound with blush, cream and sky-blue lace trims">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Craft Tools</strong>
+                  <span>Ribbons, lace, tapes, glue, punches and scissors.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+
+              <a class="ab-tile" href="collection.html?cat=desk-storage">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/wooden-pastel-drawers.jpg" width="735" height="861" loading="lazy" alt="Natural wooden desktop chest with five pastel-front drawers">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Desk &amp; Storage</strong>
+                  <span>Organisers, drawers, lamps, calendars and files.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+
+              <a class="ab-tile" href="collection.html?cat=cameras">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/polaroid-impulse.jpg" width="736" height="964" loading="lazy" alt="Vintage Polaroid Impulse instant camera in cream and rose">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Cameras &amp; Gear</strong>
+                  <span>Instant cameras, compacts and mirrorless kits.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+
+              <a class="ab-tile" href="collection.html?cat=bags">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/quilted-bow-backpack.jpg" width="736" height="980" loading="lazy" alt="Quilted cream backpack with subtle bow pattern">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Bags &amp; Pouches</strong>
+                  <span>Backpacks, crossbodies and pencil pouches.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+
+              <a class="ab-tile" href="collection.html?cat=cups-decor">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/cloud-sky-mug-saucer.jpg" width="655" height="655" loading="lazy" alt="Hand-painted sky blue cloud ceramic mug on matching cloud saucer">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Cups &amp; Bottles</strong>
+                  <span>Ceramic mugs, tumblers, bottles and lunch sets.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+
+              <a class="ab-tile" href="collection.html?cat=plush-gifts">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/jellyfish-plush.jpg" width="736" height="1075" loading="lazy" alt="Soft pastel blue plush jellyfish toy">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Plush &amp; Decor</strong>
+                  <span>Plush friends, candles and little trinkets.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+
+              <a class="ab-tile" href="collection.html?cat=others">
+                <div class="ab-tile-thumb">
+                  <img src="assets/img/products/amazfit-gts2-mini-blue.jpg" width="735" height="567" loading="lazy" alt="Pastel blue Amazfit GTS 2 Mini smartwatch beside its box">
+                </div>
+                <div class="ab-tile-body">
+                  <strong>Other Finds</strong>
+                  <span>Headphones, smartwatches and everyday extras.</span>
+                </div>
+                <svg class="ab-tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ab-sec ab-sec--cream" id="features">
+      <div class="wrap">
+        <header class="ab-head reveal">
+          <p class="eyebrow">Made to be easy</p>
+          <h2>Everything the site does for you.</h2>
+        </header>
+
+        <div class="ab-features-grid reveal">
+          <article class="ab-feat">
+            <div class="ab-feat-top">
+              <div class="ab-feat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg></div>
+              <span class="ab-feat-num">01</span>
+            </div>
+            <h3>Filter by what you make</h3>
+            <p>Narrow by collection, skill level, price band or in-stock only, with tidy page-by-page browsing.</p>
+            <a class="link-arrow" href="collection.html">Open the collection
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
           </article>
 
-          <article class="j-card j-card--light">
-            <span class="j-index">No. 02</span>
-            <div class="j-body">
-              <p class="j-tag">Lettering · 4 min read</p>
-              <h3>The pen that slows your hand.</h3>
-              <p class="j-excerpt">A fineliner worth the extra taka, and three drills for steadier lines.</p>
-              <a class="link-arrow" href="#journal">Read the entry
-                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
-              </a>
+          <article class="ab-feat">
+            <div class="ab-feat-top">
+              <div class="ab-feat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-spark"></use></svg></div>
+              <span class="ab-feat-num">02</span>
             </div>
+            <h3>Smart search</h3>
+            <p>Type &lsquo;watercolour&rsquo; or &lsquo;sketchbook&rsquo; and jump straight to matching pieces.</p>
+            <a class="link-arrow" href="collection.html?q=sketchbook">Try a search
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
           </article>
 
-          <article class="j-card">
-            <span class="j-index">No. 03</span>
-            <div class="j-body">
-              <p class="j-tag">Journaling · 5 min read</p>
-              <h3>A page a day, and what it changes.</h3>
-              <p class="j-excerpt">The humble case for daily pages, with a starter spread you can copy tonight.</p>
-              <a class="link-arrow" href="#journal">Read the entry
+          <article class="ab-feat">
+            <div class="ab-feat-top">
+              <div class="ab-feat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"></use></svg></div>
+              <span class="ab-feat-num">03</span>
+            </div>
+            <h3>Save to wishlist</h3>
+            <p>Tap the heart on any piece; it waits in this browser, no account needed.</p>
+            <a class="link-arrow" href="wishlist.html">See your wishlist
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
+          </article>
+
+          <article class="ab-feat">
+            <div class="ab-feat-top">
+              <div class="ab-feat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg></div>
+              <span class="ab-feat-num">04</span>
+            </div>
+            <h3>Start-here guides</h3>
+            <p>Three routes &mdash; Draw, Keep, Letter &mdash; and a calm first-week plan.</p>
+            <a class="link-arrow" href="starter.html">Find your route
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
+          </article>
+
+          <article class="ab-feat">
+            <div class="ab-feat-top">
+              <div class="ab-feat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus"></use></svg></div>
+              <span class="ab-feat-num">05</span>
+            </div>
+            <h3>Studio kits</h3>
+            <p>Pieces we&rsquo;ve already paired so they work together from page one.</p>
+            <a class="link-arrow" href="collection.html?cat=kits">Browse kits
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
+          </article>
+
+          <article class="ab-feat">
+            <div class="ab-feat-top">
+              <div class="ab-feat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"></use></svg></div>
+              <span class="ab-feat-num">06</span>
+            </div>
+            <h3>Creative profile</h3>
+            <p>Tell us your mediums and level once; we&rsquo;ll surface what suits you.</p>
+            <a class="link-arrow" href="login.html?mode=register">Create a profile
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
+          </article>
+
+          <article class="ab-feat">
+            <div class="ab-feat-top">
+              <div class="ab-feat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"></use></svg></div>
+              <span class="ab-feat-num">07</span>
+            </div>
+            <h3>Honest studio notes</h3>
+            <p>Real ratings plus notes on bleed, tooth and grip on every card.</p>
+            <a class="link-arrow" href="journal.html">Read the journal
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
+          </article>
+
+          <article class="ab-feat">
+            <div class="ab-feat-top">
+              <div class="ab-feat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"></use></svg></div>
+              <span class="ab-feat-num">08</span>
+            </div>
+            <h3>Hand-wrapped delivery</h3>
+            <p>Packed by hand in Dhaka; complimentary delivery over Tk. 2,500.</p>
+            <a class="link-arrow" href="collection.html">Start a bag
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="ab-sec ab-sec--plum" id="process">
+      <div class="wrap">
+        <header class="ab-head reveal">
+          <p class="eyebrow eyebrow--light">How a piece gets here</p>
+          <h2>From shelf to your desk, in four quiet steps.</h2>
+        </header>
+
+        <div class="ab-steps reveal">
+          <div class="ab-step">
+            <div class="ab-step-badge">01</div>
+            <div>
+              <h3>Sourced with care</h3>
+              <p>Small brands and trusted makers, chosen for everyday use.</p>
+            </div>
+          </div>
+
+          <div class="ab-step">
+            <div class="ab-step-badge">02</div>
+            <div>
+              <h3>Tested on paper</h3>
+              <p>Bleed, tooth, gsm and drying time, checked by hand.</p>
+            </div>
+          </div>
+
+          <div class="ab-step">
+            <div class="ab-step-badge">03</div>
+            <div>
+              <h3>Paired &amp; noted</h3>
+              <p>Matched with the right paper and given honest notes.</p>
+            </div>
+          </div>
+
+          <div class="ab-step">
+            <div class="ab-step-badge">04</div>
+            <div>
+              <h3>Wrapped by hand</h3>
+              <p>Packed in our Dhaka studio and sent with care.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ab-sec ab-sec--cream" id="levels">
+      <div class="wrap">
+        <header class="ab-head reveal">
+          <p class="eyebrow">For every hand</p>
+          <h2>Pick your pace.</h2>
+        </header>
+
+        <div class="ab-levels-grid reveal">
+          <a class="ab-level-card" href="collection.html">
+            <span class="ab-level-script">just starting</span>
+            <h3>Beginner</h3>
+            <p>Forgiving tools, starter kits and paper that hides the wobble.</p>
+            <span class="link-arrow">Explore beginner picks
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </span>
+          </a>
+
+          <a class="ab-level-card" href="collection.html">
+            <span class="ab-level-script">finding your style</span>
+            <h3>Intermediate</h3>
+            <p>Artist-grade pencils, richer pigments, heavier paper.</p>
+            <span class="link-arrow">Explore intermediate picks
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </span>
+          </a>
+
+          <a class="ab-level-card" href="collection.html">
+            <span class="ab-level-script">studio ready</span>
+            <h3>Advanced</h3>
+            <p>Professional gouache, 300 gsm cotton and fine archival inks.</p>
+            <span class="link-arrow">Explore advanced picks
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="ab-sec ab-sec--blush">
+      <div class="wrap">
+        <div class="ab-cta-grid reveal">
+          <div class="ab-cta-copy">
+            <span class="ab-cta-script">come say hi</span>
+            <h2>Build a desk you actually enjoy using.</h2>
+            <p>Start with one reliable sketchbook and a pen that feels right in your hand &mdash; everything else can wait until you want it.</p>
+            <div class="ab-hero-actions">
+              <a class="btn btn-primary" href="collection.html">Browse the collection
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
               </a>
+              <a class="btn btn-ghost" href="journal.html">Read the journal</a>
             </div>
-          </article>
+          </div>
+
+          <div class="ab-triptych" aria-label="Assorted desk supplies and ceramics">
+            <figure class="ab-trip ab-trip--tall">
+              <img src="assets/img/products/blush-bow-ceramic-cup.jpg" width="676" height="1201" loading="lazy" alt="White ceramic mug adorned with a sculpted blush satin bow">
+            </figure>
+            <figure class="ab-trip ab-trip--top">
+              <img src="assets/img/products/cloud-pen-holders.jpg" width="736" height="736" loading="lazy" alt="Pastel pink and yellow smiling cloud desk pen organizers">
+            </figure>
+            <figure class="ab-trip ab-trip--bot">
+              <img src="assets/img/products/mamut-soft-pastels.jpg" width="736" height="736" loading="lazy" alt="Handmade pale blue and slate soft pastel sticks">
+            </figure>
+          </div>
         </div>
       </div>
     </section>

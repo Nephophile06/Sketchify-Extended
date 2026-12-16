@@ -50,6 +50,8 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  background: var(--cream);
+  overflow-x: clip;
 }
 
 body {
@@ -62,7 +64,43 @@ body {
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* ---------- Custom themed scrollbars ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--cream-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(104, 70, 95, 0.34);
+  border-radius: 999px;
+  border: 2px solid var(--cream-deep);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--plum);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--plum-deep);
+}
+
+.filters::-webkit-scrollbar,
+.mobile-menu::-webkit-scrollbar {
+  width: 6px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(104, 70, 95, 0.38) var(--cream-deep);
+  }
 }
 
 img,
@@ -1131,11 +1169,12 @@ body[data-announce="off"] .announce {
 .shelf-track {
   position: relative;
   flex: 1;
-  height: 3px;
+  height: 5px;
   background: rgba(104, 70, 95, 0.14);
-  border-radius: 2px;
+  border-radius: 999px;
   overflow: hidden;
   cursor: pointer;
+  touch-action: none;
 }
 
 .shelf-thumb {
@@ -1144,7 +1183,18 @@ body[data-announce="off"] .announce {
   left: 0;
   height: 100%;
   background: var(--rose);
-  border-radius: 2px;
+  border-radius: 999px;
+  cursor: grab;
+  transition: background-color 0.2s var(--ease);
+}
+
+.shelf-track:hover .shelf-thumb {
+  background: var(--rose-deep);
+}
+
+.shelf-thumb.is-dragging {
+  background: var(--plum);
+  cursor: grabbing;
 }
 
 .shelf-arrows {
