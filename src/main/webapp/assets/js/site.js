@@ -434,6 +434,15 @@ document.documentElement.classList.add("js");
     });
   });
 
+  $$("[data-add-bundle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const count = Math.max(1, parseInt(btn.dataset.count, 10) || 1);
+      writeBag(readBag() + count);
+      paintBag();
+      toast((btn.dataset.addBundle || "Starter basket") + " (" + count + " pieces) \u2014 added to your bag.");
+    });
+  });
+
   const bagBtn = $("[data-bag]");
   if (bagBtn) {
     bagBtn.addEventListener("click", () => {
@@ -932,6 +941,26 @@ document.documentElement.classList.add("js");
         if (input.value === catParam) {
           input.checked = true;
           state.cats.add(catParam);
+        }
+      });
+    }
+
+    const levelParam = (params.get("level") || "").trim();
+    if (levelParam) {
+      levelInputs.forEach((input) => {
+        if (input.value === levelParam) {
+          input.checked = true;
+          state.level = levelParam;
+        }
+      });
+    }
+
+    const priceParam = (params.get("price") || "").trim();
+    if (priceParam) {
+      priceInputs.forEach((input) => {
+        if (input.value === priceParam) {
+          input.checked = true;
+          state.price = priceParam;
         }
       });
     }
