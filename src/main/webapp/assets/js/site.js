@@ -259,16 +259,16 @@ document.documentElement.classList.add("js");
           <a href="wishlist.html" data-nav="wishlist">Wishlist</a>
         </nav>
         <div class="header-actions">
-          <button class="icon-btn" data-search-open aria-label="Search products">
-            <span class="icon-art icon-art-search" aria-hidden="true"></span>
+          <button class="icon-btn" data-search-open aria-label="Search products" title="Search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg>
           </button>
-          <a class="icon-btn account-btn" href="login.html" aria-label="Account">
-            <span class="icon-art icon-art-user" aria-hidden="true"></span>
+          <a class="icon-btn account-btn" href="login.html" aria-label="Log in or sign up" title="Log in / Sign up">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"></use></svg>
           </a>
-          <button class="icon-btn bag" data-bag aria-label="Shopping bag">
-            <span class="icon-art icon-art-bag" aria-hidden="true"></span>
+          <a class="icon-btn bag" href="cart.html" data-bag aria-label="Shopping bag" title="Cart">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"></use></svg>
             <span class="bag-count" data-bag-count hidden>0</span>
-          </button>
+          </a>
         </div>
       </div>
     </header>
@@ -287,7 +287,8 @@ document.documentElement.classList.add("js");
         <a href="collection.html">Collection <span>03</span></a>
         <a href="about.html">About <span>04</span></a>
         <a href="wishlist.html">Wishlist <span>05</span></a>
-        <a href="login.html">Account <span>06</span></a>
+        <a href="cart.html">Shopping bag <span>06</span></a>
+        <a href="login.html">Account <span>07</span></a>
       </nav>
       <div class="mobile-menu-foot">
         <span>Dhaka, Bangladesh</span>
@@ -298,7 +299,7 @@ document.documentElement.classList.add("js");
       <div class="search-panel">
         <div class="wrap">
           <form class="search-form" role="search" data-search-form>
-            <span class="icon-art icon-art-search" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg>
             <input type="search" name="q" placeholder="Search pencils, paper, paints&hellip;" aria-label="Search products" autocomplete="off">
             <button type="button" class="icon-btn" data-search-close aria-label="Close search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
@@ -372,6 +373,19 @@ document.documentElement.classList.add("js");
     const link = $(`[data-nav="${page}"]`);
     if (link) link.setAttribute("aria-current", "page");
   }
+  if (page === "cart" || page === "checkout") {
+    const bagLink = $("[data-bag]");
+    if (bagLink) bagLink.setAttribute("aria-current", "page");
+  }
+
+  const siteHeader = $(".site-header");
+  if (siteHeader) {
+    const syncHeaderScroll = () => {
+      siteHeader.classList.toggle("is-scrolled", window.scrollY > 38);
+    };
+    window.addEventListener("scroll", syncHeaderScroll, { passive: true });
+    syncHeaderScroll();
+  }
 
   /* -------------------------------------------------------
      Toast
@@ -383,77 +397,325 @@ document.documentElement.classList.add("js");
   document.body.appendChild(toastEl);
   let toastTimer = null;
 
-  function toast(message) {
+  function toast(message, opts) {
     toastEl.innerHTML =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg><span></span>';
     toastEl.querySelector("span").textContent = message;
+    if (opts && opts.actionLabel && opts.actionHref && page !== "cart") {
+      const act = document.createElement("a");
+      act.className = "toast-action";
+      act.href = opts.actionHref;
+      act.textContent = opts.actionLabel;
+      toastEl.appendChild(act);
+    }
     toastEl.classList.add("is-visible");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 3200);
+    toastTimer = setTimeout(() => toastEl.classList.remove("is-visible"), 3600);
   }
+  window.SketchifyToast = toast;
 
   /* -------------------------------------------------------
-     Bag
+     Bag (itemised cart state)
      ------------------------------------------------------- */
   const BAG_KEY = "sketchify.bag";
+  const BAG_ITEMS_KEY = "sketchify.bag.items";
   const bagCount = $("[data-bag-count]");
 
-  function readBag() {
+  function parsePrice(val, fallback) {
+    if (typeof val === "number" && Number.isFinite(val)) return Math.max(0, Math.round(val));
+    const digits = String(val || "").replace(/[^\d]/g, "");
+    const n = digits ? parseInt(digits, 10) : NaN;
+    return Number.isFinite(n) && n >= 0 ? n : (fallback || 0);
+  }
+
+  function normalizeBagItem(raw) {
+    if (!raw || !raw.name) return null;
+    const name = String(raw.name).replace(/\s+/g, " ").trim();
+    if (!name) return null;
+    const numPrice = parsePrice(raw.numPrice !== undefined ? raw.numPrice : raw.price, 0);
+    const qty = Math.max(1, Math.min(99, parseInt(raw.qty, 10) || 1));
+    return {
+      name: name,
+      title: raw.title ? String(raw.title).replace(/\s+/g, " ").trim() : name,
+      price: raw.price && String(raw.price).trim() ? String(raw.price).trim() : money(numPrice),
+      numPrice: numPrice,
+      qty: qty,
+      label: raw.label ? String(raw.label).replace(/\s+/g, " ").trim() : "Studio piece",
+      desc: raw.desc ? String(raw.desc).replace(/\s+/g, " ").trim() : "",
+      img: raw.img ? String(raw.img).trim() : "",
+      width: raw.width ? String(raw.width) : "",
+      height: raw.height ? String(raw.height) : "",
+      alt: raw.alt ? String(raw.alt) : name,
+      tone: raw.tone === "tone-2" ? "tone-2" : "",
+      addedAt: raw.addedAt || Date.now(),
+    };
+  }
+
+  function readBagItems() {
     try {
-      return Math.max(0, parseInt(localStorage.getItem(BAG_KEY), 10) || 0);
+      const raw = localStorage.getItem(BAG_ITEMS_KEY);
+      if (!raw) {
+        if (localStorage.getItem(BAG_KEY)) localStorage.setItem(BAG_KEY, "0");
+        return [];
+      }
+      const list = JSON.parse(raw);
+      if (!Array.isArray(list)) return [];
+      return list.map(normalizeBagItem).filter(Boolean);
     } catch (err) {
-      return 0;
+      return [];
     }
   }
 
-  function writeBag(n) {
-    try {
-      localStorage.setItem(BAG_KEY, String(n));
-    } catch (err) {
-      /* storage unavailable — prototype still works in memory */
-    }
+  function totalBagQty(items) {
+    return (items || readBagItems()).reduce((sum, item) => sum + (item.qty || 1), 0);
   }
 
-  function paintBag() {
-    const n = readBag();
+  function bagSubtotal(items) {
+    return (items || readBagItems()).reduce((sum, item) => sum + (item.numPrice || 0) * (item.qty || 1), 0);
+  }
+
+  function paintBag(animate = true, itemsArg) {
+    const n = totalBagQty(itemsArg);
     if (!bagCount) return;
     bagCount.textContent = n > 99 ? "99+" : String(n);
     bagCount.hidden = n === 0;
-    bagCount.classList.remove("bump");
-    void bagCount.offsetWidth;
-    if (n > 0) bagCount.classList.add("bump");
+    if (animate && n > 0) {
+      bagCount.classList.remove("bump");
+      void bagCount.offsetWidth;
+      bagCount.classList.add("bump");
+    }
   }
 
-  paintBag();
-
-  $$("[data-add]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      writeBag(readBag() + 1);
-      paintBag();
-      toast((btn.dataset.name || "That piece") + " \u2014 added to your bag.");
-    });
-  });
-
-  $$("[data-add-bundle]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const count = Math.max(1, parseInt(btn.dataset.count, 10) || 1);
-      writeBag(readBag() + count);
-      paintBag();
-      toast((btn.dataset.addBundle || "Starter basket") + " (" + count + " pieces) \u2014 added to your bag.");
-    });
-  });
-
-  const bagBtn = $("[data-bag]");
-  if (bagBtn) {
-    bagBtn.addEventListener("click", () => {
-      const n = readBag();
-      toast(
-        n === 0
-          ? "Your bag is empty — add something from the collection."
-          : "Your bag holds " + n + (n === 1 ? " piece" : " pieces") + ". Checkout arrives with the Java build."
-      );
-    });
+  function writeBagItems(items, animate = true) {
+    const clean = (items || []).map(normalizeBagItem).filter(Boolean);
+    const total = totalBagQty(clean);
+    try {
+      localStorage.setItem(BAG_ITEMS_KEY, JSON.stringify(clean));
+      localStorage.setItem(BAG_KEY, String(total));
+    } catch (err) {
+      /* storage unavailable */
+    }
+    paintBag(animate, clean);
+    window.dispatchEvent(new CustomEvent("sketchify:bagchange", { detail: { items: clean, total } }));
+    return clean;
   }
+
+  function mergeIntoList(list, rawItem, qtyDelta = 1) {
+    const item = normalizeBagItem({ ...rawItem, qty: qtyDelta });
+    if (!item) return list;
+    const key = item.name.toLowerCase();
+    const idx = list.findIndex((entry) => entry.name.toLowerCase() === key);
+    if (idx > -1) {
+      const existing = list[idx];
+      list[idx] = {
+        ...existing,
+        numPrice: existing.numPrice || item.numPrice,
+        price: existing.price || item.price,
+        img: existing.img || item.img,
+        desc: existing.desc || item.desc,
+        label: existing.label || item.label,
+        qty: Math.min(99, (existing.qty || 1) + (qtyDelta || 1)),
+      };
+    } else {
+      list.unshift(item);
+    }
+    return list;
+  }
+
+  function addBagItem(snapshot, qty = 1) {
+    const list = readBagItems();
+    mergeIntoList(list, snapshot, qty);
+    return writeBagItems(list, true);
+  }
+
+  function addBagMany(snapshots) {
+    const list = readBagItems();
+    (snapshots || []).forEach((snap) => mergeIntoList(list, snap, snap.qty || 1));
+    return writeBagItems(list, true);
+  }
+
+  function setBagQty(name, qty) {
+    const key = String(name || "").trim().toLowerCase();
+    const list = readBagItems();
+    const next = [];
+    list.forEach((item) => {
+      if (item.name.toLowerCase() === key) {
+        if (qty > 0) next.push({ ...item, qty: Math.min(99, Math.round(qty)) });
+      } else {
+        next.push(item);
+      }
+    });
+    return writeBagItems(next, false);
+  }
+
+  function removeBagItem(name) {
+    const key = String(name || "").trim().toLowerCase();
+    const next = readBagItems().filter((item) => item.name.toLowerCase() !== key);
+    return writeBagItems(next, false);
+  }
+
+  function clearBag() {
+    return writeBagItems([], false);
+  }
+
+  window.SketchifyBag = {
+    read: readBagItems,
+    write: writeBagItems,
+    add: addBagItem,
+    addMany: addBagMany,
+    setQty: setBagQty,
+    remove: removeBagItem,
+    clear: clearBag,
+    totalCount: () => totalBagQty(),
+    subtotal: () => bagSubtotal(),
+    money,
+    parsePrice,
+  };
+
+  paintBag(false);
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === BAG_ITEMS_KEY || e.key === BAG_KEY) {
+      paintBag(false);
+      window.dispatchEvent(new CustomEvent("sketchify:bagchange", { detail: { items: readBagItems() } }));
+    }
+  });
+
+  function bagSnapshotFromRow(row) {
+    if (!row) return null;
+    const addBtn = row.querySelector("[data-add]");
+    const strong = row.querySelector(".st-basket-info strong");
+    const descEl = row.querySelector(".st-basket-info span");
+    const chk = row.querySelector("[data-basket-check]");
+    const priceEl = row.querySelector(".p");
+    const img = row.querySelector(".st-basket-thumb img");
+    const thumb = row.querySelector(".st-basket-thumb");
+    const rawName = (addBtn && addBtn.dataset.name) || (strong ? strong.textContent : "") || "Starter piece";
+    const numPrice = parsePrice(
+      (chk && chk.dataset.itemPrice) || (priceEl ? priceEl.textContent : ""),
+      0
+    );
+    return {
+      name: rawName.replace(/\s+/g, " ").trim(),
+      title: strong ? strong.textContent.replace(/\s+/g, " ").trim() : rawName.trim(),
+      numPrice,
+      price: money(numPrice),
+      label: "Starter pick",
+      desc: descEl ? descEl.textContent.replace(/\s+/g, " ").trim() : "",
+      img: img ? img.getAttribute("src") : "",
+      width: img ? img.getAttribute("width") : "",
+      height: img ? img.getAttribute("height") : "",
+      alt: img ? img.getAttribute("alt") : rawName,
+      tone: thumb && thumb.classList.contains("tone-2") ? "tone-2" : "",
+    };
+  }
+
+  function bagSnapshotFromButton(btn) {
+    const card = btn.closest(".product-card");
+    if (card) {
+      const img = card.querySelector(".product-photo");
+      const media = card.querySelector(".product-media");
+      const priceEl = card.querySelector(".price");
+      const labelEl = card.querySelector(".product-meta > span");
+      const descEl = card.querySelector(".product-desc");
+      const titleEl = card.querySelector("h3");
+      const name = (btn.dataset.name || (titleEl ? titleEl.textContent : "") || "Studio piece")
+        .replace(/\s+/g, " ")
+        .trim();
+      const numPrice = parsePrice(card.dataset.price || (priceEl ? priceEl.textContent : ""), 0);
+      return {
+        name,
+        title: titleEl ? titleEl.textContent.replace(/\s+/g, " ").trim() : name,
+        numPrice,
+        price: priceEl ? priceEl.textContent.trim() : money(numPrice),
+        label: labelEl ? labelEl.textContent.trim() : "Collection",
+        desc: descEl ? descEl.textContent.replace(/\s+/g, " ").trim() : "",
+        img: img ? img.getAttribute("src") : "",
+        width: img ? img.getAttribute("width") : "",
+        height: img ? img.getAttribute("height") : "",
+        alt: img ? img.getAttribute("alt") : name,
+        tone: media && media.classList.contains("tone-2") ? "tone-2" : "",
+      };
+    }
+
+    const trio = btn.closest(".st-trio-item");
+    if (trio) {
+      const img = trio.querySelector(".st-trio-thumb img");
+      const thumb = trio.querySelector(".st-trio-thumb");
+      const priceEl = trio.querySelector(".price");
+      const roleEl = trio.querySelector(".st-trio-role");
+      const tipEl = trio.querySelector(".st-trio-tip");
+      const titleEl = trio.querySelector("h4");
+      const name = (btn.dataset.name || (titleEl ? titleEl.textContent : "") || "Studio piece")
+        .replace(/\s+/g, " ")
+        .trim();
+      const numPrice = parsePrice(priceEl ? priceEl.textContent : "", 0);
+      return {
+        name,
+        title: titleEl ? titleEl.textContent.replace(/\s+/g, " ").trim() : name,
+        numPrice,
+        price: priceEl ? priceEl.textContent.trim() : money(numPrice),
+        label: roleEl ? roleEl.textContent.replace(/\s+/g, " ").trim() : "Practice tool",
+        desc: tipEl ? tipEl.textContent.replace(/\s+/g, " ").trim() : "",
+        img: img ? img.getAttribute("src") : "",
+        width: img ? img.getAttribute("width") : "",
+        height: img ? img.getAttribute("height") : "",
+        alt: img ? img.getAttribute("alt") : name,
+        tone: thumb && thumb.classList.contains("tone-2") ? "tone-2" : "",
+      };
+    }
+
+    const row = btn.closest(".st-basket-row");
+    if (row) return bagSnapshotFromRow(row);
+
+    const numPrice = parsePrice(btn.dataset.price || 0, 0);
+    return {
+      name: (btn.dataset.name || "That piece").trim(),
+      numPrice,
+      price: money(numPrice),
+      label: "Studio piece",
+    };
+  }
+
+  document.addEventListener("click", (e) => {
+    const addBtn = e.target.closest("[data-add]");
+    if (addBtn) {
+      const snap = bagSnapshotFromButton(addBtn);
+      if (snap) {
+        addBagItem(snap, 1);
+        toast(snap.name + " \u2014 added to your bag.", {
+          actionLabel: "View bag",
+          actionHref: "cart.html",
+        });
+      }
+      return;
+    }
+
+    const bundleBtn = e.target.closest("[data-add-bundle]");
+    if (bundleBtn) {
+      const card = bundleBtn.closest(".st-budget-card");
+      const items = [];
+      if (card) {
+        card.querySelectorAll(".st-basket-row").forEach((row) => {
+          const chk = row.querySelector("[data-basket-check]");
+          if (chk && !chk.checked) return;
+          const snap = bagSnapshotFromRow(row);
+          if (snap) items.push(snap);
+        });
+      }
+      if (items.length) {
+        addBagMany(items);
+        toast(
+          (bundleBtn.dataset.addBundle || "Starter basket") +
+            " (" +
+            items.length +
+            (items.length === 1 ? " piece" : " pieces") +
+            ") \u2014 added to your bag.",
+          { actionLabel: "View bag", actionHref: "cart.html" }
+        );
+      }
+    }
+  });
 
   const WISH_KEY = "sketchify.wish";
 
@@ -631,28 +893,203 @@ document.documentElement.classList.add("js");
   }
 
   /* -------------------------------------------------------
-     Scroll reveal
+     Smooth delayed page-open entrance & scroll reveals
      ------------------------------------------------------- */
-  const revealItems = $$(".reveal");
-  if (revealItems.length) {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || !("IntersectionObserver" in window)) {
-      revealItems.forEach((el) => el.classList.add("is-visible"));
-    } else {
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              io.unobserve(entry.target);
-            }
-          });
-        },
-        { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
-      );
-      revealItems.forEach((el) => io.observe(el));
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function staggerCards(elements, baseDelay = 40, stepDelay = 55) {
+    const list = Array.from(elements || []).filter(
+      (el) => el && !el.hidden && !el.closest("[hidden]")
+    );
+    if (!list.length) return;
+    if (reduceMotion) {
+      list.forEach((el) => el.classList.remove("sk-card-in"));
+      return;
+    }
+    list.forEach((el, idx) => {
+      const delay = Math.min(380, baseDelay + idx * stepDelay);
+      el.classList.remove("sk-card-in");
+      el.style.setProperty("--card-delay", delay + "ms");
+      void el.offsetWidth;
+      el.classList.add("sk-card-in");
+    });
+  }
+
+  function runPageEntrance() {
+    if (reduceMotion) return;
+    const selectors = [
+      ".hero-copy > *",
+      ".hero-stage",
+      ".page-hero .crumbs",
+      ".page-hero .eyebrow",
+      ".page-hero h1",
+      ".page-hero .page-hero-lead",
+      ".page-hero .hero-actions",
+      ".page-hero .shop-deck-wrap",
+      ".page-hero .wish-hero-grid",
+      ".st-hero .crumbs",
+      ".st-hero .st-hero-title",
+      ".st-hero .st-hero-actions",
+      ".st-hero .st-accordion",
+      ".ab-hero .crumbs",
+      ".ab-hero .ab-hero-copy > *",
+      ".ab-hero .ab-bento",
+      ".auth-visual-content > *",
+      ".auth-card",
+      ".cart-masthead > *",
+      ".cart-ledger",
+      ".cart-summary",
+      ".ck-head > *",
+      ".ck-form-col",
+      ".ck-summary",
+    ];
+    const seen = new Set();
+    const targets = [];
+    selectors.forEach((sel) => {
+      $$(sel).forEach((el) => {
+        if (seen.has(el) || el.hidden || el.closest("[hidden]") || el.classList.contains("reveal")) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight * 1.15) {
+          seen.add(el);
+          targets.push(el);
+        }
+      });
+    });
+
+    targets.forEach((el, idx) => {
+      const delay = Math.min(360, 55 + idx * 75);
+      el.style.setProperty("--enter-delay", delay + "ms");
+      el.classList.add("sk-enter");
+    });
+
+    if (page === "wishlist") {
+      staggerCards($$("[data-wishlist-grid] > .product-card"), 90, 65);
     }
   }
+
+  const REVEAL_SELECTORS = [
+    ".section-head",
+    ".st-sec-head",
+    ".ab-sec-head",
+    ".why-grid > *",
+    ".split-banner",
+    ".journal-stats > *",
+    ".j-card",
+    ".practice-card",
+    ".ab-note-card",
+    ".ab-tile",
+    ".ab-feat",
+    ".ab-level-card",
+    ".ab-quote-box",
+    ".st-budget-card",
+    ".st-matrix-wrap",
+    ".st-kits-grid > .product-card",
+    ".product-grid:not(.shop-grid) > .product-card",
+    ".site-footer .footer-top",
+  ];
+
+  let revealObserver = null;
+
+  function settleReveal(el, delayMs) {
+    if (!el || el.classList.contains("is-settled")) return;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      el.classList.add("is-settled");
+    };
+    el.addEventListener("transitionend", (e) => {
+      if (e.target === el && e.propertyName === "opacity") finish();
+    }, { once: true });
+    window.setTimeout(finish, delayMs + 960);
+  }
+
+  function observeReveals(root) {
+    const scope = root || document;
+    REVEAL_SELECTORS.forEach((sel) => {
+      $$(sel, scope).forEach((el) => {
+        if (
+          el.classList.contains("reveal") ||
+          el.classList.contains("sk-enter") ||
+          el.hidden ||
+          el.closest("[hidden]") ||
+          el.closest(".shop-grid")
+        ) {
+          return;
+        }
+        if (getComputedStyle(el).position === "sticky") return;
+        el.classList.add("reveal");
+      });
+    });
+
+    const items = $$(".reveal:not(.is-visible)", scope);
+    if (!items.length) return;
+
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      items.forEach((el) => {
+        el.classList.add("is-visible", "is-settled");
+      });
+      return;
+    }
+
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          const incoming = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => {
+              const dy = a.boundingClientRect.top - b.boundingClientRect.top;
+              return Math.abs(dy) > 20 ? dy : a.boundingClientRect.left - b.boundingClientRect.left;
+            });
+
+          incoming.forEach((entry, idx) => {
+            const el = entry.target;
+            const delay = Math.min(385, 65 + idx * 80);
+            el.style.setProperty("--reveal-delay", delay + "ms");
+            el.classList.add("is-visible");
+            settleReveal(el, delay);
+            revealObserver.unobserve(el);
+          });
+        },
+        { rootMargin: "0px 0px -6% 0px", threshold: 0.05 }
+      );
+    }
+
+    items.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
+        revealObserver.observe(el);
+      } else {
+        revealObserver.observe(el);
+      }
+    });
+  }
+
+  runPageEntrance();
+  observeReveals(document);
+
+  window.SketchifyMotion = {
+    stagger: staggerCards,
+    observe: observeReveals,
+  };
+
+  /* Smooth anchor scrolling with sticky header clearance */
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const id = link.getAttribute("href");
+    if (!id || id === "#") return;
+    const target = $(id);
+    if (!target) return;
+    e.preventDefault();
+    if (id === "#main") {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+      return;
+    }
+    const offset = siteHeader ? siteHeader.getBoundingClientRect().height + 16 : 88;
+    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
+    window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
+  });
 
   /* -------------------------------------------------------
      Shop hero stacked photo deck (Instagram-style cycle)
@@ -850,7 +1287,8 @@ document.documentElement.classList.add("js");
       const pages = Math.max(1, Math.ceil(list.length / perPage));
       state.page = Math.min(state.page, pages);
       const start = (state.page - 1) * perPage;
-      const visible = new Set(list.slice(start, start + perPage));
+      const visibleList = list.slice(start, start + perPage);
+      const visible = new Set(visibleList);
 
       cards.forEach((card) => {
         card.hidden = !visible.has(card);
@@ -862,6 +1300,7 @@ document.documentElement.classList.add("js");
       if (pagination) pagination.hidden = list.length <= perPage;
 
       renderPagination(pages);
+      staggerCards(visibleList, 35, 50);
     }
 
     function renderPagination(pages) {

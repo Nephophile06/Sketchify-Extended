@@ -425,6 +425,9 @@
         var list = read();
         grid.innerHTML = list.map(cardHTML).join("");
         syncChrome(list.length);
+        if (window.SketchifyMotion && grid.children.length) {
+          window.SketchifyMotion.stagger(grid.children, 60, 65);
+        }
       }
 
       var modal = document.querySelector("[data-wish-modal]");

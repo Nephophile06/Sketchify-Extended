@@ -413,6 +413,11 @@ body::after {
   color: var(--plum-deep);
 }
 
+.icon-btn.bag[aria-current="page"] {
+  background: var(--blush);
+  color: var(--plum-deep);
+}
+
 /* ---------- Announcement ---------- */
 .announce {
   background: var(--plum);
@@ -447,6 +452,10 @@ body[data-announce="off"] .announce {
 }
 
 /* ---------- Header ---------- */
+[data-site-header] {
+  display: contents;
+}
+
 .site-header {
   position: sticky;
   top: 0;
@@ -455,6 +464,12 @@ body[data-announce="off"] .announce {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
+  transition: background-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.site-header.is-scrolled {
+  background: rgba(255, 249, 244, 0.97);
+  box-shadow: 0 12px 28px -20px rgba(82, 52, 73, 0.34);
 }
 
 .header-inner {
@@ -3499,16 +3514,71 @@ body[data-announce="off"] .announce {
   flex: none;
 }
 
-/* ---------- Reveal motion ---------- */
-html.js .reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.9s var(--ease-slow), transform 0.9s var(--ease-slow);
+.toast-action {
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rose-soft);
+  border-bottom: 1px solid rgba(232, 196, 196, 0.55);
+  white-space: nowrap;
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
 }
 
-html.js .reveal.is-visible {
+.toast-action:hover {
+  color: var(--cream);
+  border-color: var(--cream);
+}
+
+/* ---------- Cross-page transition & delayed reveal motion ---------- */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes skPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html.js .sk-enter {
+  animation: skPageEnter 0.82s cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 70ms) backwards;
+}
+
+html.js .sk-card-in {
+  animation: skPageEnter 0.68s cubic-bezier(0.16, 1, 0.3, 1) var(--card-delay, 40ms) backwards;
+}
+
+html.js .reveal:not(.is-settled) {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.86s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 70ms),
+    transform 0.86s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 70ms);
+  will-change: opacity, transform;
+}
+
+html.js .reveal.is-visible:not(.is-settled) {
   opacity: 1;
-  transform: none;
+  transform: translateY(0);
+}
+
+html.js .reveal.is-settled {
+  opacity: 1;
+  will-change: auto;
 }
 
 /* ---------- Responsive ---------- */
@@ -3722,7 +3792,7 @@ html.js .reveal.is-visible {
   }
 
   .header-actions .account-btn {
-    display: none;
+    display: grid;
   }
 
   .brand-type {
@@ -4066,9 +4136,13 @@ html.js .reveal.is-visible {
     transition-duration: 0.001ms !important;
   }
 
-  html.js .reveal {
+  html.js .reveal,
+  html.js .reveal:not(.is-settled),
+  html.js .sk-enter,
+  html.js .sk-card-in {
     opacity: 1;
     transform: none;
+    animation: none;
   }
 
   .marquee-track {

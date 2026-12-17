@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shopping bag — Sketchify</title>
-  <meta name="description" content="Review the stationery and art supplies in your Sketchify shopping bag, adjust quantities, and proceed to checkout.">
+  <meta name="description"
+    content="Review the stationery and art supplies in your Sketchify shopping bag, adjust quantities, and proceed to checkout.">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Source+Sans+3:ital,wght@0,300..700;1,300..600&amp;family=Style+Script&amp;display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Source+Sans+3:ital,wght@0,300..700;1,300..600&amp;family=Style+Script&amp;display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="assets/css/main.css">
   <script src="assets/js/site.js" defer></script>
   <style>
@@ -33,7 +37,7 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 16px 24px;
-      margin-top: 14px;
+      margin-top: 22px;
     }
 
     .cart-script {
@@ -44,7 +48,7 @@
       letter-spacing: 0.08em;
       word-spacing: 0.06em;
       color: var(--rose-deep);
-      margin: 0 0 6px;
+      margin: 0 0 14px;
     }
 
     .cart-title-row {
@@ -72,17 +76,25 @@
     .cart-count-pill {
       display: inline-flex;
       align-items: center;
-      padding: 4px 11px;
-      border-radius: 6px;
-      background: var(--blush);
-      border: 1px solid rgba(199, 125, 131, 0.28);
-      font-family: var(--font-data);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--plum);
-      transform: translateY(-4px);
+      gap: 9px;
+      padding: 2px 0 2px 18px;
+      border-left: 1px solid var(--line-strong);
+      font-family: var(--font-display);
+      font-size: clamp(20px, 2.2vw, 25px);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      color: var(--muted);
+      transform: translateY(-2px);
+    }
+
+    .cart-count-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--rose);
+      opacity: 0.8;
     }
 
     .cart-clear-btn {
@@ -104,22 +116,21 @@
       background: var(--blush);
     }
 
-    /* Delivery progress strip */
+    /* Delivery progress card (below Order summary) */
     .cart-delivery {
-      margin-top: 20px;
-      padding: 13px 18px;
+      padding: 15px 20px;
       background: var(--paper);
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-soft);
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 20px;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .cart-delivery-copy {
-      font-size: 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
       color: var(--plum);
       margin: 0;
     }
@@ -130,8 +141,7 @@
     }
 
     .cart-delivery-track {
-      flex: 1 1 220px;
-      max-width: 320px;
+      width: 100%;
       height: 6px;
       border-radius: 6px;
       background: var(--blush);
@@ -152,10 +162,11 @@
       display: grid;
       grid-template-columns: minmax(0, 1.58fr) minmax(300px, 0.84fr);
       gap: clamp(24px, 3.6vw, 48px);
-      align-items: start;
+      align-items: stretch;
     }
 
     .cart-ledger {
+      align-self: start;
       background: var(--paper);
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -372,7 +383,8 @@
       transition: color 0.25s var(--ease);
     }
 
-    .cart-line-total.is-updated {
+    .cart-line-total.is-updated,
+    .cart-total-val.is-updated {
       animation: bagBump 0.38s var(--ease);
       color: var(--rose-deep);
     }
@@ -401,10 +413,20 @@
       background: var(--blush);
     }
 
-    /* Sticky summary slip */
-    .cart-summary {
+    /* Sticky summary slip + delivery progress */
+    .cart-summary-col {
+      align-self: stretch;
+    }
+
+    .cart-summary-stack {
       position: sticky;
-      top: 96px;
+      top: 108px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cart-summary {
       background: var(--paper);
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -637,7 +659,7 @@
         grid-template-columns: 1fr;
       }
 
-      .cart-summary {
+      .cart-summary-stack {
         position: static;
       }
     }
@@ -685,6 +707,7 @@
     }
   </style>
 </head>
+
 <body data-page="cart">
   <div data-site-header></div>
 
@@ -693,7 +716,9 @@
       <header class="cart-masthead">
         <nav class="crumbs" aria-label="Breadcrumb">
           <a href="index.html">Home</a>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#i-chevron-right"></use>
+          </svg>
           <span>Shopping bag</span>
         </nav>
 
@@ -701,19 +726,12 @@
           <div>
             <span class="cart-script">gathered for your desk</span>
             <div class="cart-title-row">
-              <h1>Your studio <em>bag.</em></h1>
+              <h1>Your studio <em>bag</em></h1>
               <span class="cart-count-pill" data-cart-pill hidden>0 pieces</span>
             </div>
           </div>
 
           <button class="cart-clear-btn" type="button" data-cart-clear hidden>Clear bag</button>
-        </div>
-
-        <div class="cart-delivery" data-cart-delivery hidden>
-          <p class="cart-delivery-copy" data-delivery-copy>Checking delivery threshold...</p>
-          <div class="cart-delivery-track" aria-hidden="true">
-            <span class="cart-delivery-fill" data-delivery-fill></span>
-          </div>
         </div>
       </header>
 
@@ -728,55 +746,72 @@
         </section>
 
         <aside class="cart-summary-col" aria-label="Order summary">
-          <div class="cart-summary">
-            <span class="cart-summary-script">parcel slip</span>
-            <h2>Order summary</h2>
+          <div class="cart-summary-stack">
+            <div class="cart-summary">
+              <span class="cart-summary-script">parcel slip</span>
+              <h2>Order summary</h2>
 
-            <div class="cart-summary-rows">
-              <div class="cart-sum-row">
-                <span>Items</span>
-                <strong data-sum-count>0</strong>
+              <div class="cart-summary-rows">
+                <div class="cart-sum-row">
+                  <span>Items</span>
+                  <strong data-sum-count>0</strong>
+                </div>
+                <div class="cart-sum-row">
+                  <span>Subtotal</span>
+                  <strong data-sum-subtotal>Tk. 0</strong>
+                </div>
+                <div class="cart-sum-row">
+                  <span>Delivery</span>
+                  <strong data-sum-delivery>Tk. 80</strong>
+                </div>
               </div>
-              <div class="cart-sum-row">
-                <span>Subtotal</span>
-                <strong data-sum-subtotal>Tk. 0</strong>
+
+              <div class="cart-total-row">
+                <span class="cart-total-label">Total</span>
+                <span class="cart-total-val" data-sum-total>Tk. 0</span>
               </div>
-              <div class="cart-sum-row">
-                <span>Delivery</span>
-                <strong data-sum-delivery>Tk. 80</strong>
-              </div>
+
+              <a class="btn btn-primary cart-proceed" href="checkout.html">
+                Proceed to checkout
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-arrow"></use>
+                </svg>
+              </a>
+
+              <a class="cart-continue" href="collection.html">
+                <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-chevron-left"></use>
+                </svg>
+                Continue browsing
+              </a>
+
+              <p class="cart-note">Choose your delivery zone and payment method at checkout.</p>
             </div>
 
-            <div class="cart-total-row">
-              <span class="cart-total-label">Total</span>
-              <span class="cart-total-val" data-sum-total>Tk. 0</span>
+            <div class="cart-delivery" data-cart-delivery hidden>
+              <p class="cart-delivery-copy" data-delivery-copy>Checking delivery threshold...</p>
+              <div class="cart-delivery-track" aria-hidden="true">
+                <span class="cart-delivery-fill" data-delivery-fill></span>
+              </div>
             </div>
-
-            <a class="btn btn-primary cart-proceed" href="checkout.html">
-              Proceed to checkout
-              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
-            </a>
-
-            <a class="cart-continue" href="collection.html">
-              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
-              Continue browsing
-            </a>
-
-            <p class="cart-note">Choose your delivery zone and payment method at checkout.</p>
           </div>
         </aside>
       </div>
 
       <section class="cart-empty" data-cart-empty hidden aria-label="Empty shopping bag">
         <div class="cart-empty-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><use href="#i-bag"></use></svg>
+          <svg viewBox="0 0 24 24">
+            <use href="#i-bag"></use>
+          </svg>
         </div>
         <h2>Your bag is quietly empty.</h2>
         <p>Tap Add on any sketchbook, brush, pen, or studio kit to gather the pieces you plan to pick up.</p>
         <div class="cart-empty-actions">
           <a class="btn btn-primary" href="collection.html">
             Explore collection
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#i-arrow"></use>
+            </svg>
           </a>
           <a class="btn btn-ghost" href="starter.html">Open Start here</a>
         </div>
@@ -784,7 +819,8 @@
     </div>
   </main>
 
-  <div class="cart-modal-backdrop" data-cart-modal hidden role="dialog" aria-modal="true" aria-labelledby="cart-modal-title">
+  <div class="cart-modal-backdrop" data-cart-modal hidden role="dialog" aria-modal="true"
+    aria-labelledby="cart-modal-title">
     <div class="cart-modal-card">
       <h3 id="cart-modal-title">Clear your shopping bag?</h3>
       <p data-cart-modal-desc>All selected pieces will be removed from your bag.</p>
@@ -839,29 +875,29 @@
 
           return (
             '<article class="cart-row" data-cart-row data-item-key="' + esc(item.name) + '">' +
-              '<div class="cart-item-main">' +
-                '<div class="cart-thumb' + (item.tone ? " " + esc(item.tone) : "") + '">' + thumb + '</div>' +
-                '<div class="cart-item-info">' +
-                  '<span class="cart-item-tag">' + esc(item.label || "Studio piece") + '</span>' +
-                  '<h2 class="cart-item-title"><a href="collection.html">' + esc(item.title || item.name) + '</a></h2>' +
-                  (item.desc ? '<p class="cart-item-desc">' + esc(item.desc) + '</p>' : "") +
-                  '<p class="cart-unit">' + esc(Bag.money(item.numPrice || 0)) + ' each</p>' +
-                '</div>' +
-              '</div>' +
-              '<div class="cart-qty-cell">' +
-                '<div class="cart-stepper" role="group" aria-label="Quantity for ' + esc(item.name) + '">' +
-                  '<button class="cart-step-btn" type="button" data-qty-step="-1" aria-label="Decrease quantity"' + (item.qty <= 1 ? " disabled" : "") + '>&minus;</button>' +
-                  '<span class="cart-step-val" data-qty-val>' + esc(item.qty) + '</span>' +
-                  '<button class="cart-step-btn" type="button" data-qty-step="1" aria-label="Increase quantity">+</button>' +
-                '</div>' +
-              '</div>' +
-              '<div class="cart-line-cell">' +
-                '<span class="cart-line-total" data-line-total>' + esc(Bag.money(lineTotal)) + '</span>' +
-                '<button class="cart-remove-btn" type="button" data-cart-remove aria-label="Remove ' + esc(item.name) + '">' +
-                  '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>' +
-                  'Remove' +
-                '</button>' +
-              '</div>' +
+            '<div class="cart-item-main">' +
+            '<div class="cart-thumb' + (item.tone ? " " + esc(item.tone) : "") + '">' + thumb + '</div>' +
+            '<div class="cart-item-info">' +
+            '<span class="cart-item-tag">' + esc(item.label || "Studio piece") + '</span>' +
+            '<h2 class="cart-item-title"><a href="collection.html">' + esc(item.title || item.name) + '</a></h2>' +
+            (item.desc ? '<p class="cart-item-desc">' + esc(item.desc) + '</p>' : "") +
+            '<p class="cart-unit">' + esc(Bag.money(item.numPrice || 0)) + ' each</p>' +
+            '</div>' +
+            '</div>' +
+            '<div class="cart-qty-cell">' +
+            '<div class="cart-stepper" role="group" aria-label="Quantity for ' + esc(item.name) + '">' +
+            '<button class="cart-step-btn" type="button" data-qty-step="-1" aria-label="Decrease quantity"' + (item.qty <= 1 ? " disabled" : "") + '>&minus;</button>' +
+            '<span class="cart-step-val" data-qty-val>' + esc(item.qty) + '</span>' +
+            '<button class="cart-step-btn" type="button" data-qty-step="1" aria-label="Increase quantity">+</button>' +
+            '</div>' +
+            '</div>' +
+            '<div class="cart-line-cell">' +
+            '<span class="cart-line-total" data-line-total>' + esc(Bag.money(lineTotal)) + '</span>' +
+            '<button class="cart-remove-btn" type="button" data-cart-remove aria-label="Remove ' + esc(item.name) + '">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>' +
+            'Remove' +
+            '</button>' +
+            '</div>' +
             '</article>'
           );
         }
@@ -877,7 +913,7 @@
           if (deliveryBar) deliveryBar.hidden = empty;
           if (pillEl) {
             pillEl.hidden = empty;
-            pillEl.textContent = count + (count === 1 ? " piece" : " pieces");
+            pillEl.textContent = count + (count === 1 ? " piece in total" : " pieces in total");
           }
 
           if (empty) {
@@ -910,7 +946,15 @@
               ? '<span class="cart-free-badge">Complimentary</span>'
               : esc(Bag.money(delivery));
           }
-          if (sumTotal) sumTotal.textContent = Bag.money(sub + delivery);
+          if (sumTotal) {
+            var nextTotalText = Bag.money(sub + delivery);
+            if (sumTotal.textContent !== nextTotalText) {
+              sumTotal.textContent = nextTotalText;
+              sumTotal.classList.remove("is-updated");
+              void sumTotal.offsetWidth;
+              sumTotal.classList.add("is-updated");
+            }
+          }
         }
 
         function paint(withEntrance) {
@@ -1024,4 +1068,5 @@
     })();
   </script>
 </body>
+
 </html>
