@@ -15,6 +15,703 @@
     rel="stylesheet">
   <link rel="stylesheet" href="assets/css/main.css">
   <script src="assets/js/site.js" defer></script>
+  <style>
+    /* Page-scoped Dispatch & Checkout styles for checkout.html */
+    .ck-main {
+      min-height: 74vh;
+      padding: clamp(28px, 4.4vw, 52px) 0 clamp(72px, 8vw, 112px);
+      background:
+        radial-gradient(58% 44% at 10% 4%, rgba(245, 227, 224, 0.5) 0%, rgba(255, 249, 244, 0) 70%),
+        var(--cream);
+    }
+
+    .ck-head {
+      padding-bottom: clamp(20px, 2.8vw, 30px);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: clamp(24px, 3.2vw, 38px);
+    }
+
+    .ck-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px 28px;
+      margin-top: 14px;
+    }
+
+    .ck-script {
+      display: block;
+      font-family: var(--font-logo);
+      font-size: clamp(22px, 2.3vw, 27px);
+      line-height: 1.15;
+      letter-spacing: 0.08em;
+      word-spacing: 0.06em;
+      color: var(--rose-deep);
+      margin-bottom: 6px;
+    }
+
+    .ck-head h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4.1vw, 48px);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.015em;
+      color: var(--plum-deep);
+    }
+
+    .ck-head h1 em {
+      font-style: italic;
+      color: var(--rose-deep);
+    }
+
+    /* Step trail */
+    .ck-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted-light);
+    }
+
+    .ck-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--muted);
+    }
+
+    .ck-step.is-done {
+      color: var(--plum);
+      background: var(--cream-deep);
+    }
+
+    .ck-step.is-done:hover {
+      border-color: var(--line-strong);
+      color: var(--plum-deep);
+    }
+
+    .ck-step.is-active {
+      background: var(--plum);
+      border-color: var(--plum);
+      color: var(--cream);
+    }
+
+    .ck-step-sep {
+      width: 14px;
+      height: 14px;
+      color: var(--muted-light);
+    }
+
+    /* Two-column workspace */
+    .ck-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(300px, 0.9fr);
+      gap: clamp(24px, 3.6vw, 48px);
+      align-items: start;
+    }
+
+    .ck-form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .ck-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: clamp(20px, 3vw, 30px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .ck-sec-title {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 0 0 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .ck-num {
+      font-family: var(--font-data);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--rose-deep);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--blush);
+    }
+
+    .ck-sec-title h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 25px;
+      font-weight: 400;
+      color: var(--plum-deep);
+    }
+
+    .ck-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 18px;
+    }
+
+    .ck-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ck-field--full {
+      grid-column: 1 / -1;
+    }
+
+    .ck-field label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--plum);
+    }
+
+    .ck-req {
+      color: var(--rose-deep);
+      margin-left: 2px;
+    }
+
+    .ck-field input,
+    .ck-field textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--cream);
+      color: var(--charcoal);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      transition: border-color 0.25s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+
+    .ck-field textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .ck-field input:focus,
+    .ck-field textarea:focus {
+      outline: none;
+      border-color: var(--plum);
+      background: var(--paper);
+      box-shadow: 0 0 0 3px rgba(104, 70, 95, 0.1);
+    }
+
+    .ck-field input.is-invalid,
+    .ck-field textarea.is-invalid {
+      border-color: var(--rose-deep);
+      background: #fff4f4;
+    }
+
+    /* Selectable zone / payment option cards */
+    .ck-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .ck-choice-grid--three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-bottom: 0;
+    }
+
+    .ck-choice {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--cream);
+      cursor: pointer;
+      transition: border-color 0.25s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+
+    .ck-choice:hover {
+      border-color: var(--line-strong);
+      background: var(--cream-deep);
+    }
+
+    .ck-choice input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ck-choice.is-selected {
+      border-color: var(--plum);
+      background: var(--blush);
+      box-shadow: inset 0 0 0 1px var(--plum);
+    }
+
+    .ck-choice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ck-choice-title {
+      font-family: var(--font-display);
+      font-size: 18.5px;
+      font-weight: 600;
+      color: var(--plum-deep);
+    }
+
+    .ck-choice-fee {
+      font-family: var(--font-data);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--rose-deep);
+    }
+
+    .ck-choice-sub {
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .ck-pay-extra {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: var(--cream-deep);
+      border: 1px dashed var(--line-strong);
+      font-size: 14px;
+      color: var(--plum);
+    }
+
+    .ck-pay-extra[hidden] {
+      display: none;
+    }
+
+    .ck-pay-extra p {
+      margin: 0 0 10px;
+    }
+
+    .ck-pay-extra p:last-child {
+      margin-bottom: 0;
+    }
+
+    .ck-parcel-wrap {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--line-strong);
+    }
+
+    .ck-parcel-q {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--plum);
+    }
+
+    .ck-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 6px 0 14px;
+    }
+
+    .ck-chip-opt {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--plum);
+      cursor: pointer;
+      transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+    }
+
+    .ck-chip-opt input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ck-chip-opt:hover {
+      border-color: var(--plum);
+      background: var(--blush);
+    }
+
+    .ck-chip-opt.is-selected {
+      background: var(--plum);
+      border-color: var(--plum);
+      color: var(--cream);
+    }
+
+    .ck-gift-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--plum-deep);
+      cursor: pointer;
+    }
+
+    .ck-gift-check input {
+      accent-color: var(--plum);
+      width: 15px;
+      height: 15px;
+    }
+
+    .ck-error-banner {
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #fdf0f0;
+      border: 1px solid rgba(180, 107, 114, 0.45);
+      color: var(--rose-deep);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .ck-error-banner[hidden] {
+      display: none;
+    }
+
+    /* Sticky parcel recap */
+    .ck-summary {
+      position: sticky;
+      top: 96px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 24px 24px 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .ck-summary-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .ck-summary-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 25px;
+      font-weight: 400;
+      color: var(--plum-deep);
+    }
+
+    .ck-edit-link {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--rose-deep);
+      border-bottom: 1px solid rgba(180, 107, 114, 0.4);
+      padding-bottom: 1px;
+    }
+
+    .ck-edit-link:hover {
+      color: var(--plum-deep);
+      border-color: var(--plum-deep);
+    }
+
+    .ck-items {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 16px;
+    }
+
+    .ck-item {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .ck-item-thumb {
+      width: 54px;
+      height: 58px;
+      border-radius: 6px;
+      background: var(--blush);
+      border: 1px solid rgba(104, 70, 95, 0.12);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--plum);
+    }
+
+    .ck-item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ck-item-thumb svg {
+      width: 18px;
+      height: 18px;
+      opacity: 0.6;
+    }
+
+    .ck-item-meta {
+      min-width: 0;
+    }
+
+    .ck-item-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--plum-deep);
+    }
+
+    .ck-item-qty {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .ck-item-price {
+      font-family: var(--font-data);
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--plum-deep);
+      white-space: nowrap;
+    }
+
+    .ck-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 0;
+      border-top: 1px dashed var(--line-strong);
+      border-bottom: 1px dashed var(--line-strong);
+    }
+
+    .ck-b-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .ck-b-row strong {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--plum-deep);
+    }
+
+    .ck-total-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 16px 0 18px;
+    }
+
+    .ck-total-row span:first-child {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .ck-total-num {
+      font-family: var(--font-display);
+      font-size: clamp(25px, 2.4vw, 30px);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--plum-deep);
+      line-height: 1;
+    }
+
+    .ck-submit {
+      width: 100%;
+      justify-content: center;
+      border-radius: 6px;
+    }
+
+    .ck-back-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--plum);
+    }
+
+    .ck-back-link:hover {
+      color: var(--rose-deep);
+    }
+
+    /* Empty & Confirmation Receipt states */
+    .ck-notice-card {
+      max-width: 680px;
+      margin: 22px auto 0;
+      padding: clamp(30px, 5vw, 48px) clamp(24px, 4vw, 44px);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .ck-empty-card {
+      text-align: center;
+      max-width: 540px;
+    }
+
+    .ck-badge-disc {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+      background: var(--blush);
+      color: var(--plum);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .ck-badge-disc svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .ck-notice-card h2 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3vw, 34px);
+      font-weight: 400;
+      color: var(--plum-deep);
+    }
+
+    .ck-notice-lead {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+
+    .ck-receipt-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 18px;
+      padding: 16px 18px;
+      border-radius: 8px;
+      background: var(--cream-deep);
+      border: 1px solid var(--line);
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .ck-receipt-meta dt {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .ck-receipt-meta dd {
+      margin: 2px 0 0;
+      font-weight: 600;
+      color: var(--plum-deep);
+    }
+
+    .ck-receipt-items {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ck-receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14.5px;
+      color: var(--charcoal);
+    }
+
+    .ck-receipt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .ck-receipt-actions .btn,
+    .ck-empty-actions .btn {
+      border-radius: 6px;
+    }
+
+    .ck-empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .ck-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .ck-summary {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+
+      .ck-fields,
+      .ck-choice-grid,
+      .ck-choice-grid--three,
+      .ck-receipt-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 
 <body data-page="checkout">
