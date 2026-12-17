@@ -413,7 +413,8 @@ body::after {
   color: var(--plum-deep);
 }
 
-.icon-btn.bag[aria-current="page"] {
+.icon-btn.bag[aria-current="page"],
+.icon-btn.account-btn[aria-current="page"] {
   background: var(--blush);
   color: var(--plum-deep);
 }
