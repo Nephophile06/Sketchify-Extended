@@ -1,0 +1,470 @@
+/* Page-scoped Atelier Desk Passport aesthetic for profile.html
+   Designed to stay completely distinct from other pages with zero heavy GPU filters. */
+.pf-main {
+  --pf-accent: #577667;
+  --pf-accent-deep: #385246;
+  --pf-tint: #e2ede5;
+  --pf-tint-2: #edf4ef;
+  --pf-banner-end: #d4e4d9;
+  --pf-warm: #a9744f;
+  --pf-bg-top: #dce8df;
+  --pf-bg-mid: #eef4ef;
+  --pf-card: #fffefb;
+  --pf-border: rgba(87, 118, 103, 0.2);
+  --pf-shadow: 0 16px 38px -26px rgba(56, 82, 70, 0.24);
+
+  min-height: 78vh;
+  padding: clamp(26px, 4vw, 44px) 0 clamp(72px, 8vw, 108px);
+  background: linear-gradient(180deg, var(--pf-bg-top) 0%, var(--pf-bg-mid) 42%, var(--cream) 100%);
+  transition: background 0.35s ease;
+}
+
+.pf-main[data-pf-mood="oat"] {
+  --pf-accent: #a9744f;
+  --pf-accent-deep: #774d31;
+  --pf-tint: #f4e6d3;
+  --pf-tint-2: #faf1e4;
+  --pf-banner-end: #ebd8be;
+  --pf-warm: #68465f;
+  --pf-bg-top: #f2e2ce;
+  --pf-bg-mid: #faf1e4;
+  --pf-border: rgba(169, 116, 79, 0.22);
+  --pf-shadow: 0 16px 38px -26px rgba(119, 77, 49, 0.24);
+}
+
+.pf-main[data-pf-mood="rose"] {
+  --pf-accent: #b4646e;
+  --pf-accent-deep: #7f3c46;
+  --pf-tint: #f5dfdd;
+  --pf-tint-2: #faecea;
+  --pf-banner-end: #edd0ce;
+  --pf-warm: #68465f;
+  --pf-bg-top: #f3d9d7;
+  --pf-bg-mid: #faecea;
+  --pf-border: rgba(180, 100, 110, 0.22);
+  --pf-shadow: 0 16px 38px -26px rgba(127, 60, 70, 0.24);
+}
+
+.pf-main[data-pf-mood="linen"] {
+  --pf-accent: #75526d;
+  --pf-accent-deep: #523449;
+  --pf-tint: #ebe0ea;
+  --pf-tint-2: #f4edf3;
+  --pf-banner-end: #e2d3e2;
+  --pf-warm: #a9744f;
+  --pf-bg-top: #e5d8e4;
+  --pf-bg-mid: #f2eaf1;
+  --pf-border: rgba(117, 82, 109, 0.2);
+  --pf-shadow: 0 16px 38px -26px rgba(82, 52, 73, 0.25);
+}
+
+.pf-script {
+  display: block;
+  font-family: var(--font-logo);
+  font-size: clamp(23px, 2.5vw, 30px);
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  word-spacing: 0.06em;
+  color: var(--pf-accent);
+  margin: 0 0 10px;
+}
+
+/* ---------- Top Atelier Banner ---------- */
+.pf-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  gap: clamp(22px, 3.6vw, 48px);
+  align-items: center;
+  padding: clamp(24px, 3.4vw, 38px) clamp(22px, 3.4vw, 38px);
+  background: linear-gradient(135deg, var(--pf-card) 0%, var(--pf-tint-2) 55%, var(--pf-banner-end) 100%);
+  border: 1px solid var(--pf-border);
+  border-radius: 12px;
+  box-shadow: var(--pf-shadow);
+  margin-bottom: clamp(24px, 3vw, 36px);
+  position: relative;
+  overflow: hidden;
+}
+
+.pf-banner-left {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.pf-banner-left .crumbs {
+  margin-bottom: 14px;
+}
+
+.pf-banner h1 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  color: var(--plum-deep);
+}
+
+.pf-banner h1 em {
+  font-style: italic;
+  color: var(--pf-accent);
+}
+
+.pf-banner-lead {
+  margin: 0 0 20px;
+  max-width: 52ch;
+  font-size: 15.5px;
+  color: var(--muted);
+}
+
+.pf-mood-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pf-mood-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.pf-mood-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--pf-border);
+  background: var(--pf-card);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--charcoal);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.pf-mood-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--pf-accent);
+}
+
+.pf-mood-btn[aria-pressed="true"] {
+  background: var(--pf-tint);
+  border: 1.5px solid var(--pf-accent);
+  color: var(--pf-accent-deep);
+  box-shadow: inset 0 0 0 1px var(--pf-accent);
+}
+
+.pf-mood-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: none;
+  border: 1.5px solid #fffdf9;
+  box-shadow: 0 0 0 1px rgba(46, 34, 43, 0.22);
+}
+
+/* 3-Frame Interactive Fanned Desk Triptych (Compositor-only low-GPU) */
+.pf-vignette {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 440px;
+  margin-left: auto;
+  z-index: 1;
+}
+
+.pf-fan-stage {
+  position: relative;
+  width: 100%;
+  height: 236px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-v-frame {
+  position: absolute;
+  width: 148px;
+  height: 202px;
+  margin: 0;
+  padding: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 3px solid var(--pf-card);
+  background: var(--pf-tint);
+  box-shadow: 0 16px 32px -20px rgba(46, 34, 43, 0.36);
+  transform-origin: 50% 90%;
+  cursor: pointer;
+  transition:
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--fan-delay, 0ms),
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--fan-delay, 0ms);
+}
+
+.pf-v-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 253, 249, 0.42) 50%, rgba(255, 255, 255, 0) 70%);
+  transform: translateX(-120%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pf-v-frame.is-sheen::after {
+  animation: pfSheen 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pfSheen {
+  0% {
+    transform: translateX(-115%);
+    opacity: 0;
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(115%);
+    opacity: 0;
+  }
+}
+
+.pf-vignette:not(.is-fanned) .pf-v-frame {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) rotate(0deg) scale(0.9);
+}
+
+.pf-vignette.is-fanned .pf-v-frame[data-slot="left"] {
+  z-index: 2;
+  opacity: 0.94;
+  transform: translate3d(-112px, 14px, 0) rotate(-9deg) scale(0.94);
+}
+
+.pf-vignette.is-fanned .pf-v-frame[data-slot="center"] {
+  z-index: 4;
+  opacity: 1;
+  transform: translate3d(0, -6px, 0) rotate(0deg) scale(1.05);
+  box-shadow: 0 22px 40px -22px rgba(46, 34, 43, 0.44);
+}
+
+.pf-vignette.is-fanned .pf-v-frame[data-slot="right"] {
+  z-index: 2;
+  opacity: 0.94;
+  transform: translate3d(112px, 14px, 0) rotate(9deg) scale(0.94);
+}
+
+.pf-vignette.is-fanned .pf-fan-stage:hover .pf-v-frame[data-slot="left"] {
+  transform: translate3d(-126px, 12px, 0) rotate(-11deg) scale(0.96);
+}
+
+.pf-vignette.is-fanned .pf-fan-stage:hover .pf-v-frame[data-slot="right"] {
+  transform: translate3d(126px, 12px, 0) rotate(11deg) scale(0.96);
+}
+
+.pf-vignette.is-fanned .pf-v-frame[data-slot="left"]:hover {
+  z-index: 3;
+  opacity: 1;
+  transform: translate3d(-132px, 2px, 0) rotate(-6deg) scale(1);
+}
+
+.pf-vignette.is-fanned .pf-v-frame[data-slot="right"]:hover {
+  z-index: 3;
+  opacity: 1;
+  transform: translate3d(132px, 2px, 0) rotate(6deg) scale(1);
+}
+
+.pf-vignette.is-fanned .pf-v-frame[data-slot="center"]:hover {
+  transform: translate3d(0, -10px, 0) rotate(0deg) scale(1.07);
+}
+
+.pf-v-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pf-v-frame[data-slot="center"] img,
+.pf-v-frame:hover img {
+  transform: scale(1.04);
+}
+
+.pf-fan-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pf-fan-dot {
+  width: 14px;
+  height: 5px;
+  padding: 0;
+  border-radius: 6px;
+  border: 0;
+  background: var(--pf-border);
+  cursor: pointer;
+  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+}
+
+.pf-fan-dot[aria-pressed="true"] {
+  width: 30px;
+  background: var(--pf-accent);
+}
+
+/* ---------- Two-Column Dossier Layout ---------- */
+.pf-grid {
+  display: grid;
+  grid-template-columns: 316px minmax(0, 1fr);
+  gap: clamp(22px, 3vw, 36px);
+  align-items: stretch;
+}
+
+.pf-rail-col {
+  align-self: stretch;
+}
+
+.pf-passport {
+  position: sticky;
+  top: 104px;
+  background: var(--pf-card);
+  border: 1px solid var(--pf-border);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: var(--pf-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pf-id-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pf-avatar-box {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--pf-accent) 0%, var(--pf-accent-deep) 100%);
+  border: 1px solid var(--pf-border);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+  color: #fffdf9;
+  letter-spacing: -0.02em;
+}
+
+.pf-id-meta {
+  min-width: 0;
+}
+
+.pf-id-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--plum-deep);
+}
+
+.pf-id-handle {
+  margin: 2px 0 4px;
+  font-size: 13px;
+  color: var(--pf-accent);
+  font-weight: 600;
+}
+
+.pf-id-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--pf-tint);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pf-accent-deep);
+}
+
+/* Readiness ring */
+.pf-seal-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--pf-tint-2);
+  border: 1px solid var(--pf-border);
+}
+
+.pf-ring-wrap {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex: none;
+}
+
+.pf-ring-wrap svg {
+  width: 52px;
+  height: 52px;
+  transform: rotate(-90deg);
+}
+
+.pf-ring-bg {
+  fill: none;
+  stroke: rgba(104, 70, 95, 0.14);
+  stroke-width: 4.5;
+}
+
+.pf-ring-fg {
+  fill: none;
+  stroke: var(--pf-accent);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pf-ring-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-data);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--plum-deep);
+}
+
+.pf-seal-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.pf-seal-copy strong {
+  display: block;
+  font-size: 13px;
+  color: var(--plum-deep);
+}
+
+.pf-seal-copy small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}

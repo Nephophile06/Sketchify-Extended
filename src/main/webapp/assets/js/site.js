@@ -262,7 +262,7 @@ document.documentElement.classList.add("js");
           <button class="icon-btn" data-search-open aria-label="Search products" title="Search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg>
           </button>
-          <a class="icon-btn account-btn" href="login.html" aria-label="Log in or sign up" title="Log in / Sign up">
+          <a class="icon-btn account-btn" href="profile.html" data-account aria-label="My profile and account" title="My Profile">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"></use></svg>
           </a>
           <a class="icon-btn bag" href="cart.html" data-bag aria-label="Shopping bag" title="Cart">
@@ -288,7 +288,8 @@ document.documentElement.classList.add("js");
         <a href="about.html">About <span>04</span></a>
         <a href="wishlist.html">Wishlist <span>05</span></a>
         <a href="cart.html">Shopping bag <span>06</span></a>
-        <a href="login.html">Account <span>07</span></a>
+        <a href="profile.html">My profile <span>07</span></a>
+        <a href="login.html">Sign in <span>08</span></a>
       </nav>
       <div class="mobile-menu-foot">
         <span>Dhaka, Bangladesh</span>
@@ -331,14 +332,14 @@ document.documentElement.classList.add("js");
               <a href="journal.html">The journal</a>
               <a href="starter.html">Starter guides</a>
               <a href="about.html">Our story</a>
-              <a href="login.html">Creative profile</a>
+              <a href="profile.html">Creative profile</a>
             </div>
             <div class="footer-col">
               <h4>Support</h4>
               <a href="collection.html">Shipping &amp; returns</a>
-              <a href="collection.html">Order tracking</a>
+              <a href="profile.html#orders">Order tracking</a>
               <a href="collection.html">Questions</a>
-              <a href="login.html">Contact</a>
+              <a href="profile.html#saved">Contact</a>
             </div>
           </div>
         </div>
@@ -376,6 +377,10 @@ document.documentElement.classList.add("js");
   if (page === "cart" || page === "checkout") {
     const bagLink = $("[data-bag]");
     if (bagLink) bagLink.setAttribute("aria-current", "page");
+  }
+  if (page === "profile") {
+    const accountLink = $("[data-account]");
+    if (accountLink) accountLink.setAttribute("aria-current", "page");
   }
 
   const siteHeader = $(".site-header");
@@ -942,6 +947,9 @@ document.documentElement.classList.add("js");
       ".ck-head > *",
       ".ck-form-col",
       ".ck-summary",
+      ".pf-banner",
+      ".pf-passport",
+      ".pf-stage",
     ];
     const seen = new Set();
     const targets = [];
