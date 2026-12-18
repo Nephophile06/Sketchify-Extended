@@ -105,7 +105,7 @@
                   <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg>
                   Details
                 </button>
-                <button class="pf-ready-chip is-done" type="button" data-stat-jump="saved" data-ready-check="address">
+                <button class="pf-ready-chip is-done" type="button" data-stat-jump="personal" data-ready-check="address">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg>
                   Address
                 </button>
@@ -134,7 +134,7 @@
               </button>
               <button class="pf-tab-btn" type="button" role="tab" id="tab-pf-saved" data-pf-tab="saved" aria-selected="false" aria-controls="panel-saved">
                 <span class="pf-tab-num">04</span>
-                <span class="pf-tab-label">Addresses &amp; saved</span>
+                <span class="pf-tab-label">Studio support</span>
                 <svg class="pf-tab-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
               </button>
             </nav>
@@ -176,19 +176,15 @@
                   <dt>Studio handle</dt>
                   <dd data-view="handle">@anika.sketches</dd>
                 </div>
-                <div class="pf-info-item">
+                <div class="pf-info-item pf-info-item--third">
                   <dt>Email address</dt>
                   <dd data-view="email">anika@sketchify.local</dd>
                 </div>
-                <div class="pf-info-item">
+                <div class="pf-info-item pf-info-item--third">
                   <dt>Mobile number</dt>
                   <dd data-view="phone">01711-000001</dd>
                 </div>
-                <div class="pf-info-item">
-                  <dt>City / Area</dt>
-                  <dd data-view="city">Dhanmondi, Dhaka</dd>
-                </div>
-                <div class="pf-info-item">
+                <div class="pf-info-item pf-info-item--third">
                   <dt>Date of birth</dt>
                   <dd data-view="bday">14 Nov 2001</dd>
                 </div>
@@ -212,19 +208,15 @@
                     <label for="pf-in-handle">Studio handle</label>
                     <input id="pf-in-handle" name="handle" type="text" placeholder="@yourhandle">
                   </div>
-                  <div class="pf-field">
+                  <div class="pf-field pf-field--third">
                     <label for="pf-in-email">Email address</label>
                     <input id="pf-in-email" name="email" type="email" required>
                   </div>
-                  <div class="pf-field">
+                  <div class="pf-field pf-field--third">
                     <label for="pf-in-phone">Mobile number</label>
                     <input id="pf-in-phone" name="phone" type="tel">
                   </div>
-                  <div class="pf-field">
-                    <label for="pf-in-city">City / Area</label>
-                    <input id="pf-in-city" name="city" type="text">
-                  </div>
-                  <div class="pf-field">
+                  <div class="pf-field pf-field--third">
                     <label for="pf-in-bday">Date of birth</label>
                     <input id="pf-in-bday" name="bday" type="date">
                   </div>
@@ -287,6 +279,50 @@
                 </div>
                 <div class="pf-form-actions">
                   <button class="pf-btn-accent" type="submit">Update password</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="pf-card">
+              <div class="pf-card-head">
+                <div>
+                  <h2>Saved delivery addresses</h2>
+                  <p class="pf-card-sub">Your default address auto-fills cleanly on checkout.</p>
+                </div>
+                <button class="pf-btn-soft" type="button" data-addr-toggle>+ Add address</button>
+              </div>
+
+              <div class="pf-addr-grid" data-pf-addr-list></div>
+
+              <form data-pf-addr-form hidden novalidate style="padding-top: 16px; border-top: 1px dashed var(--line);">
+                <div class="pf-form-grid">
+                  <div class="pf-field">
+                    <label for="addr-label">Label</label>
+                    <input id="addr-label" name="label" type="text" placeholder="Home / Studio Desk" required>
+                  </div>
+                  <div class="pf-field">
+                    <label for="addr-zone">Delivery zone</label>
+                    <select id="addr-zone" name="zone">
+                      <option value="dhaka">Inside Dhaka (Tk. 80)</option>
+                      <option value="outside">Outside Dhaka (Tk. 130)</option>
+                    </select>
+                  </div>
+                  <div class="pf-field pf-field--full">
+                    <label for="addr-street">House, road &amp; flat</label>
+                    <input id="addr-street" name="street" type="text" placeholder="House 14, Road 6, Block C" required>
+                  </div>
+                  <div class="pf-field">
+                    <label for="addr-area">Area / City</label>
+                    <input id="addr-area" name="area" type="text" placeholder="Dhanmondi, Dhaka" required>
+                  </div>
+                  <div class="pf-field">
+                    <label for="addr-post">Postal code</label>
+                    <input id="addr-post" name="postcode" type="text" placeholder="1209">
+                  </div>
+                </div>
+                <div class="pf-form-actions">
+                  <button class="pf-btn-accent" type="submit">Save address</button>
+                  <button class="pf-btn-soft" type="button" data-addr-cancel>Cancel</button>
                 </div>
               </form>
             </div>
@@ -527,64 +563,8 @@
             </div>
           </section>
 
-          <!-- TAB 04: ADDRESSES & SAVED -->
+          <!-- TAB 04: STUDIO SUPPORT -->
           <section class="pf-panel" id="panel-saved" data-pf-panel="saved" role="tabpanel" aria-labelledby="tab-pf-saved" hidden>
-            <div class="pf-card">
-              <div class="pf-card-head">
-                <div>
-                  <h2>Saved delivery addresses</h2>
-                  <p class="pf-card-sub">Your default address auto-fills cleanly on checkout.</p>
-                </div>
-                <button class="pf-btn-soft" type="button" data-addr-toggle>+ Add address</button>
-              </div>
-
-              <div class="pf-addr-grid" data-pf-addr-list></div>
-
-              <form data-pf-addr-form hidden novalidate style="padding-top: 16px; border-top: 1px dashed var(--line);">
-                <div class="pf-form-grid">
-                  <div class="pf-field">
-                    <label for="addr-label">Label</label>
-                    <input id="addr-label" name="label" type="text" placeholder="Home / Studio Desk" required>
-                  </div>
-                  <div class="pf-field">
-                    <label for="addr-zone">Delivery zone</label>
-                    <select id="addr-zone" name="zone">
-                      <option value="dhaka">Inside Dhaka (Tk. 80)</option>
-                      <option value="outside">Outside Dhaka (Tk. 130)</option>
-                    </select>
-                  </div>
-                  <div class="pf-field pf-field--full">
-                    <label for="addr-street">House, road &amp; flat</label>
-                    <input id="addr-street" name="street" type="text" placeholder="House 14, Road 6, Block C" required>
-                  </div>
-                  <div class="pf-field">
-                    <label for="addr-area">Area / City</label>
-                    <input id="addr-area" name="area" type="text" placeholder="Dhanmondi, Dhaka" required>
-                  </div>
-                  <div class="pf-field">
-                    <label for="addr-post">Postal code</label>
-                    <input id="addr-post" name="postcode" type="text" placeholder="1209">
-                  </div>
-                </div>
-                <div class="pf-form-actions">
-                  <button class="pf-btn-accent" type="submit">Save address</button>
-                  <button class="pf-btn-soft" type="button" data-addr-cancel>Cancel</button>
-                </div>
-              </form>
-            </div>
-
-            <div class="pf-card">
-              <div class="pf-card-head">
-                <div>
-                  <h2>Saved wishlist preview</h2>
-                  <p class="pf-card-sub">Quick peek at pieces waiting in your wishlist — tap Add to move one straight to your bag.</p>
-                </div>
-                <a class="pf-btn-soft" href="wishlist.html">Open full wishlist</a>
-              </div>
-
-              <div class="pf-wish-mini" data-pf-wish-preview></div>
-            </div>
-
             <div class="pf-card">
               <div class="pf-card-head">
                 <div>
