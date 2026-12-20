@@ -1219,7 +1219,7 @@ document.documentElement.classList.add("js");
 
   if (grid) {
     const cards = $$(".product-card", grid);
-    const perPage = 9;
+    const perPage = 12;
     const countEl = $("[data-count]");
     const emptyEl = $("[data-empty]");
     const pagination = $("[data-pagination]");
