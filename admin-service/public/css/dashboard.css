@@ -1,7 +1,7 @@
 :root {
-  --dash-gap: 20px;
-  --dash-pad-x: clamp(20px, 3vw, 38px);
-  --dash-max: 1480px;
+  --dash-gap: 24px;
+  --dash-pad-x: clamp(26px, 3.8vw, 52px);
+  --dash-max: 1500px;
 }
 
 .dash-page {
@@ -10,7 +10,7 @@
 
 .dash-layout {
   display: grid;
-  grid-template-columns: 256px minmax(0, 1fr);
+  grid-template-columns: 276px minmax(0, 1fr);
   min-height: 100vh;
 }
 
@@ -23,15 +23,15 @@
   flex-direction: column;
   background: linear-gradient(180deg, #fefaf8 0%, #f7ece7 100%);
   border-right: 1px solid rgba(104, 70, 95, 0.14);
-  padding: 18px 16px 18px;
+  padding: 28px 22px 24px;
   overflow-y: auto;
   z-index: 30;
 }
 
 .sb-brand {
-  padding: 2px 8px 16px;
+  padding: 2px 10px 22px;
   border-bottom: 1px solid rgba(104, 70, 95, 0.12);
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 
 .sb-logo-link {
@@ -41,7 +41,7 @@
 
 .sb-logo {
   display: block;
-  height: 44px;
+  height: 46px;
   width: auto;
   object-fit: contain;
 }
@@ -50,7 +50,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 6px;
+  margin-top: 10px;
 }
 
 .sb-tag {
@@ -81,18 +81,18 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 26px;
 }
 
 .sb-group {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
 }
 
 .sb-group-title {
-  margin: 0 0 5px;
-  padding: 0 10px;
+  margin: 0 0 8px;
+  padding: 0 12px;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -104,8 +104,8 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 11px;
+  gap: 11px;
+  padding: 10px 13px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -174,12 +174,12 @@
 }
 
 .sb-footer {
-  margin-top: 20px;
-  padding-top: 14px;
+  margin-top: 26px;
+  padding-top: 18px;
   border-top: 1px solid rgba(104, 70, 95, 0.12);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .sb-admin-card {
@@ -256,32 +256,19 @@
   color: #fffdfa;
 }
 
-/* ---------- Workspace & Symmetrical Topbar ---------- */
+/* ---------- Workspace & Inline Date/Range Row ---------- */
 .dash-workspace {
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
-.dash-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: rgba(253, 247, 243, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(104, 70, 95, 0.12);
-}
-
-.dash-topbar-inner {
-  width: 100%;
-  max-width: var(--dash-max);
-  margin: 0 auto;
-  padding: 16px var(--dash-pad-x);
+.dash-meta-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .topbar-left {
@@ -512,7 +499,7 @@
   width: 100%;
   max-width: var(--dash-max);
   margin: 0 auto;
-  padding: 24px var(--dash-pad-x) 48px;
+  padding: 36px var(--dash-pad-x) 64px;
 }
 
 .overview-stack {
@@ -538,11 +525,11 @@
 }
 
 .kpi-card {
-  padding: 22px 24px;
+  padding: 24px 26px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .kpi-head {
@@ -596,19 +583,34 @@
 .pulse-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 18px 0;
+  padding: 22px 0;
 }
 
 .pulse-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 0 24px;
+  gap: 3px;
+  padding: 0 28px;
   border-right: 1px solid rgba(104, 70, 95, 0.12);
 }
 
 .pulse-item:last-child {
   border-right: 0;
+}
+
+.pulse-strip--single {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 15px 26px;
+}
+
+.pulse-single-left {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
 }
 
 .pulse-label {
@@ -647,7 +649,7 @@
 }
 
 .panel-card {
-  padding: 24px 26px;
+  padding: 28px 30px;
 }
 
 .panel-card--stretch {
@@ -897,10 +899,25 @@
   background: var(--rose);
 }
 
+.mix-body--two {
+  justify-content: flex-start;
+  gap: 24px;
+}
+
+.catalogue-skill-bar {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(104, 70, 95, 0.12);
+}
+
+.catalogue-skill-bar .mix-heading {
+  margin-bottom: 12px;
+}
+
 .skill-chips {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .skill-chip {
@@ -1164,15 +1181,19 @@
 
 .collections-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 10px;
 }
 
 .col-card {
-  padding: 12px 14px;
-  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 8px;
   border: 1px solid rgba(104, 70, 95, 0.11);
-  background: rgba(255, 253, 250, 0.62);
+  background: rgba(255, 253, 250, 0.68);
   cursor: pointer;
   text-align: left;
   font-family: var(--font-sans);
@@ -1184,22 +1205,17 @@
   background: #fffdfc;
 }
 
-.col-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 7px;
-}
-
-.col-card-top strong {
-  font-size: 0.87rem;
+.col-card strong {
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.col-card-top span {
-  font-size: 0.79rem;
+.col-card span {
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--plum);
   white-space: nowrap;

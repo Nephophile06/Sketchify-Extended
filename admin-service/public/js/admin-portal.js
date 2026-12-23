@@ -145,7 +145,7 @@
     setTxt('[data-kpi-products]', cat.totalProducts);
     setTxt(
       '[data-kpi-products-sub]',
-      `Across ${cat.totalCategories} collections · ${cat.inStockCount} in stock`
+      `Across ${cat.totalCategories} collections · ${cat.inStockCount} in stock (${pulse.inStockRatePct}%)`
     );
 
     // Pulse strip
@@ -409,14 +409,8 @@
       .map(
         (c) => `
         <button type="button" class="col-card" data-col-slug="${esc(c.slug)}">
-          <div class="col-card-top">
-            <strong>${esc(c.label)}</strong>
-            <span>${c.count} pcs</span>
-          </div>
-          <div class="col-bar">
-            <div class="col-bar-fill" style="width:${Math.round((c.count / maxCount) * 100)}%"></div>
-          </div>
-          <div class="col-sub">${esc(c.group)} · Avg. ${money(c.avgPrice)}</div>
+          <strong>${esc(c.label)}</strong>
+          <span>${c.count}</span>
         </button>`
       )
       .join('');
