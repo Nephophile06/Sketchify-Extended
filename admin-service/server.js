@@ -6,6 +6,7 @@ const path = require('path');
 const { URL } = require('url');
 
 const { PORT, HOST, SESSION_TTL_MS } = require('./config');
+const { buildOverviewPayload } = require('./overview-data');
 const {
   verifyPassword,
   findAdminByEmail,
@@ -41,7 +42,7 @@ const SECURITY_HEADERS = {
   'Referrer-Policy': 'no-referrer',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Content-Security-Policy':
-    "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
 };
 
 function sendJson(res, statusCode, data, extraHeaders = {}) {
@@ -302,7 +303,27 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // 8. Auth Microservice API: Logout
+  // 8. Protected Admin Overview Data API (live catalogue + operational metrics)
+  if (method === 'GET' && pathname === '/api/admin/overview') {
+    const { session, expired } = getAuthenticatedSession(req);
+    if (!session) {
+      sendJson(res, 401, {
+        ok: false,
+        authenticated: false,
+        reason: expired ? 'expired' : 'unauthenticated',
+      });
+      return;
+    }
+    sendJson(res, 200, {
+      ok: true,
+      admin: session.admin,
+      authenticatedAt: session.createdAt,
+      overview: buildOverviewPayload(),
+    });
+    return;
+  }
+
+  // 9. Auth Microservice API: Logout
   if (method === 'POST' && pathname === '/api/auth/logout') {
     revokeSession(req);
     sendJson(

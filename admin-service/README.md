@@ -35,4 +35,5 @@ Override via environment variables: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME
 | `GET` | `/health` | Service status check |
 | `POST` | `/api/auth/login` | Verifies credentials, issues `HttpOnly` session cookie |
 | `GET` | `/api/auth/verify` | Introspects active session cookie or `Bearer` token (`200` / `401`) |
+| `GET` | `/api/admin/overview` | Protected studio overview payload (live 360-item catalogue + orders/KPIs) |
 | `POST` | `/api/auth/logout` | Revokes server-side session and clears cookie |
