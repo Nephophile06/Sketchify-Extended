@@ -950,10 +950,10 @@ document.documentElement.classList.add("js");
       ".pf-banner",
       ".pf-passport",
       ".pf-stage",
-      ".jn-titleplate",
-      ".jn-lead-col",
-      ".jn-cover-plate",
-      ".jn-toc-col",
+      ".jn-mast-title",
+      ".jn-hero > .jn-tile",
+      ".jn-hero-lead",
+      ".jn-dispatch-slip",
     ];
     const seen = new Set();
     const targets = [];

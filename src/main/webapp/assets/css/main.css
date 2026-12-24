@@ -2018,18 +2018,6 @@ body[data-announce="off"] .announce {
   position: relative;
 }
 
-.site-footer::before {
-  content: "";
-  display: block;
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    var(--blush) 0%,
-    var(--rose) 42%,
-    var(--plum) 100%
-  );
-}
-
 .footer-top {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);

@@ -248,8 +248,8 @@
       kicker: "Design & Demand · Tokyo Stationery Lab · 5 min read",
       title: "How Tokyo’s Zebra Mildliner quietly ended the era of harsh neon highlighters.",
       dek: "By cooling bright pigments with subtle drops of grey and beige, Japanese ink engineers solved visual glare and redefined modern study desks.",
-      img: "assets/img/products/moleskine-mildliner-study-kit.jpg",
-      alt: "Japanese Zebra Mildliner pastel packs beside stitch-bound Moleskine Cahier journals and pastel memo pads.",
+      img: "assets/img/products/pastel-highlighters.jpg",
+      alt: "Muted grey-mood pastel highlighters arranged beside soft ink swatches on cream paper.",
       shopHref: "collection.html?cat=pens",
       shopLabel: "Shop Pens & Markers",
       quote: "A good highlighter should lower the temperature of a busy page—not shout louder than the sentence you wanted to remember.",
@@ -374,8 +374,8 @@
       kicker: "Daily Practice · Creative Ritual · 5 min read",
       title: "The twenty-minute evening studio: how small, imperfect pages outperform weekend marathons.",
       dek: "Most sketchbooks stay empty not from lack of talent, but from waiting for a mythical three-hour Sunday afternoon.",
-      img: "assets/img/products/ink-bookmarks.jpg",
-      alt: "Open cream notebook with four misty indigo ink-wash mountain bookmarks.",
+      img: "assets/img/products/blush-366-dotted-journal.jpg",
+      alt: "Blush pink A5 366-page 100 gsm dotted daily studio journal with elastic closure.",
       shopHref: "collection.html?cat=notebooks",
       shopLabel: "Explore Notebooks & Journals",
       quote: "Twenty unhurried minutes five evenings a week builds more skill in a month than a single frustrated Sunday.",
@@ -402,103 +402,7 @@
   };
 
   /* ---------------------------------------------------------
-     2. Provenance & Demand Dossier Data (5 Unique Specimens)
-     --------------------------------------------------------- */
-  const SPECIMENS = {
-    gansai: {
-      img: "assets/img/products/gansai-tambi-48.jpg",
-      alt: "Kuretake Gansai Tambi Japanese watercolour trays in a traditional botanical-printed wooden box.",
-      origin: "Nara & Kyoto, Japan · Traditional Nihonga lineage",
-      tag: "Origin Study · Watercolour Chemistry",
-      title: "Kuretake Gansai Tambi — Silk-Finish Japanese Pans",
-      where: "Developed by Kuretake in Nara, Japan, descending from sumi ink-stick making and traditional Nihonga mineral pigments formulated for soft calligraphy brushes rather than stiff bristles.",
-      why: "Unlike Western gum-arabic pans that stay strictly transparent, Gansai dissolves immediately on wet contact and dries with a rich, velvety sheen—even on toned or dark paper.",
-      value: "Oversized pans let wide wash brushes load in one sweep, giving illustrators bold flat colour without scrubbing delicate paper fibres.",
-      specs: [
-        { label: "Binder", value: "Plant starch & honey" },
-        { label: "Signature", value: "Instant rewet, satin sheen" },
-        { label: "Pair with", value: "Washi or 300 gsm cotton" }
-      ],
-      articleId: "gansai-kyoto",
-      shopHref: "collection.html?cat=painting",
-      shopLabel: "View in Painting shelf →"
-    },
-    polychromos: {
-      img: "assets/img/products/polychromos-set.jpg",
-      alt: "Faber-Castell Polychromos 120 wooden chest displaying chromatic rows of oil-based pencils.",
-      origin: "Stein, Nuremberg, Germany · Crafted since 1908",
-      tag: "Origin Study · Oil-Bound Pigment Core",
-      title: "Faber-Castell Polychromos — Zero Wax-Bloom Layering",
-      where: "Milled in Stein near Nuremberg—one of the oldest pencil workshops on earth (founded 1761)—bonding high-lightfast pigments in vegetable oil rather than paraffin wax.",
-      why: "Artists wait years for Polychromos because oil cores never develop milky 'wax bloom,' resist smudging, and hold a needle-sharp tip through ten translucent layers.",
-      value: "Lets botanical, portrait, and architectural artists blend subtle skin tones and crisp edges cleanly without pressing hard or grooving the paper.",
-      specs: [
-        { label: "Binder", value: "Vegetable-oil pigment core" },
-        { label: "Signature", value: "Zero wax bloom, crisp tip" },
-        { label: "Pair with", value: "160–250 gsm Bristol / cotton" }
-      ],
-      articleId: "polychromos-core",
-      shopHref: "collection.html?cat=sketching",
-      shopLabel: "View in Pencils & Sketching →"
-    },
-    lamy: {
-      img: "assets/img/products/lamy-pen.jpg",
-      alt: "Matte black Lamy Safari fountain pen nib resting on handwritten cream linen paper.",
-      origin: "Heidelberg, Germany · Designed by Wolfgang Fabian, 1980",
-      tag: "Design History · Everyday Ergonomics",
-      title: "Lamy Safari — The Bauhaus Sketching & Writing Icon",
-      where: "Created in Heidelberg in 1980 as a nearly indestructible classroom fountain pen using Lego-grade ABS polymer, a moulded triangular grip, and an instant-read ink window.",
-      why: "Zero-pressure capillary ink flow relieves hand fatigue during long journaling sessions, while slide-off steel nibs let one barrel switch from Extra-Fine sketching to calligraphy in seconds.",
-      value: "A refillable converter replaces dozens of disposable plastic pens over its lifetime and unlocks hundreds of archival and coloured bottled inks.",
-      specs: [
-        { label: "Body & Nib", value: "ABS polymer · Swappable steel" },
-        { label: "Signature", value: "Zero-pressure ink flow" },
-        { label: "Pair with", value: "100–120 gsm satin journal" }
-      ],
-      articleId: "lamy-heidelberg",
-      shopHref: "collection.html?cat=pens",
-      shopLabel: "View in Pens & Markers →"
-    },
-    pastels: {
-      img: "assets/img/products/mamut-soft-pastels.jpg",
-      alt: "Handmade soft pastel sticks swatched across textured paper in cool cerulean and slate shades.",
-      origin: "Small-Batch Artisan Pigment Mills · Hand-Rolled",
-      tag: "Material Science · High-Pigment Dry Media",
-      title: "Handmade Soft Pastels — Pure Velvet Colour",
-      where: "Hand-mixed in small batches using finely ground mineral and organic pigments bound with minimal gum tragacanth, air-dried gently instead of forced through high-pressure steel extruders.",
-      why: "Carry up to 90% pure pigment with negligible chalk filler, so strokes glide effortlessly across textured paper and reflect light with extraordinary luminosity.",
-      value: "Zero drying wait, zero brush washing—ideal for expressive atmospheric skies, colour-study thumbnails, and bold tonal blocking.",
-      specs: [
-        { label: "Composition", value: "~90% pure ground pigment" },
-        { label: "Signature", value: "Velvet glide, zero dry time" },
-        { label: "Pair with", value: "Toothy / sanded pastel paper" }
-      ],
-      articleId: "soft-pastel-science",
-      shopHref: "collection.html?cat=painting",
-      shopLabel: "View in Painting shelf →"
-    },
-    knives: {
-      img: "assets/img/products/palette-knives.jpg",
-      alt: "Three numbered wooden-handle steel Rosa Studio palette knives on canvas.",
-      origin: "Forged Spring-Steel Studio Blades · Tapered Temper",
-      tag: "Craft Tool · Texture & Clean Mixing",
-      title: "Tapered Steel Palette Knives — Fearless Planes & Edges",
-      where: "Forged from single-piece tempered spring steel with an offset cranked neck that lifts your knuckles cleanly above wet paint while flexing smoothly under wrist pressure.",
-      why: "Preserves expensive brushes by handling all heavy palette mixing, wipes spotless in two seconds on a cloth, and builds crisp sculptural impasto ridges brushes simply cannot mimic.",
-      value: "Teaches beginners to paint in confident, simplified shapes of light and shadow instead of endlessly over-blending.",
-      specs: [
-        { label: "Blade", value: "Tempered offset spring steel" },
-        { label: "Signature", value: "2-second wipe, crisp edges" },
-        { label: "Pair with", value: "Heavy acrylic or oil paint" }
-      ],
-      articleId: "palette-knife-edge",
-      shopHref: "collection.html?cat=painting",
-      shopLabel: "View in Painting shelf →"
-    }
-  };
-
-  /* ---------------------------------------------------------
-     3. Interactive Decoder Data (GSM Meters, Nibs, Graphite)
+     2. Interactive Decoder Data (GSM Meters, Nibs, Graphite)
      --------------------------------------------------------- */
   const GSM_DATA = {
     "80": {
@@ -667,76 +571,8 @@
   }
 
   /* ---------------------------------------------------------
-     5. Provenance Dossier Interactions
+     4. Interactive Spec Decoder (Always-Visible GSM, Nibs & Graphite)
      --------------------------------------------------------- */
-  const dossierStage = $("[data-dossier-stage]");
-  $$("[data-specimen]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.dataset.specimen;
-      const sp = SPECIMENS[key];
-      if (!sp || !dossierStage) return;
-
-      $$("[data-specimen]").forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
-
-      dossierStage.classList.add("is-switching");
-      window.setTimeout(() => {
-        const img = $("[data-sp-img]", dossierStage);
-        if (img) {
-          img.src = sp.img;
-          img.alt = sp.alt;
-        }
-        const setT = (s, txt) => {
-          const el = $(s, dossierStage);
-          if (el) el.textContent = txt;
-        };
-        setT("[data-sp-origin]", sp.origin);
-        setT("[data-sp-tag]", sp.tag);
-        setT("[data-sp-title]", sp.title);
-        setT("[data-sp-where]", sp.where);
-        setT("[data-sp-why]", sp.why);
-        setT("[data-sp-value]", sp.value);
-
-        const specsBox = $("[data-sp-specs]", dossierStage);
-        if (specsBox && Array.isArray(sp.specs)) {
-          specsBox.innerHTML = sp.specs
-            .map((row) => `<div><span>${row.label}</span><strong>${row.value}</strong></div>`)
-            .join("");
-        }
-
-        const readBtn = $("[data-sp-read]", dossierStage);
-        if (readBtn) readBtn.dataset.openArticle = sp.articleId;
-        const shopLink = $("[data-sp-shop]", dossierStage);
-        if (shopLink) {
-          shopLink.href = sp.shopHref;
-          shopLink.textContent = sp.shopLabel;
-        }
-
-        dossierStage.classList.remove("is-switching");
-      }, 150);
-    });
-  });
-
-  /* ---------------------------------------------------------
-     6. Interactive Spec Decoder (Tabs + GSM Meters + Nibs + Graphite)
-     --------------------------------------------------------- */
-  $$("[data-dec-tab]").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const target = tab.dataset.decTab;
-      $$("[data-dec-tab]").forEach((t) => {
-        const active = t === tab;
-        t.classList.toggle("is-active", active);
-        t.setAttribute("aria-selected", String(active));
-      });
-      $$("[data-dec-pane]").forEach((pane) => {
-        pane.hidden = pane.dataset.decPane !== target;
-      });
-    });
-  });
-
   function renderGsm(key) {
     const d = GSM_DATA[key];
     if (!d) return;
@@ -773,40 +609,47 @@
   });
   renderGsm("300");
 
+  function renderNib(key) {
+    const d = NIB_DATA[key];
+    if (!d) return;
+    $$("[data-nib]").forEach((r) => r.classList.toggle("is-active", r.dataset.nib === key));
+    const t = $("[data-nib-title]");
+    const n = $("[data-nib-note]");
+    const p = $("[data-nib-pair]");
+    if (t) t.textContent = d.title;
+    if (n) n.textContent = d.note;
+    if (p) p.textContent = d.pair;
+  }
+
   $$("[data-nib]").forEach((row) => {
-    row.addEventListener("click", () => {
-      const d = NIB_DATA[row.dataset.nib];
-      if (!d) return;
-      $$("[data-nib]").forEach((r) => r.classList.toggle("is-active", r === row));
-      const t = $("[data-nib-title]");
-      const n = $("[data-nib-note]");
-      const p = $("[data-nib-pair]");
-      if (t) t.textContent = d.title;
-      if (n) n.textContent = d.note;
-      if (p) p.textContent = d.pair;
-    });
+    row.addEventListener("click", () => renderNib(row.dataset.nib));
   });
+  renderNib("0.05");
+
+  function renderGrade(key) {
+    const d = GRAPHITE_DATA[key];
+    if (!d) return;
+    $$("[data-grade]").forEach((b) => b.classList.toggle("is-active", b.dataset.grade === key));
+    const t = $("[data-grade-title]");
+    const desc = $("[data-grade-desc]");
+    const pair = $("[data-grade-pair]");
+    if (t) t.textContent = d.title;
+    if (desc) desc.textContent = d.desc;
+    if (pair) pair.textContent = d.pair;
+  }
 
   $$("[data-grade]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const d = GRAPHITE_DATA[btn.dataset.grade];
-      if (!d) return;
-      $$("[data-grade]").forEach((b) => b.classList.toggle("is-active", b === btn));
-      const t = $("[data-grade-title]");
-      const desc = $("[data-grade-desc]");
-      const pair = $("[data-grade-pair]");
-      if (t) t.textContent = d.title;
-      if (desc) desc.textContent = d.desc;
-      if (pair) pair.textContent = d.pair;
-    });
+    btn.addEventListener("click", () => renderGrade(btn.dataset.grade));
   });
+  renderGrade("2B");
 
   /* ---------------------------------------------------------
-     7. Guided Skill Drills Accordion & Practice Tracker
+     5. Always-Open Practice Ladder Progress Tracker
      --------------------------------------------------------- */
   function syncDrillsProgress() {
-    const total = $$("[data-drill-check]").length;
-    const done = drillsSet.size;
+    const checks = $$("[data-drill-check]");
+    const total = checks.length;
+    const done = checks.filter((cb) => drillsSet.has(cb.dataset.drillCheck)).length;
     const badge = $("[data-drill-progress]");
     if (badge) {
       badge.textContent =
@@ -814,23 +657,18 @@
           ? `All ${total} studio drills practised`
           : `${done} of ${total} drills practised`;
     }
-    $$("[data-drill-check]").forEach((cb) => {
-      cb.checked = drillsSet.has(cb.dataset.drillCheck);
+    const bar = $("[data-drill-bar]");
+    if (bar) {
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      bar.style.width = pct + "%";
+    }
+    checks.forEach((cb) => {
+      const isDone = drillsSet.has(cb.dataset.drillCheck);
+      cb.checked = isDone;
+      const card = cb.closest(".jn-drill-card");
+      if (card) card.classList.toggle("is-done", isDone);
     });
   }
-
-  $$(".jn-drill-item").forEach((item) => {
-    const trigger = $(".jn-drill-trigger", item);
-    const body = $(".jn-drill-body", item);
-    if (!trigger || !body) return;
-
-    trigger.addEventListener("click", () => {
-      const isOpen = item.classList.contains("is-open");
-      item.classList.toggle("is-open", !isOpen);
-      trigger.setAttribute("aria-expanded", String(!isOpen));
-      body.hidden = isOpen;
-    });
-  });
 
   $$("[data-drill-check]").forEach((cb) => {
     cb.addEventListener("change", () => {
@@ -844,8 +682,9 @@
   syncDrillsProgress();
 
   /* ---------------------------------------------------------
-     8. Editorial Archive Topic Filter
+     6. Editorial Archive Topic Filter
      --------------------------------------------------------- */
+  const archiveGrid = $("[data-archive-grid]");
   $$("[data-topic]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const topic = btn.dataset.topic;
@@ -854,6 +693,9 @@
         b.classList.toggle("is-active", active);
         b.setAttribute("aria-selected", String(active));
       });
+      if (archiveGrid) {
+        archiveGrid.classList.toggle("is-filtered", topic !== "all");
+      }
       const cards = $$("[data-story-topic]");
       cards.forEach((card) => {
         const match = topic === "all" || card.dataset.storyTopic === topic;
