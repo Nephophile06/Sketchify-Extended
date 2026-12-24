@@ -58,8 +58,8 @@
       kicker: "Origin Study · Watercolour Chemistry · 6 min read",
       title: "Kyoto Gansai vs. Western watercolour pans: why Japanese pigment cakes feel like silk.",
       dek: "Born from Nara ink-stick studios in 1902, Kuretake’s Gansai Tambi pans follow a completely different aesthetic philosophy than European tubes.",
-      img: "assets/img/products/gansai-tambi-48.jpg",
-      alt: "Kuretake Gansai Tambi Japanese watercolour box with botanical lid.",
+      img: "assets/img/products/artisan-gouache-jars-4.jpg",
+      alt: "Glass jars of artisan mineral pigments beside ceramic watercolour pans on a warm studio workbench.",
       shopHref: "collection.html?cat=painting",
       shopLabel: "Browse Painting Shelf",
       quote: "Western watercolour prizes transparent glass; Japanese Gansai prizes the quiet glow of hand-dyed silk.",
@@ -213,7 +213,7 @@
 
     "jeju-mineral-crayons": {
       id: "jeju-mineral-crayons",
-      kicker: "Origins & Demand · Jeju Island Craft · 6 min read",
+      kicker: "Materials · Jeju Island Craft · 6 min read",
       title: "Volcanic earth & natural wax: why Jeju’s pebble mineral crayons captivated modern sketchbooks.",
       dek: "Inspired by the porous basalt stones and muted coastal palette of Jeju Island, hand-poured mineral wax blocks bring tactile honesty back to drawing.",
       img: "assets/img/products/stone-mineral-crayons.jpg",
@@ -245,7 +245,7 @@
 
     "zebra-mildliner-calm": {
       id: "zebra-mildliner-calm",
-      kicker: "Design & Demand · Tokyo Stationery Lab · 5 min read",
+      kicker: "Materials · Tokyo Stationery Lab · 5 min read",
       title: "How Tokyo’s Zebra Mildliner quietly ended the era of harsh neon highlighters.",
       dek: "By cooling bright pigments with subtle drops of grey and beige, Japanese ink engineers solved visual glare and redefined modern study desks.",
       img: "assets/img/products/pastel-highlighters.jpg",
@@ -277,7 +277,7 @@
 
     "subtractive-eraser-light": {
       id: "subtractive-eraser-light",
-      kicker: "Skill Tutorial · Graphite Technique · 6 min read",
+      kicker: "Tutorial · Graphite Technique · 6 min read",
       title: "Subtractive drawing: carving hair, mist, and reflected light with a 2.3 mm precision eraser.",
       dek: "Most beginners only reach for an eraser when something goes wrong. Experienced draughtsmen treat it as their brightest white brush.",
       img: "assets/img/products/mechanical-pencils.jpg",
@@ -308,7 +308,7 @@
 
     "stretching-kraft-tape": {
       id: "stretching-kraft-tape",
-      kicker: "Studio Tutorial · Wet-Media Prep · 5 min read",
+      kicker: "Tutorial · Wet-Media Prep · 5 min read",
       title: "Drum-tight washes: the traditional gummed kraft tape method for stretching wet sheets flat.",
       dek: "If your watercolour skies pool into dark valleys inside buckling paper waves, thirty seconds of water-activated framing tape will change your painting life.",
       img: "assets/img/products/kraft-tape.jpg",
@@ -340,7 +340,7 @@
 
     "graphite-kiln-ratios": {
       id: "graphite-kiln-ratios",
-      kicker: "Material Science · Core Chemistry · 6 min read",
+      kicker: "Materials · Core Chemistry · 6 min read",
       title: "From 2H silver to 12B velvet: inside the Conté kiln formula that governs shine and tonal depth.",
       dek: "Why heavy 6B graphite turns metallic and glossy under desk lamps, and how understanding Nicolas-Jacques Conté’s 1795 clay-and-carbon blend fixes it.",
       img: "assets/img/products/kasimir-graphite-14.jpg",
@@ -371,7 +371,7 @@
 
     "twenty-min-habit": {
       id: "twenty-min-habit",
-      kicker: "Daily Practice · Creative Ritual · 5 min read",
+      kicker: "Tutorial · Creative Ritual · 5 min read",
       title: "The twenty-minute evening studio: how small, imperfect pages outperform weekend marathons.",
       dek: "Most sketchbooks stay empty not from lack of talent, but from waiting for a mythical three-hour Sunday afternoon.",
       img: "assets/img/products/blush-366-dotted-journal.jpg",
@@ -394,7 +394,7 @@
         }
       ],
       takeaways: [
-        "Keep ONE notebook and ONE favourite pen permanently open on your desk—reducing setup friction to 3 seconds doubles consistency.",
+        "Leave your current spread propped open beside a small kitchen timer—cutting setup time to three seconds doubles weekly consistency.",
         "Date every page quietly in the top corner; flipping back three months later reveals progress you never felt week to week.",
         "Stop while you still feel a spark of energy so sitting down tomorrow feels inviting rather than exhausting."
       ]
@@ -682,9 +682,31 @@
   syncDrillsProgress();
 
   /* ---------------------------------------------------------
-     6. Editorial Archive Topic Filter
+     6. Editorial Archive Topic Filter & Horizontal Rack Controls
      --------------------------------------------------------- */
   const archiveGrid = $("[data-archive-grid]");
+  const rackPrev = $("[data-rack-prev]");
+  const rackNext = $("[data-rack-next]");
+
+  function syncRackArrows() {
+    if (!archiveGrid) return;
+    const maxScroll = Math.max(0, archiveGrid.scrollWidth - archiveGrid.clientWidth);
+    if (rackPrev) rackPrev.disabled = archiveGrid.scrollLeft <= 4;
+    if (rackNext) rackNext.disabled = maxScroll <= 4 || archiveGrid.scrollLeft >= maxScroll - 4;
+  }
+
+  function scrollRack(dir) {
+    if (!archiveGrid) return;
+    const sample = $(".jn-story:not([hidden])", archiveGrid);
+    const step = sample ? sample.getBoundingClientRect().width + 18 : archiveGrid.clientWidth * 0.7;
+    archiveGrid.scrollBy({ left: dir * step, behavior: "smooth" });
+  }
+
+  rackPrev?.addEventListener("click", () => scrollRack(-1));
+  rackNext?.addEventListener("click", () => scrollRack(1));
+  archiveGrid?.addEventListener("scroll", syncRackArrows, { passive: true });
+  window.addEventListener("resize", syncRackArrows, { passive: true });
+
   $$("[data-topic]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const topic = btn.dataset.topic;
@@ -701,11 +723,16 @@
         const match = topic === "all" || card.dataset.storyTopic === topic;
         card.hidden = !match;
       });
+      if (archiveGrid) {
+        archiveGrid.scrollTo({ left: 0, behavior: "auto" });
+      }
+      window.requestAnimationFrame(syncRackArrows);
       if (window.SketchifyMotion && typeof window.SketchifyMotion.stagger === "function") {
         window.SketchifyMotion.stagger(cards.filter((c) => !c.hidden), 20, 45);
       }
     });
   });
+  syncRackArrows();
 
   /* ---------------------------------------------------------
      9. Slide-Over Editorial Reading Sheet & Saved List Drawer
@@ -866,24 +893,53 @@
   });
 
   /* ---------------------------------------------------------
-     10. Studio Guide Topic Request Form
+     10. Interactive Expanding Book-Spine Lexicon
+     --------------------------------------------------------- */
+  const books = $$(".jn-book");
+  if (books.length) {
+    books.forEach((book) => {
+      const trigger = $("[data-book-trigger]", book);
+      if (!trigger) return;
+      trigger.addEventListener("click", () => {
+        books.forEach((b) => {
+          const active = b === book;
+          b.classList.toggle("is-active", active);
+          const btn = $("[data-book-trigger]", b);
+          if (btn) btn.setAttribute("aria-expanded", String(active));
+        });
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------
+     11. Studio Guide Topic Request Form
      --------------------------------------------------------- */
   const topicForm = $("[data-topic-form]");
   const topicStatus = $("[data-topic-status]");
+  const topicInput = topicForm ? $("#jn-topic-input", topicForm) : null;
+
+  $$("[data-topic-chip]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      if (!topicInput) return;
+      topicInput.value = chip.dataset.topicChip || chip.textContent.trim();
+      if (topicStatus) topicStatus.hidden = true;
+      topicInput.focus();
+    });
+  });
+
   if (topicForm && topicStatus) {
     topicForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const input = $("#jn-topic-input", topicForm);
-      const val = input ? input.value.trim() : "";
+      const val = topicInput ? topicInput.value.trim() : "";
       if (!val) {
         topicStatus.textContent = "Write a short topic or material question first.";
         topicStatus.hidden = false;
-        input?.focus();
+        topicInput?.focus();
         return;
       }
-      topicStatus.textContent = `Noted for our next issue: “${val}”. Thank you for writing in.`;
+      topicStatus.textContent = `Noted on the desk for our next guide: “${val}”. Thank you for writing in.`;
       topicStatus.hidden = false;
-      if (input) input.value = "";
+      if (topicInput) topicInput.value = "";
     });
   }
 
