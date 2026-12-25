@@ -1,11 +1,11 @@
-﻿<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Start here â€” Sketchify</title>
+  <title>Start here — Sketchify</title>
   <meta name="description"
     content="An interactive first-timer's studio workbench: test paper GSM, pencil grades, inks, Day-1 drills, budget-matched starter baskets, and 3D-paired kits.">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
@@ -474,7 +474,7 @@
                   <div class="st-trio-foot">
                     <span class="price">Tk. 420</span>
                     <button class="add-btn" type="button" data-add
-                      data-name="CHIISEN A5 Spiral Sketch Pad â€” 160 gsm">Add
+                      data-name="CHIISEN A5 Spiral Sketch Pad — 160 gsm">Add
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <use href="#i-plus"></use>
                       </svg>
@@ -496,7 +496,7 @@
                   <div class="st-trio-foot">
                     <span class="price">Tk. 580</span>
                     <button class="add-btn" type="button" data-add
-                      data-name="Matte Black Sketching Pencils â€” Set of 12">Add
+                      data-name="Matte Black Sketching Pencils — Set of 12">Add
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <use href="#i-plus"></use>
                       </svg>
@@ -623,7 +623,7 @@
                     tighten jar lids right away so wide jars stay creamy.</p>
                   <div class="st-trio-foot">
                     <span class="price">Tk. 950</span>
-                    <button class="add-btn" type="button" data-add data-name="Matte Pastel Acrylic Jars â€” Set of 6">Add
+                    <button class="add-btn" type="button" data-add data-name="Matte Pastel Acrylic Jars — Set of 6">Add
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <use href="#i-plus"></use>
                       </svg>
@@ -750,7 +750,7 @@
                     soaking thin spreads &mdash; pause 2 seconds before closing the book.</p>
                   <div class="st-trio-foot">
                     <span class="price">Tk. 240</span>
-                    <button class="add-btn" type="button" data-add data-name="Morandi Matte Gel Pens â€” Set of 4">Add
+                    <button class="add-btn" type="button" data-add data-name="Morandi Matte Gel Pens — Set of 4">Add
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <use href="#i-plus"></use>
                       </svg>
@@ -898,7 +898,7 @@
                     &mdash; waterproof India ink never smears beside damp colour.</p>
                   <div class="st-trio-foot">
                     <span class="price">Tk. 450</span>
-                    <button class="add-btn" type="button" data-add data-name="Faber-Castell Pitt Artist Pens â€” Duo">Add
+                    <button class="add-btn" type="button" data-add data-name="Faber-Castell Pitt Artist Pens — Duo">Add
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <use href="#i-plus"></use>
                       </svg>
@@ -991,7 +991,7 @@
                 <div class="st-basket-right">
                   <span class="p">Tk. 220</span>
                   <button class="st-mini-add" type="button" data-add
-                    data-name="Botanical Olive &amp; Cream Gel Pens â€” Duo"
+                    data-name="Botanical Olive &amp; Cream Gel Pens — Duo"
                     aria-label="Add Botanical Olive and Cream Gel Pens to bag">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <use href="#i-plus"></use>
@@ -1013,7 +1013,7 @@
                 </div>
                 <div class="st-basket-right">
                   <span class="p">Tk. 240</span>
-                  <button class="st-mini-add" type="button" data-add data-name="Folder-Tab Sticky Notes â€” Set of 2"
+                  <button class="st-mini-add" type="button" data-add data-name="Folder-Tab Sticky Notes — Set of 2"
                     aria-label="Add Folder-Tab Sticky Notes to bag">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <use href="#i-plus"></use>
@@ -1098,3 +1098,555 @@
                 </div>
                 <div class="st-basket-right">
                   <span class="p">Tk. 380</span>
+                  <button class="st-mini-add" type="button" data-add data-name="Retro Mild-Tone Highlighters — Set of 5"
+                    aria-label="Add Retro Mild-Tone Highlighters to bag">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#i-plus"></use>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="st-basket-row" data-basket-row>
+                <input class="st-b-check" type="checkbox" checked data-basket-check data-item-price="420"
+                  aria-label="Include Gingham Washi Tape Set of 5">
+                <div class="st-basket-thumb tone-2">
+                  <img src="assets/img/products/gingham-washi.jpg" width="736" height="980" loading="lazy"
+                    alt="Five pastel gingham washi tape rolls for journaling and borders.">
+                </div>
+                <div class="st-basket-info">
+                  <strong>Gingham Washi Tape &mdash; Set of 5</strong>
+                  <span>Soft check tape for journal borders</span>
+                </div>
+                <div class="st-basket-right">
+                  <span class="p">Tk. 420</span>
+                  <button class="st-mini-add" type="button" data-add data-name="Gingham Washi Tape"
+                    aria-label="Add Gingham Washi Tape Set of 5 to bag">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#i-plus"></use>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="st-basket-foot">
+              <div class="st-basket-total">
+                <span data-basket-count-label>3 matched pieces</span>
+                <strong data-basket-total>Tk. 1,580</strong>
+              </div>
+              <div class="st-deliv-track" aria-hidden="true">
+                <div class="st-deliv-fill" data-deliv-fill style="--bar-w: 63%;"></div>
+              </div>
+              <p class="st-basket-note" data-deliv-note>Most popular balance &mdash; Tk. 920 away from free delivery.
+              </p>
+              <div class="st-basket-actions">
+                <button class="btn btn-primary" type="button" data-add-bundle="The Daily Journaling Desk"
+                  data-count="3">
+                  <span data-bundle-label>Add all 3 pieces &middot; Tk. 1,580</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-plus"></use>
+                  </svg>
+                </button>
+                <a class="link-arrow st-clean-link st-basket-sub"
+                  href="collection.jsp?level=beginner&amp;price=mid">Browse Tk. 500 &ndash; 1,000 picks
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-arrow"></use>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Basket 3 -->
+          <article class="st-budget-card is-over-budget" data-budget-card>
+            <div class="st-budget-head">
+              <div class="st-budget-badges">
+                <span class="st-tier-pill">Tier 03 &middot; Tk. 1,600 &ndash; 2,500</span>
+                <span class="st-fit-pill is-above" data-fit-badge>Above Tk. 1,600</span>
+              </div>
+              <h3>The Sketch &amp; Colour Studio</h3>
+              <p>For beginners ready to sketch outdoors in ink and layer creamy botanical wax colour with zero messy
+                water cups.</p>
+            </div>
+
+            <div class="st-basket-list">
+              <div class="st-basket-row" data-basket-row>
+                <input class="st-b-check" type="checkbox" checked data-basket-check data-item-price="1250"
+                  aria-label="Include Hand Book Journal Co. Travelogue Olive">
+                <div class="st-basket-thumb">
+                  <img src="assets/img/products/handbook-olive-sketchbook.jpg" width="735" height="698" loading="lazy"
+                    alt="Olive green linen Hand Book Journal Co. landscape sketchbook.">
+                </div>
+                <div class="st-basket-info">
+                  <strong>Hand Book Journal Co. Travelogue &mdash; Olive</strong>
+                  <span>130 gsm landscape book for ink &amp; colour</span>
+                </div>
+                <div class="st-basket-right">
+                  <span class="p">Tk. 1,250</span>
+                  <button class="st-mini-add" type="button" data-add
+                    data-name="Hand Book Journal Co. Travelogue — Olive"
+                    aria-label="Add Hand Book Journal Co. Travelogue to bag">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#i-plus"></use>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="st-basket-row" data-basket-row>
+                <input class="st-b-check" type="checkbox" checked data-basket-check data-item-price="680"
+                  aria-label="Include Yamatoya Botanical Wax Crayons">
+                <div class="st-basket-thumb">
+                  <img src="assets/img/products/yamatoya-wax-crayons.jpg" width="640" height="640" loading="lazy"
+                    alt="Twelve paper-wrapped wax crayons in an illustrated Japanese kraft box.">
+                </div>
+                <div class="st-basket-info">
+                  <strong>Yamatoya Botanical Wax Crayons &mdash; Set of 12</strong>
+                  <span>Dry textured colour anywhere</span>
+                </div>
+                <div class="st-basket-right">
+                  <span class="p">Tk. 680</span>
+                  <button class="st-mini-add" type="button" data-add
+                    data-name="Yamatoya Botanical Wax Crayons — Set of 12"
+                    aria-label="Add Yamatoya Botanical Wax Crayons to bag">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#i-plus"></use>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="st-basket-row" data-basket-row>
+                <input class="st-b-check" type="checkbox" checked data-basket-check data-item-price="360"
+                  aria-label="Include Liquid-Ink Rollerball Pens">
+                <div class="st-basket-thumb tone-2">
+                  <img src="assets/img/products/liquid-ink-fineliners-6.jpg" width="736" height="980" loading="lazy"
+                    alt="Six black liquid-ink rollerball pens arranged beside a spiral notebook.">
+                </div>
+                <div class="st-basket-info">
+                  <strong>Liquid-Ink Rollerball Pens &mdash; Set of 6</strong>
+                  <span>Crisp 0.5 mm needle tips for contours</span>
+                </div>
+                <div class="st-basket-right">
+                  <span class="p">Tk. 360</span>
+                  <button class="st-mini-add" type="button" data-add data-name="Liquid-Ink Rollerball Pens — Set of 6"
+                    aria-label="Add Liquid-Ink Rollerball Pens to bag">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#i-plus"></use>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="st-basket-foot">
+              <div class="st-basket-total">
+                <span data-basket-count-label>3 matched pieces</span>
+                <strong data-basket-total>Tk. 2,290</strong>
+              </div>
+              <div class="st-deliv-track" aria-hidden="true">
+                <div class="st-deliv-fill" data-deliv-fill style="--bar-w: 92%;"></div>
+              </div>
+              <p class="st-basket-note" data-deliv-note>Add Tk. 210 more for complimentary delivery at Tk. 2,500.</p>
+              <div class="st-basket-actions">
+                <button class="btn btn-primary" type="button" data-add-bundle="The Sketch &amp; Colour Studio"
+                  data-count="3">
+                  <span data-bundle-label>Add all 3 pieces &middot; Tk. 2,290</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-plus"></use>
+                  </svg>
+                </button>
+                <a class="link-arrow st-clean-link st-basket-sub"
+                  href="collection.jsp?level=beginner&amp;price=high">Browse Tk. 1,000 &ndash; 2,000 picks
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-arrow"></use>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: INTERACTIVE BLEED & PAIRING EXPLORER -->
+    <section class="st-sec st-sec--cream" id="pairings" data-chapter="pairings">
+      <div class="wrap">
+        <header class="st-sec-head reveal">
+          <div>
+            <h2>Click or hover any pair to inspect compatibility.</h2>
+          </div>
+          <p class="st-sec-note">Before uncapping a marker on a fresh spread, tap any row &amp; column intersection
+            below for an instant studio verdict.</p>
+        </header>
+
+        <div class="st-verdict-bar reveal" aria-live="polite">
+          <div class="st-verdict-main">
+            <span class="st-verdict-pair" data-v-pair>Water-Based Brush Pens &times; 110&ndash;160 gsm Sketch Pad</span>
+            <span class="st-chip st-chip--ok" data-v-badge>Best match</span>
+          </div>
+          <p class="st-verdict-copy" data-v-copy>Smooth 130&ndash;160 gsm protects delicate felt brush tips and prevents
+            bleed-through on reverse pages.</p>
+        </div>
+
+        <div class="st-matrix-wrap reveal">
+          <table class="st-matrix" data-matrix>
+            <thead>
+              <tr>
+                <th scope="col">Tool / Medium</th>
+                <th scope="col" data-col="0">80&ndash;100 gsm Notebook<small>Daily journals &amp; ruled pads</small>
+                </th>
+                <th scope="col" data-col="1">110&ndash;160 gsm Sketch Pad<small>All-round drawing books</small></th>
+                <th scope="col" data-col="2">200&ndash;300 gsm Heavy Card<small>Watercolour &amp; marker pads</small>
+                </th>
+                <th scope="col" data-col="3">Primed Canvas Panel<small>Cotton boards &amp; frames</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-row="0">
+                <th scope="row">Graphite Pencils<span>HB, 2B, 4B</span></th>
+                <td data-cell data-row="0" data-col="0" data-status="mid" data-status-label="Light sketches"
+                  data-pair="Graphite Pencils × 80–100 gsm Notebook"><span class="st-chip st-chip--mid">Light
+                    sketches</span>
+                  <p>Fine for quick diagrams, though heavy erasing can polish smooth paper.</p>
+                </td>
+                <td data-cell data-row="0" data-col="1" data-status="ok" data-status-label="Best match"
+                  data-pair="Graphite Pencils × 110–160 gsm Sketch Pad"><span class="st-chip st-chip--ok">Best
+                    match</span>
+                  <p>Ideal tooth holds layered shading and takes clean erasing without fuzzing.</p>
+                </td>
+                <td data-cell data-row="0" data-col="2" data-status="ok" data-status-label="Works cleanly"
+                  data-pair="Graphite Pencils × 200–300 gsm Heavy Card"><span class="st-chip st-chip--ok">Works
+                    cleanly</span>
+                  <p>Cold-press grain softens tonal gradients nicely.</p>
+                </td>
+                <td data-cell data-row="0" data-col="3" data-status="mid" data-status-label="Underdrawing"
+                  data-pair="Graphite Pencils × Primed Canvas Panel"><span
+                    class="st-chip st-chip--mid">Underdrawing</span>
+                  <p>Use faint HB outlines solely to map shapes before acrylic.</p>
+                </td>
+              </tr>
+              <tr data-row="1">
+                <th scope="row">Gel Pens &amp; Mildliners<span>0.5 mm notes &amp; headers</span></th>
+                <td data-cell data-row="1" data-col="0" data-status="ok" data-status-label="Best match"
+                  data-pair="Gel Pens &amp; Mildliners × 80–100 gsm Notebook"><span class="st-chip st-chip--ok">Best
+                    match</span>
+                  <p>Glides cleanly on smooth pages with crisp edges and tiny show-through.</p>
+                </td>
+                <td data-cell data-row="1" data-col="1" data-status="ok" data-status-label="Clean flow"
+                  data-pair="Gel Pens &amp; Mildliners × 110–160 gsm Sketch Pad"><span class="st-chip st-chip--ok">Clean
+                    flow</span>
+                  <p>Wait 3 seconds for ink to set before touching with a highlighter.</p>
+                </td>
+                <td data-cell data-row="1" data-col="2" data-status="mid" data-status-label="Light texture"
+                  data-pair="Gel Pens &amp; Mildliners × 200–300 gsm Heavy Card"><span
+                    class="st-chip st-chip--mid">Light texture</span>
+                  <p>Fine gel tips skip slightly on very bumpy cotton sheets.</p>
+                </td>
+                <td data-cell data-row="1" data-col="3" data-status="no" data-status-label="Skip"
+                  data-pair="Gel Pens &amp; Mildliners × Primed Canvas Panel"><span
+                    class="st-chip st-chip--no">Skip</span>
+                  <p>Water-based gel ink beads off gessoed canvas surfaces.</p>
+                </td>
+              </tr>
+              <tr data-row="2">
+                <th scope="row">Water-Based Brush Pens<span>Calligraphy &amp; washes</span></th>
+                <td data-cell data-row="2" data-col="0" data-status="mid" data-status-label="Gentle pressure"
+                  data-pair="Water-Based Brush Pens × 80–100 gsm Notebook"><span class="st-chip st-chip--mid">Gentle
+                    pressure</span>
+                  <p>Keep strokes single-pass on 100 gsm so paper fibres don&rsquo;t fuzz.</p>
+                </td>
+                <td class="is-active" data-cell data-row="2" data-col="1" data-status="ok"
+                  data-status-label="Best match" data-pair="Water-Based Brush Pens × 110–160 gsm Sketch Pad"><span
+                    class="st-chip st-chip--ok">Best match</span>
+                  <p>Smooth 130&ndash;160 gsm protects delicate felt tips and prevents bleed.</p>
+                </td>
+                <td data-cell data-row="2" data-col="2" data-status="ok" data-status-label="Supports washes"
+                  data-pair="Water-Based Brush Pens × 200–300 gsm Heavy Card"><span class="st-chip st-chip--ok">Supports
+                    washes</span>
+                  <p>Blendable with a damp brush on 200+ gsm pads.</p>
+                </td>
+                <td data-cell data-row="2" data-col="3" data-status="no" data-status-label="Frays tip"
+                  data-pair="Water-Based Brush Pens × Primed Canvas Panel"><span class="st-chip st-chip--no">Frays
+                    tip</span>
+                  <p>Woven canvas abrades felt brush nibs fast.</p>
+                </td>
+              </tr>
+              <tr data-row="3">
+                <th scope="row">Alcohol Art Markers<span>Vivid flat fills</span></th>
+                <td data-cell data-row="3" data-col="0" data-status="no" data-status-label="Bleeds through"
+                  data-pair="Alcohol Art Markers × 80–100 gsm Notebook"><span class="st-chip st-chip--no">Bleeds
+                    through</span>
+                  <p>Sinks straight to the next three pages unless backed with heavy card.</p>
+                </td>
+                <td data-cell data-row="3" data-col="1" data-status="no" data-status-label="Back sheet needed"
+                  data-pair="Alcohol Art Markers × 110–160 gsm Sketch Pad"><span class="st-chip st-chip--no">Back sheet
+                    needed</span>
+                  <p>Works single-sided only when you slip a spare card under the page.</p>
+                </td>
+                <td data-cell data-row="3" data-col="2" data-status="ok" data-status-label="Bleedproof pads"
+                  data-pair="Alcohol Art Markers × 200–300 gsm Heavy Card"><span class="st-chip st-chip--ok">Bleedproof
+                    pads</span>
+                  <p>Coated marker pads stop ink cleanly and blend seamlessly.</p>
+                </td>
+                <td data-cell data-row="3" data-col="3" data-status="mid" data-status-label="Accent marks"
+                  data-pair="Alcohol Art Markers × Primed Canvas Panel"><span class="st-chip st-chip--mid">Accent
+                    marks</span>
+                  <p>Works on dried paint, though raw canvas drinks ink quickly.</p>
+                </td>
+              </tr>
+              <tr data-row="4">
+                <th scope="row">Watercolour, Gouache &amp; Acrylic<span>Brush-applied colour</span></th>
+                <td data-cell data-row="4" data-col="0" data-status="no" data-status-label="Buckles page"
+                  data-pair="Watercolour &amp; Gouache × 80–100 gsm Notebook"><span class="st-chip st-chip--no">Buckles
+                    page</span>
+                  <p>Wet washes ripple and bleed straight through thin 80 gsm sheets.</p>
+                </td>
+                <td data-cell data-row="4" data-col="1" data-status="mid" data-status-label="Dry gouache only"
+                  data-pair="Watercolour &amp; Gouache × 110–160 gsm Sketch Pad"><span class="st-chip st-chip--mid">Dry
+                    gouache only</span>
+                  <p>Handles thick low-water gouache dabs; heavy water warps sheets.</p>
+                </td>
+                <td data-cell data-row="4" data-col="2" data-status="ok" data-status-label="Watercolour &amp; gouache"
+                  data-pair="Watercolour &amp; Gouache × 200–300 gsm Heavy Card"><span
+                    class="st-chip st-chip--ok">Watercolour &amp; gouache</span>
+                  <p>Absorbs wet layered washes without tearing or pilling.</p>
+                </td>
+                <td data-cell data-row="4" data-col="3" data-status="ok" data-status-label="Best for acrylic"
+                  data-pair="Acrylic Paint × Primed Canvas Panel"><span class="st-chip st-chip--ok">Best for
+                    acrylic</span>
+                  <p>Supports bold opaque layers, texture, and palette-knife edges.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: 3D TILT STUDIO KITS + EXPANDABLE DAY-1 TIPS -->
+    <section class="st-sec st-sec--paper" id="kits" data-chapter="kits">
+      <div class="wrap">
+        <header class="st-sec-head reveal">
+          <div>
+            <h2>One-box starter kits,<br>ready to open.</h2>
+          </div>
+          <p class="st-sec-note">Prefer everything paired inside one box? Hover a kit for its Day-1 tip, save to wishlist, or add straight to your bag.</p>
+        </header>
+
+        <div class="product-grid st-kits-grid reveal">
+          <article class="product-card st-tilt-card" data-tilt data-rating="4.8">
+            <div class="product-media">
+              <span class="badge">Pocket draw</span>
+              <button class="wish-btn" type="button" data-wish aria-pressed="false"
+                aria-label="Save Malevich Pocket Sketchbook, Pencils &amp; Eraser Kit to wishlist">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-heart"></use>
+                </svg>
+              </button>
+              <img class="product-photo" src="assets/img/products/malevich-pocket-sketch-kit.jpg" width="736"
+                height="981" loading="lazy"
+                alt="Malevich pocket sketchbook bundled with three graded graphite pencils and eraser.">
+            </div>
+            <div class="product-body">
+              <div class="product-meta">
+                <span>Studio Kits</span>
+                <span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-star"></use>
+                  </svg><span>4.8</span></span>
+              </div>
+              <h3><a href="collection.jsp?q=malevich">Malevich Pocket Sketchbook, Pencils &amp; Eraser Kit</a></h3>
+              <p class="product-desc">Navy hardcover Malevich pocket sketchbook with 3 graphite pencils and pink eraser.
+              </p>
+
+              <button class="st-drawer-toggle" type="button" data-drawer-btn aria-expanded="true">
+                <span>Day-1 start tip</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-chevron-right"></use>
+                </svg>
+              </button>
+              <div class="st-drawer-body is-open" data-drawer-body>
+                <div class="st-drawer-inner">
+                  <p>Block silhouettes lightly with the HB pencil on 140 gsm pocket sheets, then push dark shadows with
+                    4B.</p>
+                </div>
+              </div>
+
+              <div class="product-foot">
+                <span class="price">Tk. 690</span>
+                <button class="add-btn" type="button" data-add
+                  data-name="Malevich Pocket Sketchbook, Pencils &amp; Eraser Kit">Add
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-plus"></use>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-card st-tilt-card" data-tilt data-rating="4.8">
+            <div class="product-media tone-2">
+              <span class="badge">Study &amp; notes</span>
+              <button class="wish-btn" type="button" data-wish aria-pressed="false"
+                aria-label="Save Snoopy Spiral Planner &amp; Mildliner Kit to wishlist">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-heart"></use>
+                </svg>
+              </button>
+              <img class="product-photo" src="assets/img/products/snoopy-planner-mildliner-kit.jpg" width="736"
+                height="981" loading="lazy"
+                alt="Two Snoopy spiral planners with a 5-pack of pastel Zebra Mildliner highlighters.">
+            </div>
+            <div class="product-body">
+              <div class="product-meta">
+                <span>Studio Kits</span>
+                <span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-star"></use>
+                  </svg><span>4.8</span></span>
+              </div>
+              <h3><a href="collection.jsp?q=snoopy">Snoopy Spiral Planner &amp; Mildliner Kit</a></h3>
+              <p class="product-desc">Two Peanuts spiral planners paired with a 5-pack of Zebra Mildliner highlighters.
+              </p>
+
+              <button class="st-drawer-toggle" type="button" data-drawer-btn aria-expanded="false">
+                <span>Day-1 start tip</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-chevron-right"></use>
+                </svg>
+              </button>
+              <div class="st-drawer-body" data-drawer-body>
+                <div class="st-drawer-inner">
+                  <p>Swipe the chisel nib across weekly day headers and use the opposite fine bullet tip to circle exam
+                    or studio dates.</p>
+                </div>
+              </div>
+
+              <div class="product-foot">
+                <span class="price">Tk. 1,150</span>
+                <button class="add-btn" type="button" data-add data-name="Snoopy Spiral Planner &amp; Mildliner Kit">Add
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-plus"></use>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-card st-tilt-card" data-tilt data-rating="4.9">
+            <div class="product-media tone-2">
+              <span class="badge badge--rose">Travel paint</span>
+              <button class="wish-btn" type="button" data-wish aria-pressed="false"
+                aria-label="Save Wooden Mini Watercolour &amp; Travel Brush Kit to wishlist">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-heart"></use>
+                </svg>
+              </button>
+              <img class="product-photo" src="assets/img/products/wooden-mini-watercolor-kit.jpg" width="735"
+                height="793" loading="lazy"
+                alt="Wooden mini watercolour palette box with ceramic mixing wells, clipboard, and brushes.">
+            </div>
+            <div class="product-body">
+              <div class="product-meta">
+                <span>Studio Kits</span>
+                <span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-star"></use>
+                  </svg><span>4.9</span></span>
+              </div>
+              <h3><a href="collection.jsp?q=wooden%20mini">Wooden Mini Watercolour &amp; Travel Brush Kit</a></h3>
+              <p class="product-desc">Walnut pocket palette box, ceramic wells, mini clipboard, and wooden travel
+                brushes.</p>
+
+              <button class="st-drawer-toggle" type="button" data-drawer-btn aria-expanded="false">
+                <span>Day-1 start tip</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-chevron-right"></use>
+                </svg>
+              </button>
+              <div class="st-drawer-body" data-drawer-body>
+                <div class="st-drawer-inner">
+                  <p>Clip a heavyweight postcard onto the walnut board, wake pans with two drops of water, and mix soft
+                    tints inside the ceramic lid.</p>
+                </div>
+              </div>
+
+              <div class="product-foot">
+                <span class="price">Tk. 1,450</span>
+                <button class="add-btn" type="button" data-add
+                  data-name="Wooden Mini Watercolour &amp; Travel Brush Kit">Add
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-plus"></use>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="product-card st-tilt-card" data-tilt data-rating="4.9">
+            <div class="product-media">
+              <span class="badge">Full canvas</span>
+              <button class="wish-btn" type="button" data-wish aria-pressed="false"
+                aria-label="Save Tabletop Easel, Canvas, Acrylics &amp; Palette Kit to wishlist">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-heart"></use>
+                </svg>
+              </button>
+              <img class="product-photo" src="assets/img/products/tabletop-easel-painting-kit.jpg" width="736"
+                height="981" loading="lazy"
+                alt="Wooden tabletop easel with blank canvas, acrylic tubes, brush pot, and palette.">
+            </div>
+            <div class="product-body">
+              <div class="product-meta">
+                <span>Studio Kits</span>
+                <span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-star"></use>
+                  </svg><span>4.9</span></span>
+              </div>
+              <h3><a href="collection.jsp?q=tabletop%20easel">Tabletop Easel, Canvas, Acrylics &amp; Palette Kit</a>
+              </h3>
+              <p class="product-desc">Wooden tabletop easel with primed canvas, 12 acrylic tubes, brushes, and palette.
+              </p>
+
+              <button class="st-drawer-toggle" type="button" data-drawer-btn aria-expanded="false">
+                <span>Day-1 start tip</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-chevron-right"></use>
+                </svg>
+              </button>
+              <div class="st-drawer-body" data-drawer-body>
+                <div class="st-drawer-inner">
+                  <p>Prop the canvas upright on the wooden notch so you paint from the elbow instead of hunching
+                    straight over a flat desk.</p>
+                </div>
+              </div>
+
+              <div class="product-foot">
+                <span class="price">Tk. 2,250</span>
+                <button class="add-btn" type="button" data-add
+                  data-name="Tabletop Easel, Canvas, Acrylics &amp; Palette Kit">Add
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-plus"></use>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="st-kits-foot reveal">
+          <a class="link-arrow section-link st-clean-link" href="collection.jsp?cat=kits">All 29 studio kits
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#i-arrow"></use>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-site-footer></div>
+
+  <script src="assets/js/starter.js" defer></script>
+</body>
+
+</html>
