@@ -26,10 +26,59 @@
   const overviewPanel = document.querySelector('[data-view-panel="overview"]');
   const productsPanel = document.querySelector('[data-view-panel="products"]');
   const bundlesPanel = document.querySelector('[data-view-panel="bundles"]');
+  const ordersPanel = document.querySelector('[data-view-panel="orders"]');
   const previewPanel = document.querySelector('[data-view-panel="module-preview"]');
   const backOverviewBtn = document.querySelector('[data-back-overview]');
   const addProductBtn = document.querySelector('[data-open-add-product]');
   const addBundleBtn = document.querySelector('[data-open-add-bundle]');
+  const refreshOrdersBtn = document.querySelector('[data-refresh-orders]');
+
+  const ordSearchInput = document.querySelector('[data-ord-search]');
+  const ordZoneSelect = document.querySelector('[data-ord-zone]');
+  const ordPaySelect = document.querySelector('[data-ord-payment]');
+  const ordGiftOnlyBtn = document.querySelector('[data-ord-gift-only]');
+  const ordGiftCountEl = document.querySelector('[data-ord-gift-count]');
+  const ordTableWrap = document.querySelector('[data-ord-table-wrap]');
+  const ordTbody = document.querySelector('[data-ord-tbody]');
+  const ordZeroState = document.querySelector('[data-ord-zero-state]');
+  const ordFilterEmpty = document.querySelector('[data-ord-filter-empty]');
+  const ordResetBtn = document.querySelector('[data-ord-reset]');
+  const ordShowingEl = document.querySelector('[data-ord-showing]');
+  const ordSlipEmpty = document.querySelector('[data-ord-slip-empty]');
+  const ordSlipBody = document.querySelector('[data-ord-slip-body]');
+  const ordSlipRef = document.querySelector('[data-slip-ref]');
+  const ordSlipDate = document.querySelector('[data-slip-date]');
+  const ordSlipStatus = document.querySelector('[data-slip-status]');
+  const ordSlipPrintBtn = document.querySelector('[data-slip-print]');
+  const ordSlipActions = document.querySelector('[data-slip-actions]');
+  const ordSlipAlert = document.querySelector('[data-slip-alert]');
+  const ordSlipNoteBox = document.querySelector('[data-slip-note-box]');
+  const ordSlipMeta = document.querySelector('[data-slip-meta]');
+  const ordSlipItemCount = document.querySelector('[data-slip-item-count]');
+  const ordSlipItems = document.querySelector('[data-slip-items]');
+  const ordSlipSubtotal = document.querySelector('[data-slip-subtotal]');
+  const ordSlipDelivery = document.querySelector('[data-slip-delivery]');
+  const ordSlipTotal = document.querySelector('[data-slip-total]');
+
+  const ordState = {
+    orders: [],
+    summary: {
+      total: 0,
+      processing: 0,
+      onTheWay: 0,
+      delivered: 0,
+      cancelled: 0,
+      giftCount: 0,
+      netRevenueBdt: 0,
+    },
+    stage: 'ALL',
+    zone: 'all',
+    payment: 'all',
+    giftOnly: false,
+    search: '',
+    selectedId: null,
+    selectedRef: null,
+  };
 
   const wbRailMeta = document.querySelector('[data-wb-rail-meta]');
   const wbRailList = document.querySelector('[data-wb-rail-list]');
@@ -209,7 +258,7 @@
     setTxt('[data-sb-products]', cat.totalProducts);
     setTxt('[data-sb-collections]', cat.totalCategories);
     setTxt('[data-sb-bundles]', cat.starterBundlesCount);
-    setTxt('[data-sb-orders]', ov.ranges['30d'].fulfilment.processing);
+    setTxt('[data-sb-orders]', Number(ov.ranges?.all?.fulfilment?.processing || 0));
     setTxt('[data-sb-users]', ov.ranges.all.usersTotal);
     setTxt('[data-sb-reviews]', pulse.pendingModerationCount);
     setTxt('[data-sb-feedback]', pulse.openFeedbackCount);
@@ -526,12 +575,12 @@
   });
 
   function openOrderModal(ord) {
-    const itemsHtml = ord.items
+    const itemsHtml = (ord.items || [])
       .map(
         (it) => `
         <li>
-          <span>${esc(it.title)} &times; ${it.qty}</span>
-          <strong>${money(it.price * it.qty)}</strong>
+          <span>${esc(it.title)} &times; ${it.qty || it.quantity || 1}</span>
+          <strong>${money((it.price || it.unit_price_bdt || 0) * (it.qty || it.quantity || 1))}</strong>
         </li>`
       )
       .join('');
@@ -703,9 +752,10 @@
 
       lookupPopover.querySelectorAll('[data-hit-order]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const ord = ov.recentOrders.find((x) => x.orderRef === btn.dataset.hitOrder);
+          const ref = btn.dataset.hitOrder;
           lookupPopover.hidden = true;
-          if (ord) openOrderModal(ord);
+          ordState.selectedRef = ref;
+          switchNav('orders');
         });
       });
 
@@ -852,8 +902,10 @@
     if (overviewPanel) overviewPanel.hidden = key !== 'overview';
     if (productsPanel) productsPanel.hidden = key !== 'products';
     if (bundlesPanel) bundlesPanel.hidden = key !== 'bundles';
+    if (ordersPanel) ordersPanel.hidden = key !== 'orders';
     if (addProductBtn) addProductBtn.hidden = key !== 'products';
     if (addBundleBtn) addBundleBtn.hidden = key !== 'bundles';
+    if (refreshOrdersBtn) refreshOrdersBtn.hidden = key !== 'orders';
 
     if (key === 'overview') {
       if (previewPanel) previewPanel.hidden = true;
@@ -875,6 +927,14 @@
       if (rangeGroup) rangeGroup.hidden = true;
       if (pageHeading) pageHeading.textContent = 'Starter Bundles';
       loadAdminBundles();
+      return;
+    }
+
+    if (key === 'orders') {
+      if (previewPanel) previewPanel.hidden = true;
+      if (rangeGroup) rangeGroup.hidden = true;
+      if (pageHeading) pageHeading.textContent = 'Orders & Dispatch';
+      loadAdminOrders();
       return;
     }
 
@@ -2025,6 +2085,523 @@
       }
     });
   }
+
+  // ---------- Orders & Dispatch Desk Controller ----------
+  function formatOrderDate(iso, withTime) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '—';
+    const datePart = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    if (!withTime) return datePart;
+    const timePart = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return `${datePart} · ${timePart}`;
+  }
+
+  function showSlipAlert(msg) {
+    if (!ordSlipAlert) return;
+    if (!msg) {
+      ordSlipAlert.hidden = true;
+      ordSlipAlert.textContent = '';
+      return;
+    }
+    ordSlipAlert.textContent = msg;
+    ordSlipAlert.hidden = false;
+  }
+
+  function applyOrdersSummary(summary) {
+    const s = summary || {};
+    ordState.summary = {
+      total: Number(s.total || 0),
+      processing: Number(s.processing || 0),
+      onTheWay: Number(s.onTheWay || 0),
+      delivered: Number(s.delivered || 0),
+      cancelled: Number(s.cancelled || 0),
+      giftCount: Number(s.giftCount || 0),
+      netRevenueBdt: Number(s.netRevenueBdt || 0),
+    };
+
+    const set = (sel, val) => {
+      const el = document.querySelector(sel);
+      if (el) el.textContent = val;
+    };
+
+    set('[data-ord-stat="total"]', ordState.summary.total);
+    set('[data-ord-stat="revenue"]', `${money(ordState.summary.netRevenueBdt)} net value`);
+    set('[data-ord-stat="processing"]', ordState.summary.processing);
+    set('[data-ord-stat="onTheWay"]', ordState.summary.onTheWay);
+    set('[data-ord-stat="delivered"]', ordState.summary.delivered);
+    set('[data-ord-stat="cancelled"]', ordState.summary.cancelled);
+    set('[data-sb-orders]', ordState.summary.processing);
+    if (ordGiftCountEl) ordGiftCountEl.textContent = String(ordState.summary.giftCount);
+
+    document.querySelectorAll('[data-ord-stage]').forEach((btn) => {
+      btn.classList.toggle('is-selected', btn.dataset.ordStage === ordState.stage);
+    });
+    if (ordGiftOnlyBtn) {
+      ordGiftOnlyBtn.classList.toggle('is-active', ordState.giftOnly);
+      ordGiftOnlyBtn.setAttribute('aria-pressed', String(ordState.giftOnly));
+    }
+  }
+
+  function getFilteredOrders() {
+    const q = (ordState.search || '').trim().toLowerCase();
+    return ordState.orders.filter((o) => {
+      if (ordState.stage !== 'ALL' && o.order_status !== ordState.stage) return false;
+      if (ordState.zone !== 'all' && o.delivery_zone !== ordState.zone) return false;
+      if (ordState.payment !== 'all' && o.payment_method !== ordState.payment) return false;
+      if (ordState.giftOnly && !o.parcel_note?.is_gift) return false;
+      if (q) {
+        const hay = [
+          o.order_ref,
+          o.recipient_name,
+          o.recipient_phone,
+          o.recipient_email,
+          o.area_city,
+          o.street_address,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  async function loadAdminOrders(preferredOrderId) {
+    if (!ordersPanel) return;
+    if (refreshOrdersBtn) {
+      refreshOrdersBtn.disabled = true;
+    }
+    showSlipAlert('');
+    try {
+      const res = await fetch('/api/admin/orders', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        window.location.replace('/login?reason=restricted');
+        return;
+      }
+      const data = await res.json();
+      if (!data || !data.ok) return;
+
+      ordState.orders = Array.isArray(data.items) ? data.items : [];
+      applyOrdersSummary(data.summary);
+
+      if (preferredOrderId) {
+        ordState.selectedId = Number(preferredOrderId);
+        ordState.selectedRef = null;
+      } else if (ordState.selectedRef) {
+        const match = ordState.orders.find((o) => o.order_ref === ordState.selectedRef);
+        if (match) ordState.selectedId = match.order_id;
+        ordState.selectedRef = null;
+      }
+
+      renderOrdersDesk();
+    } catch (_) {
+      showSlipAlert('Could not reach Oracle orders desk right now.');
+    } finally {
+      if (refreshOrdersBtn) {
+        refreshOrdersBtn.disabled = false;
+      }
+    }
+  }
+
+  function renderOrdersDesk() {
+    if (!ordTbody) return;
+    applyOrdersSummary(ordState.summary);
+
+    const totalAll = ordState.summary.total;
+    const filtered = getFilteredOrders();
+
+    if (totalAll === 0) {
+      ordTbody.innerHTML = '';
+      if (ordTableWrap) ordTableWrap.hidden = true;
+      if (ordZeroState) ordZeroState.hidden = false;
+      if (ordFilterEmpty) ordFilterEmpty.hidden = true;
+      if (ordShowingEl) ordShowingEl.textContent = '0 parcels';
+      ordState.selectedId = null;
+      renderOrdersSlip(null);
+      return;
+    }
+
+    if (ordZeroState) ordZeroState.hidden = true;
+
+    if (!filtered.length) {
+      ordTbody.innerHTML = '';
+      if (ordTableWrap) ordTableWrap.hidden = true;
+      if (ordFilterEmpty) ordFilterEmpty.hidden = false;
+      if (ordShowingEl) ordShowingEl.textContent = `0 of ${totalAll} parcels`;
+      ordState.selectedId = null;
+      renderOrdersSlip(null);
+      return;
+    }
+
+    if (ordTableWrap) ordTableWrap.hidden = false;
+    if (ordFilterEmpty) ordFilterEmpty.hidden = true;
+    if (ordShowingEl) {
+      ordShowingEl.textContent =
+        filtered.length === totalAll
+          ? `${totalAll} ${totalAll === 1 ? 'parcel' : 'parcels'}`
+          : `Showing ${filtered.length} of ${totalAll} parcels`;
+    }
+
+    if (!filtered.some((o) => o.order_id === ordState.selectedId)) {
+      ordState.selectedId = filtered[0].order_id;
+    }
+
+    ordTbody.innerHTML = filtered
+      .map((o) => {
+        const selected = o.order_id === ordState.selectedId;
+        const isGift = Boolean(o.parcel_note?.is_gift);
+        return `
+          <tr class="ord-queue-row ${selected ? 'is-selected' : ''}" data-ord-id="${o.order_id}" tabindex="0" aria-selected="${selected}">
+            <td>
+              <span class="ord-ref">#${esc(o.order_ref)}</span>
+              <span class="ord-time">${esc(formatOrderDate(o.created_at, false))}</span>
+            </td>
+            <td>
+              <span class="ord-cust">
+                ${esc(o.recipient_name)}
+                ${isGift ? '<span class="ord-gift-tag">Gift</span>' : ''}
+              </span>
+              <span class="ord-area">${esc(o.area_city)} &middot; ${o.item_count} ${o.item_count === 1 ? 'pc' : 'pcs'}</span>
+            </td>
+            <td class="ord-pay-cell">${esc(o.payment_method)}</td>
+            <td class="ord-total">${money(o.total_bdt)}</td>
+            <td>
+              <span class="status-pill status-pill--${esc(o.order_status)}">${esc(formatStatusLabel(o.order_status))}</span>
+            </td>
+          </tr>`;
+      })
+      .join('');
+
+    ordTbody.querySelectorAll('[data-ord-id]').forEach((row) => {
+      const select = () => {
+        const oid = Number(row.dataset.ordId);
+        ordState.selectedId = oid;
+        showSlipAlert('');
+        ordTbody.querySelectorAll('[data-ord-id]').forEach((tr) => {
+          const on = Number(tr.dataset.ordId) === oid;
+          tr.classList.toggle('is-selected', on);
+          tr.setAttribute('aria-selected', String(on));
+        });
+        const ord = ordState.orders.find((x) => x.order_id === oid) || null;
+        renderOrdersSlip(ord);
+      };
+      row.addEventListener('click', select);
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          select();
+        }
+      });
+    });
+
+    const activeOrder = filtered.find((o) => o.order_id === ordState.selectedId) || null;
+    renderOrdersSlip(activeOrder);
+  }
+
+  function renderOrdersSlip(ord) {
+    if (!ordSlipEmpty || !ordSlipBody) return;
+    if (!ord) {
+      ordSlipEmpty.hidden = false;
+      ordSlipBody.hidden = true;
+      return;
+    }
+
+    ordSlipEmpty.hidden = true;
+    ordSlipBody.hidden = false;
+
+    if (ordSlipRef) ordSlipRef.textContent = `#${ord.order_ref}`;
+    if (ordSlipDate) ordSlipDate.textContent = formatOrderDate(ord.created_at, true);
+    if (ordSlipStatus) {
+      ordSlipStatus.className = `status-pill status-pill--${ord.order_status}`;
+      ordSlipStatus.textContent = formatStatusLabel(ord.order_status);
+    }
+
+    if (ordSlipActions) {
+      let actionsHtml = '';
+      if (ord.order_status === 'PROCESSING') {
+        actionsHtml = `
+          <button type="button" class="ord-act-btn ord-act-btn--primary" data-ord-transition="ON_THE_WAY">Dispatch Parcel &rarr;</button>
+          <button type="button" class="ord-act-btn ord-act-btn--ghost" data-ord-transition="DELIVERED">Mark Delivered</button>
+          <button type="button" class="ord-act-btn ord-act-btn--danger" data-ord-transition="CANCELLED">Cancel Order</button>`;
+      } else if (ord.order_status === 'ON_THE_WAY') {
+        actionsHtml = `
+          <button type="button" class="ord-act-btn ord-act-btn--primary" data-ord-transition="DELIVERED">Mark Delivered &check;</button>
+          <button type="button" class="ord-act-btn ord-act-btn--ghost" data-ord-transition="PROCESSING">Back to Processing</button>
+          <button type="button" class="ord-act-btn ord-act-btn--danger" data-ord-transition="CANCELLED">Cancel Order</button>`;
+      } else if (ord.order_status === 'DELIVERED') {
+        actionsHtml = `
+          <span class="ord-stage-chip ord-stage-chip--done">Delivered &amp; Completed &check;</span>
+          <button type="button" class="ord-act-btn ord-act-btn--ghost" data-ord-transition="ON_THE_WAY">Move to On the Way</button>`;
+      } else if (ord.order_status === 'CANCELLED') {
+        actionsHtml = `
+          <span class="ord-stage-chip ord-stage-chip--cancel">Cancelled &middot; Stock restored</span>
+          <button type="button" class="ord-act-btn ord-act-btn--ghost" data-ord-transition="PROCESSING">Reopen Order</button>`;
+      }
+      ordSlipActions.innerHTML = actionsHtml;
+      ordSlipActions.querySelectorAll('[data-ord-transition]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          transitionOrderStatus(ord.order_id, btn.dataset.ordTransition, btn);
+        });
+      });
+    }
+
+    if (ordSlipNoteBox) {
+      const pn = ord.parcel_note || {};
+      if (pn.note_kind && pn.note_kind !== 'none') {
+        ordSlipNoteBox.hidden = false;
+        ordSlipNoteBox.className = `ord-note-box ${pn.is_gift ? 'ord-note-box--gift' : 'ord-note-box--delivery'}`;
+        ordSlipNoteBox.innerHTML = `
+          <div class="ord-note-head">
+            <strong>${pn.is_gift ? 'Gift Wrapping Note' : 'Delivery Instructions'}</strong>
+            ${pn.hide_price ? '<span class="ord-note-badge">Hide prices on slip</span>' : ''}
+          </div>
+          ${pn.note_meta ? `<p class="ord-note-meta">${esc(pn.note_meta)}</p>` : ''}
+          ${pn.note_message ? `<p class="ord-note-msg">&ldquo;${esc(pn.note_message)}&rdquo;</p>` : ''}`;
+      } else {
+        ordSlipNoteBox.hidden = true;
+        ordSlipNoteBox.innerHTML = '';
+      }
+    }
+
+    if (ordSlipMeta) {
+      const zoneText = ord.delivery_zone === 'outside' ? 'Outside Dhaka' : 'Inside Dhaka';
+      const fullAddr = [ord.street_address, ord.area_city, ord.postcode].filter(Boolean).join(', ');
+      ordSlipMeta.innerHTML = `
+        <div class="ord-meta-item">
+          <span>Recipient</span>
+          <strong>${esc(ord.recipient_name)}</strong>
+          <small>${esc(ord.recipient_phone)}</small>
+        </div>
+        <div class="ord-meta-item">
+          <span>Email</span>
+          <strong>${esc(ord.recipient_email || '—')}</strong>
+        </div>
+        <div class="ord-meta-item">
+          <span>Delivery Zone</span>
+          <strong>${esc(zoneText)}</strong>
+        </div>
+        <div class="ord-meta-item">
+          <span>Payment</span>
+          <strong>${esc(ord.payment_method)}</strong>
+          ${ord.wallet_sender_phone ? `<small>Sender: ${esc(ord.wallet_sender_phone)}</small>` : ''}
+        </div>
+        <div class="ord-meta-item ord-meta-item--full">
+          <span>Street &amp; Area</span>
+          <strong>${esc(fullAddr)}</strong>
+        </div>`;
+    }
+
+    const lineItems = Array.isArray(ord.items) ? ord.items : [];
+    const totalUnits = Number(ord.item_count || lineItems.reduce((s, x) => s + Number(x.quantity || 0), 0));
+    if (ordSlipItemCount) {
+      ordSlipItemCount.textContent = `${totalUnits} ${totalUnits === 1 ? 'piece' : 'pieces'}`;
+    }
+
+    if (ordSlipItems) {
+      ordSlipItems.innerHTML = lineItems
+        .map((it) => {
+          const thumb = it.image_path
+            ? `<img class="ord-slip-thumb" src="${esc(it.image_path)}" alt="${esc(it.title)}" loading="lazy">`
+            : `<span class="ord-slip-thumb ord-slip-thumb--placeholder">${Number(it.quantity || 1)}&times;</span>`;
+          const idTag = it.product_id ? `#${it.product_id} · ` : '';
+          return `
+            <li class="ord-slip-item">
+              ${thumb}
+              <div class="ord-slip-item-info">
+                <strong>${esc(it.title)}</strong>
+                <span>${idTag}${Number(it.quantity || 1)} &times; ${money(it.unit_price_bdt)}</span>
+              </div>
+              <span class="ord-slip-item-total">${money(it.line_total_bdt)}</span>
+            </li>`;
+        })
+        .join('');
+    }
+
+    if (ordSlipSubtotal) ordSlipSubtotal.textContent = money(ord.subtotal_bdt);
+    if (ordSlipDelivery) {
+      ordSlipDelivery.textContent =
+        Number(ord.delivery_fee_bdt || 0) === 0 ? 'Complimentary' : money(ord.delivery_fee_bdt);
+    }
+    if (ordSlipTotal) ordSlipTotal.textContent = money(ord.total_bdt);
+  }
+
+  async function transitionOrderStatus(orderId, nextStatus, triggerBtn) {
+    if (!orderId || !nextStatus) return;
+    showSlipAlert('');
+    if (triggerBtn) triggerBtn.disabled = true;
+    try {
+      const res = await fetch(`/api/admin/orders/${orderId}`, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_status: nextStatus }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showSlipAlert(data.message || 'Could not update parcel status.');
+        if (triggerBtn) triggerBtn.disabled = false;
+        return;
+      }
+
+      if (Array.isArray(data.items)) {
+        ordState.orders = data.items;
+      }
+      if (data.summary) {
+        ordState.summary = data.summary;
+      }
+      ordState.selectedId = orderId;
+      renderOrdersDesk();
+      loadOverviewSilently();
+    } catch (_) {
+      showSlipAlert('Network error while updating parcel status.');
+      if (triggerBtn) triggerBtn.disabled = false;
+    }
+  }
+
+  function printPackingSlip(ord) {
+    if (!ord) return;
+    const hidePrice = Boolean(ord.parcel_note?.hide_price);
+    const pn = ord.parcel_note || {};
+    const zoneText = ord.delivery_zone === 'outside' ? 'Outside Dhaka' : 'Inside Dhaka';
+    const fullAddr = [ord.street_address, ord.area_city, ord.postcode].filter(Boolean).join(', ');
+    const rowsHtml = (ord.items || [])
+      .map(
+        (it) => `
+        <tr>
+          <td style="padding:8px 6px;border-bottom:1px solid #eadfd9;">${esc(it.title)}${it.product_id ? ` <span style="color:#8b7880;">(#${it.product_id})</span>` : ''}</td>
+          <td style="padding:8px 6px;border-bottom:1px solid #eadfd9;text-align:center;">${Number(it.quantity || 1)}</td>
+          ${hidePrice ? '' : `<td style="padding:8px 6px;border-bottom:1px solid #eadfd9;text-align:right;">${money(it.line_total_bdt)}</td>`}
+        </tr>`
+      )
+      .join('');
+
+    const noteHtml =
+      pn.note_kind && pn.note_kind !== 'none'
+        ? `<div style="margin:18px 0;padding:12px 14px;border-left:3px solid ${pn.is_gift ? '#c77d83' : '#68465f'};background:#faf3f0;">
+             <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#523449;margin-bottom:4px;">${pn.is_gift ? 'Gift Wrapping Card' : 'Delivery Instructions'}</div>
+             ${pn.note_meta ? `<div style="font-size:12px;color:#6e5e65;margin-bottom:4px;">${esc(pn.note_meta)}</div>` : ''}
+             ${pn.note_message ? `<div style="font-size:14px;font-style:italic;color:#2e222b;">&ldquo;${esc(pn.note_message)}&rdquo;</div>` : ''}
+           </div>`
+        : '';
+
+    const totalsHtml = hidePrice
+      ? `<p style="margin-top:16px;padding:10px 12px;background:#faf3f0;font-size:13px;font-weight:600;color:#68465f;text-align:center;">Gift Parcel &mdash; Prices Hidden</p>`
+      : `<div style="margin-top:16px;text-align:right;font-size:14px;line-height:1.7;">
+           <div>Subtotal: <strong>${money(ord.subtotal_bdt)}</strong></div>
+           <div>Delivery: <strong>${Number(ord.delivery_fee_bdt || 0) === 0 ? 'Complimentary' : money(ord.delivery_fee_bdt)}</strong></div>
+           <div style="font-size:18px;margin-top:6px;padding-top:8px;border-top:1px solid #d9c8c3;color:#523449;">Total: <strong>${money(ord.total_bdt)}</strong></div>
+         </div>`;
+
+    const win = window.open('', '_blank', 'width=760,height=860');
+    if (!win) {
+      showSlipAlert('Please allow pop-ups in your browser to print the packing slip.');
+      return;
+    }
+
+    win.document.open();
+    win.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Packing Slip #${esc(ord.order_ref)} — Sketchify</title>
+</head>
+<body style="font-family:Georgia,serif;color:#2e222b;max-width:660px;margin:32px auto;padding:0 24px;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #68465f;padding-bottom:14px;">
+    <div>
+      <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#c77d83;">Sketchify Dhaka Studio</div>
+      <h1 style="margin:4px 0 0;font-size:26px;">Packing Slip</h1>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:18px;font-weight:700;color:#523449;">#${esc(ord.order_ref)}</div>
+      <div style="font-size:12px;color:#6e5e65;">${esc(formatOrderDate(ord.created_at, true))}</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0;font-family:system-ui,sans-serif;font-size:13px;">
+    <div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#8b7880;margin-bottom:3px;">Deliver To</div>
+      <strong>${esc(ord.recipient_name)}</strong><br>
+      ${esc(ord.recipient_phone)}<br>
+      ${esc(fullAddr)}
+    </div>
+    <div>
+      <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#8b7880;margin-bottom:3px;">Parcel Details</div>
+      Zone: <strong>${esc(zoneText)}</strong><br>
+      Payment: <strong>${esc(ord.payment_method)}</strong>${ord.wallet_sender_phone ? ` (${esc(ord.wallet_sender_phone)})` : ''}<br>
+      Status: <strong>${esc(formatStatusLabel(ord.order_status))}</strong>
+    </div>
+  </div>
+  ${noteHtml}
+  <table style="width:100%;border-collapse:collapse;font-family:system-ui,sans-serif;font-size:13px;margin-top:12px;">
+    <thead>
+      <tr>
+        <th style="text-align:left;padding:8px 6px;border-bottom:1px solid #68465f;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#68465f;">Item</th>
+        <th style="text-align:center;padding:8px 6px;border-bottom:1px solid #68465f;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#68465f;">Qty</th>
+        ${hidePrice ? '' : '<th style="text-align:right;padding:8px 6px;border-bottom:1px solid #68465f;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#68465f;">Amount</th>'}
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  ${totalsHtml}
+</body>
+</html>`);
+    win.document.close();
+    setTimeout(() => {
+      win.focus();
+      win.print();
+    }, 250);
+  }
+
+  refreshOrdersBtn?.addEventListener('click', () => loadAdminOrders(ordState.selectedId));
+
+  document.querySelectorAll('[data-ord-stage]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      ordState.stage = btn.dataset.ordStage || 'ALL';
+      renderOrdersDesk();
+    });
+  });
+
+  ordSearchInput?.addEventListener('input', () => {
+    ordState.search = ordSearchInput.value;
+    renderOrdersDesk();
+  });
+
+  ordZoneSelect?.addEventListener('change', () => {
+    ordState.zone = ordZoneSelect.value || 'all';
+    renderOrdersDesk();
+  });
+
+  ordPaySelect?.addEventListener('change', () => {
+    ordState.payment = ordPaySelect.value || 'all';
+    renderOrdersDesk();
+  });
+
+  ordGiftOnlyBtn?.addEventListener('click', () => {
+    ordState.giftOnly = !ordState.giftOnly;
+    renderOrdersDesk();
+  });
+
+  ordResetBtn?.addEventListener('click', () => {
+    ordState.stage = 'ALL';
+    ordState.zone = 'all';
+    ordState.payment = 'all';
+    ordState.giftOnly = false;
+    ordState.search = '';
+    if (ordSearchInput) ordSearchInput.value = '';
+    if (ordZoneSelect) ordZoneSelect.value = 'all';
+    if (ordPaySelect) ordPaySelect.value = 'all';
+    renderOrdersDesk();
+  });
+
+  ordSlipPrintBtn?.addEventListener('click', () => {
+    const active = ordState.orders.find((o) => o.order_id === ordState.selectedId);
+    if (active) printPackingSlip(active);
+  });
 
   // ---------- Logout ----------
   async function handleLogout(button) {

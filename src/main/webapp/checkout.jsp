@@ -323,8 +323,8 @@
         </div>
         <span class="ck-script">thank you for making with us</span>
         <h2>Your parcel slip is logged.</h2>
-        <p class="ck-notice-lead">We have recorded your order details locally and cleared your bag so you can start
-          fresh whenever inspiration strikes.</p>
+        <p class="ck-notice-lead">Your order has been logged with the Sketchify Dhaka dispatch desk and your bag is
+          cleared for your next session.</p>
 
         <dl class="ck-receipt-meta" data-receipt-meta></dl>
         <div class="ck-receipt-items" data-receipt-items></div>

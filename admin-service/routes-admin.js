@@ -111,6 +111,28 @@ function slugify(text) {
     .slice(0, 140);
 }
 
+function parseParcelNote(rawNote) {
+  const raw = rawNote == null ? '' : String(rawNote).trim();
+  if (!raw) {
+    return { isGift: false, kind: 'none', hidePrice: false, raw: '', meta: '', message: '' };
+  }
+  const bracketMatch = raw.match(/^\[([^\]]+)\]\s*(.*)$/s);
+  if (bracketMatch) {
+    const header = bracketMatch[1].trim();
+    const message = (bracketMatch[2] || '').trim();
+    if (/^DELIVERY/i.test(header)) {
+      const meta = header.replace(/^DELIVERY\s*[·|:-]?\s*/i, '').trim();
+      return { isGift: false, kind: 'delivery', hidePrice: false, raw, meta, message };
+    }
+    if (/^GIFT/i.test(header)) {
+      const hidePrice = /hide\s*price/i.test(header);
+      const meta = header.replace(/^GIFT\s*[·|:-]?\s*/i, '').trim();
+      return { isGift: true, kind: 'gift', hidePrice, raw, meta, message };
+    }
+  }
+  return { isGift: true, kind: 'gift', hidePrice: false, raw, meta: 'Gift parcel', message: raw };
+}
+
 function buildRangeStats(orders, users, days) {
   const cutoff = days ? Date.now() - days * 86400000 : 0;
   const fOrders = cutoff ? orders.filter((o) => new Date(o.CREATED_AT).getTime() >= cutoff) : orders;
@@ -122,9 +144,12 @@ function buildRangeStats(orders, users, days) {
   const cancelled = fOrders.filter((o) => o.ORDER_STATUS === 'CANCELLED').length;
 
   const ordersPlaced = fOrders.length;
-  const revenueBdt = fOrders.reduce((s, o) => s + Number(o.TOTAL_BDT || 0), 0);
-  const avgOrderBdt = ordersPlaced ? Math.round(revenueBdt / ordersPlaced) : 0;
-  const donePct = ordersPlaced ? (((ordersPlaced - cancelled) / ordersPlaced) * 100).toFixed(1) : '100.0';
+  const activeOrders = ordersPlaced - cancelled;
+  const revenueBdt = fOrders
+    .filter((o) => o.ORDER_STATUS !== 'CANCELLED')
+    .reduce((s, o) => s + Number(o.TOTAL_BDT || 0), 0);
+  const avgOrderBdt = activeOrders > 0 ? Math.round(revenueBdt / activeOrders) : 0;
+  const donePct = ordersPlaced ? ((activeOrders / ordersPlaced) * 100).toFixed(1) : '100.0';
 
   const customers = users.filter((u) => u.ROLE === 'CUSTOMER').length;
   const staff = users.filter((u) => u.ROLE === 'STAFF').length;
@@ -173,7 +198,13 @@ async function buildLiveOverview() {
     db.query('SELECT COUNT(*) AS cnt FROM starter_bundles'),
     db.query('SELECT user_id, full_name, email, role, skill_level, interests, created_at FROM users ORDER BY created_at DESC'),
     db.query('SELECT order_id, order_ref, recipient_name, area_city, delivery_zone, payment_method, gift_note, total_bdt, order_status, created_at FROM orders ORDER BY created_at DESC'),
-    db.query('SELECT product_id, NVL(SUM(quantity), 0) AS units_sold, NVL(SUM(line_total_bdt), 0) AS rev_bdt FROM order_items GROUP BY product_id'),
+    db.query(`
+      SELECT oi.product_id, NVL(SUM(oi.quantity), 0) AS units_sold, NVL(SUM(oi.line_total_bdt), 0) AS rev_bdt
+      FROM order_items oi
+      JOIN orders o ON o.order_id = oi.order_id
+      WHERE o.order_status <> 'CANCELLED'
+      GROUP BY oi.product_id
+    `),
     db.query('SELECT COUNT(*) AS cnt FROM product_reviews WHERE is_approved = 0'),
     db.query("SELECT COUNT(*) AS cnt FROM contact_feedback WHERE status = 'OPEN'"),
   ]);
@@ -222,7 +253,7 @@ async function buildLiveOverview() {
   const orders = ordRes.rows;
   const users = userRes.rows;
   const totalOrders = orders.length;
-  const giftCount = orders.filter((o) => o.GIFT_NOTE && String(o.GIFT_NOTE).trim()).length;
+  const giftCount = orders.filter((o) => parseParcelNote(o.GIFT_NOTE).isGift).length;
   const giftParcelPct = totalOrders ? Math.round((giftCount / totalOrders) * 100) : 0;
 
   const payMethods = ['bKash / Nagad', 'Cash on Delivery', 'Card'];
@@ -304,7 +335,7 @@ async function buildLiveOverview() {
       orderRef: o.ORDER_REF,
       placedAt: new Date(o.CREATED_AT).toLocaleDateString(),
       customer: o.RECIPIENT_NAME,
-      parcelType: o.GIFT_NOTE && String(o.GIFT_NOTE).trim() ? 'Gift' : 'Standard',
+      parcelType: parseParcelNote(o.GIFT_NOTE).isGift ? 'Gift' : 'Standard',
       area: o.AREA_CITY,
       totalBdt: Number(o.TOTAL_BDT || 0),
       status: o.ORDER_STATUS,
@@ -322,6 +353,119 @@ async function buildLiveOverview() {
         interests: u.INTERESTS || '—',
         joined: new Date(u.CREATED_AT).toLocaleDateString(),
       })),
+  };
+}
+
+async function fetchAdminOrdersPayload() {
+  const [ordRes, itemRes] = await Promise.all([
+    db.query(`
+      SELECT o.order_id, o.order_ref, o.user_id, o.recipient_name, o.recipient_phone,
+             o.recipient_email, o.delivery_zone, o.street_address, o.area_city,
+             o.postcode, o.gift_note, o.payment_method, o.wallet_sender_phone,
+             o.subtotal_bdt, o.delivery_fee_bdt, o.total_bdt, o.order_status, o.created_at,
+             u.full_name AS account_name, u.email AS account_email
+      FROM orders o
+      LEFT JOIN users u ON u.user_id = o.user_id
+      ORDER BY o.created_at DESC, o.order_id DESC
+      FETCH NEXT 200 ROWS ONLY
+    `),
+    db.query(`
+      SELECT oi.order_item_id, oi.order_id, oi.product_id, oi.product_title,
+             oi.unit_price_bdt, oi.quantity, oi.line_total_bdt,
+             p.slug AS product_slug, p.image_path, p.stock_qty,
+             c.display_name AS category_name
+      FROM order_items oi
+      LEFT JOIN products p ON p.product_id = oi.product_id
+      LEFT JOIN categories c ON c.category_id = p.category_id
+      ORDER BY oi.order_item_id ASC
+    `),
+  ]);
+
+  const byOrder = new Map();
+  for (const row of itemRes.rows) {
+    const oid = row.ORDER_ID;
+    if (!byOrder.has(oid)) byOrder.set(oid, []);
+    byOrder.get(oid).push({
+      order_item_id: row.ORDER_ITEM_ID,
+      product_id: row.PRODUCT_ID || null,
+      product_slug: row.PRODUCT_SLUG || '',
+      title: row.PRODUCT_TITLE || 'Studio Piece',
+      category_name: row.CATEGORY_NAME || '',
+      image_path: row.IMAGE_PATH || '',
+      stock_qty: row.STOCK_QTY != null ? Number(row.STOCK_QTY) : null,
+      unit_price_bdt: Number(row.UNIT_PRICE_BDT || 0),
+      quantity: Number(row.QUANTITY || 1),
+      line_total_bdt: Number(row.LINE_TOTAL_BDT || 0),
+    });
+  }
+
+  let processing = 0;
+  let onTheWay = 0;
+  let delivered = 0;
+  let cancelled = 0;
+  let giftCount = 0;
+  let netRevenueBdt = 0;
+
+  const items = ordRes.rows.map((o) => {
+    const status = String(o.ORDER_STATUS || 'PROCESSING').toUpperCase();
+    const totalBdt = Number(o.TOTAL_BDT || 0);
+    const parsedNote = parseParcelNote(o.GIFT_NOTE);
+    const lineItems = byOrder.get(o.ORDER_ID) || [];
+    const unitCount = lineItems.reduce((s, li) => s + Number(li.quantity || 0), 0);
+
+    if (status === 'PROCESSING') processing += 1;
+    else if (status === 'ON_THE_WAY') onTheWay += 1;
+    else if (status === 'DELIVERED') delivered += 1;
+    else if (status === 'CANCELLED') cancelled += 1;
+
+    if (parsedNote.isGift) giftCount += 1;
+    if (status !== 'CANCELLED') netRevenueBdt += totalBdt;
+
+    return {
+      order_id: o.ORDER_ID,
+      order_ref: o.ORDER_REF,
+      user_id: o.USER_ID || null,
+      account_name: o.ACCOUNT_NAME || '',
+      account_email: o.ACCOUNT_EMAIL || '',
+      recipient_name: o.RECIPIENT_NAME || '',
+      recipient_phone: o.RECIPIENT_PHONE || '',
+      recipient_email: o.RECIPIENT_EMAIL || '',
+      delivery_zone: o.DELIVERY_ZONE === 'outside' ? 'outside' : 'dhaka',
+      street_address: o.STREET_ADDRESS || '',
+      area_city: o.AREA_CITY || '',
+      postcode: o.POSTCODE || '',
+      gift_note: o.GIFT_NOTE || '',
+      parcel_note: {
+        is_gift: parsedNote.isGift,
+        hide_price: parsedNote.hidePrice,
+        note_kind: parsedNote.kind,
+        note_meta: parsedNote.meta,
+        note_message: parsedNote.message,
+      },
+      payment_method: o.PAYMENT_METHOD || 'Cash on Delivery',
+      wallet_sender_phone: o.WALLET_SENDER_PHONE || '',
+      subtotal_bdt: Number(o.SUBTOTAL_BDT || 0),
+      delivery_fee_bdt: Number(o.DELIVERY_FEE_BDT || 0),
+      total_bdt: totalBdt,
+      order_status: status,
+      created_at: o.CREATED_AT ? new Date(o.CREATED_AT).toISOString() : '',
+      item_count: unitCount,
+      line_count: lineItems.length,
+      items: lineItems,
+    };
+  });
+
+  return {
+    summary: {
+      total: items.length,
+      processing,
+      onTheWay,
+      delivered,
+      cancelled,
+      giftCount,
+      netRevenueBdt: Number(netRevenueBdt.toFixed(2)),
+    },
+    items,
   };
 }
 
@@ -750,16 +894,8 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
   // 3. Admin Orders (/api/admin/orders)
   if (method === 'GET' && pathname === '/api/admin/orders') {
     try {
-      const r = await db.query(`
-        SELECT o.order_id, o.order_ref, o.recipient_name, o.recipient_phone,
-               o.delivery_zone, o.area_city, o.payment_method, o.subtotal_bdt,
-               o.delivery_fee_bdt, o.total_bdt, o.order_status, o.created_at,
-               (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.order_id) AS item_count
-        FROM orders o
-        ORDER BY o.created_at DESC
-        FETCH NEXT 100 ROWS ONLY
-      `);
-      sendJson(res, 200, { ok: true, items: r.rows });
+      const payload = await fetchAdminOrdersPayload();
+      sendJson(res, 200, { ok: true, ...payload });
     } catch (err) {
       sendJson(res, 500, { ok: false, message: 'Failed to load orders.' });
     }
@@ -774,19 +910,95 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
       return true;
     }
     const status = String(body.order_status || '').toUpperCase();
-    if (!oid || !['PROCESSING', 'ON_THE_WAY', 'DELIVERED', 'CANCELLED'].includes(status)) {
+    if (!Number.isInteger(oid) || oid <= 0 || !['PROCESSING', 'ON_THE_WAY', 'DELIVERED', 'CANCELLED'].includes(status)) {
       sendJson(res, 400, { ok: false, message: 'Valid order_id and order_status are required.' });
       return true;
     }
+
+    const conn = await db.getConnection();
     try {
-      const upd = await db.query(
-        'UPDATE orders SET order_status = :status WHERE order_id = :oid',
-        { status, oid },
-        { autoCommit: true }
+      const curRes = await conn.execute(
+        'SELECT order_id, order_status FROM orders WHERE order_id = :oid FOR UPDATE',
+        { oid }
       );
-      sendJson(res, 200, { ok: true, updated: upd.rowsAffected || 0 });
+      const cur = curRes.rows[0];
+      if (!cur) {
+        await conn.rollback();
+        sendJson(res, 404, { ok: false, message: 'Order not found.' });
+        return true;
+      }
+
+      const prevStatus = String(cur.ORDER_STATUS || '').toUpperCase();
+
+      if (prevStatus !== 'CANCELLED' && status === 'CANCELLED') {
+        const oiRes = await conn.execute(
+          'SELECT product_id, quantity FROM order_items WHERE order_id = :oid AND product_id IS NOT NULL',
+          { oid }
+        );
+        for (const item of oiRes.rows) {
+          const qty = Number(item.QUANTITY || 0);
+          if (qty > 0) {
+            await conn.execute(
+              `UPDATE products
+               SET stock_qty = stock_qty + :qty,
+                   in_stock = CASE WHEN stock_qty + :qty > 0 THEN 1 ELSE 0 END
+               WHERE product_id = :pid`,
+              { qty, pid: item.PRODUCT_ID }
+            );
+          }
+        }
+      } else if (prevStatus === 'CANCELLED' && status !== 'CANCELLED') {
+        const oiRes = await conn.execute(
+          `SELECT oi.product_id, oi.quantity, p.title, p.stock_qty
+           FROM order_items oi
+           JOIN products p ON p.product_id = oi.product_id
+           WHERE oi.order_id = :oid`,
+          { oid }
+        );
+        for (const item of oiRes.rows) {
+          const qty = Number(item.QUANTITY || 0);
+          const avail = Number(item.STOCK_QTY || 0);
+          if (avail < qty) {
+            await conn.rollback();
+            sendJson(res, 409, {
+              ok: false,
+              message: `Cannot reopen order: insufficient stock for ${item.TITLE} (${avail} left, need ${qty}).`,
+            });
+            return true;
+          }
+        }
+        for (const item of oiRes.rows) {
+          const qty = Number(item.QUANTITY || 0);
+          if (qty > 0) {
+            await conn.execute(
+              `UPDATE products
+               SET stock_qty = stock_qty - :qty,
+                   in_stock = CASE WHEN stock_qty - :qty > 0 THEN 1 ELSE 0 END
+               WHERE product_id = :pid`,
+              { qty, pid: item.PRODUCT_ID }
+            );
+          }
+        }
+      }
+
+      await conn.execute(
+        'UPDATE orders SET order_status = :status WHERE order_id = :oid',
+        { status, oid }
+      );
+      await conn.commit();
     } catch (err) {
+      try { await conn.rollback(); } catch (_) {}
       sendJson(res, 500, { ok: false, message: 'Failed to update order status.' });
+      return true;
+    } finally {
+      await conn.close();
+    }
+
+    try {
+      const payload = await fetchAdminOrdersPayload();
+      sendJson(res, 200, { ok: true, order_id: oid, order_status: status, ...payload });
+    } catch (err) {
+      sendJson(res, 200, { ok: true, order_id: oid, order_status: status });
     }
     return true;
   }

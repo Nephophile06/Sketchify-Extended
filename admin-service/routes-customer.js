@@ -480,31 +480,65 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
         const resolvedItems = [];
 
         for (const it of items) {
-          const pid = Number(it.product_id);
-          const qty = Math.min(99, Math.max(1, Number(it.quantity) || 1));
-          const pRes = await conn.execute(
-            'SELECT product_id, title, price_bdt, stock_qty FROM products WHERE product_id = :pid',
-            { pid }
-          );
-          const prod = pRes.rows[0];
-          if (!prod) {
-            await conn.rollback();
-            sendJson(res, 400, { ok: false, message: `Product ${pid} not found.` });
-            return true;
+          const rawPid = Number(it.product_id || it.id);
+          const rawSlug = String(it.slug || '').trim();
+          const rawTitle = String(it.title || it.name || '').trim();
+          const qty = Math.min(99, Math.max(1, Number(it.quantity ?? it.qty) || 1));
+
+          let prod = null;
+          if (Number.isInteger(rawPid) && rawPid > 0) {
+            const pRes = await conn.execute(
+              'SELECT product_id, title, price_bdt, stock_qty FROM products WHERE product_id = :pid',
+              { pid: rawPid }
+            );
+            prod = pRes.rows[0] || null;
           }
-          if (prod.STOCK_QTY < qty) {
-            await conn.rollback();
-            sendJson(res, 409, { ok: false, message: `Insufficient stock for ${prod.TITLE}.` });
-            return true;
+          if (!prod && rawSlug) {
+            const pRes = await conn.execute(
+              'SELECT product_id, title, price_bdt, stock_qty FROM products WHERE LOWER(slug) = LOWER(:slug) FETCH FIRST 1 ROWS ONLY',
+              { slug: rawSlug }
+            );
+            prod = pRes.rows[0] || null;
           }
-          const lineTotal = Number((prod.PRICE_BDT * qty).toFixed(2));
-          subtotal += lineTotal;
-          resolvedItems.push({ pid: prod.PRODUCT_ID, title: prod.TITLE, price: prod.PRICE_BDT, qty, lineTotal });
+          if (!prod && rawTitle) {
+            const pRes = await conn.execute(
+              'SELECT product_id, title, price_bdt, stock_qty FROM products WHERE LOWER(TRIM(title)) = LOWER(TRIM(:title)) FETCH FIRST 1 ROWS ONLY',
+              { title: rawTitle }
+            );
+            prod = pRes.rows[0] || null;
+          }
+
+          if (prod) {
+            const avail = Number(prod.STOCK_QTY || 0);
+            if (avail < qty) {
+              await conn.rollback();
+              sendJson(res, 409, { ok: false, message: `Insufficient stock for ${prod.TITLE} (${avail} left).` });
+              return true;
+            }
+            const unitPrice = Number(prod.PRICE_BDT || 0);
+            const lineTotal = Number((unitPrice * qty).toFixed(2));
+            subtotal += lineTotal;
+            resolvedItems.push({ pid: prod.PRODUCT_ID, title: prod.TITLE, price: unitPrice, qty, lineTotal });
+          } else {
+            const fallbackTitle = (rawTitle || 'Studio Piece').slice(0, 200);
+            const fallbackPrice = Math.max(0, Number(it.unit_price_bdt ?? it.numPrice ?? it.price) || 0);
+            const lineTotal = Number((fallbackPrice * qty).toFixed(2));
+            subtotal += lineTotal;
+            resolvedItems.push({ pid: null, title: fallbackTitle, price: fallbackPrice, qty, lineTotal });
+          }
         }
 
-        const deliveryFee = zone === 'dhaka' ? (subtotal >= 1600 ? 0 : 70) : 130;
+        const passedFee = body.delivery_fee_bdt !== undefined ? Number(body.delivery_fee_bdt) : NaN;
+        const deliveryFee = Number.isFinite(passedFee) && passedFee >= 0
+          ? passedFee
+          : (subtotal >= 2500 ? 0 : (zone === 'outside' ? 130 : 80));
         const totalBdt = Number((subtotal + deliveryFee).toFixed(2));
-        const orderRef = `SK-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
+
+        let orderRef = `SK-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+        const dupRef = await conn.execute('SELECT order_id FROM orders WHERE order_ref = :ref', { ref: orderRef });
+        if (dupRef.rows.length) {
+          orderRef = `SK-2026-${Date.now().toString().slice(-5)}${Math.floor(10 + Math.random() * 89)}`;
+        }
 
         const ordRes = await conn.execute(
           `INSERT INTO orders (
@@ -512,13 +546,13 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
              delivery_zone, street_address, area_city, postcode, gift_note,
              payment_method, wallet_sender_phone, subtotal_bdt, delivery_fee_bdt, total_bdt
            ) VALUES (
-             :orderRef, :uid, :rName, :rPhone, :rEmail,
+             :orderRef, :userId, :rName, :rPhone, :rEmail,
              :zone, :street, :areaCity, :postcode, :giftNote,
              :payMethod, :walletPhone, :subtotal, :deliveryFee, :totalBdt
            ) RETURNING order_id INTO :oid`,
           {
             orderRef,
-            uid: sess ? sess.uid : null,
+            userId: sess ? sess.uid : null,
             rName: recipientName,
             rPhone: recipientPhone,
             rEmail: recipientEmail,
@@ -543,17 +577,19 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
              VALUES (:oid, :pid, :title, :price, :qty, :lineTotal)`,
             { oid: orderId, pid: li.pid, title: li.title, price: li.price, qty: li.qty, lineTotal: li.lineTotal }
           );
-          await conn.execute(
-            `UPDATE products
-             SET stock_qty = stock_qty - :qty,
-                 in_stock = CASE WHEN stock_qty - :qty > 0 THEN 1 ELSE 0 END
-             WHERE product_id = :pid`,
-            { qty: li.qty, pid: li.pid }
-          );
+          if (li.pid !== null) {
+            await conn.execute(
+              `UPDATE products
+               SET stock_qty = stock_qty - :qty,
+                   in_stock = CASE WHEN stock_qty - :qty > 0 THEN 1 ELSE 0 END
+               WHERE product_id = :pid`,
+              { qty: li.qty, pid: li.pid }
+            );
+          }
         }
 
         if (sess && body.clear_cart !== false) {
-          await conn.execute('DELETE FROM cart_items WHERE user_id = :uid', { uid: sess.uid });
+          await conn.execute('DELETE FROM cart_items WHERE user_id = :userId', { userId: sess.uid });
         }
 
         await conn.commit();

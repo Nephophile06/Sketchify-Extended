@@ -440,6 +440,8 @@ document.documentElement.classList.add("js");
     const numPrice = parsePrice(raw.numPrice !== undefined ? raw.numPrice : raw.price, 0);
     const qty = Math.max(1, Math.min(99, parseInt(raw.qty, 10) || 1));
     return {
+      id: raw.id ? (parseInt(raw.id, 10) || null) : null,
+      slug: raw.slug ? String(raw.slug).trim() : "",
       name: name,
       title: raw.title ? String(raw.title).replace(/\s+/g, " ").trim() : name,
       price: raw.price && String(raw.price).trim() ? String(raw.price).trim() : money(numPrice),
@@ -509,11 +511,15 @@ document.documentElement.classList.add("js");
     const item = normalizeBagItem({ ...rawItem, qty: qtyDelta });
     if (!item) return list;
     const key = item.name.toLowerCase();
-    const idx = list.findIndex((entry) => entry.name.toLowerCase() === key);
+    const idx = list.findIndex((entry) =>
+      (entry.id && item.id && entry.id === item.id) || entry.name.toLowerCase() === key
+    );
     if (idx > -1) {
       const existing = list[idx];
       list[idx] = {
         ...existing,
+        id: existing.id || item.id || null,
+        slug: existing.slug || item.slug || "",
         numPrice: existing.numPrice || item.numPrice,
         price: existing.price || item.price,
         img: existing.img || item.img,
@@ -629,6 +635,8 @@ document.documentElement.classList.add("js");
         .trim();
       const numPrice = parsePrice(card.dataset.price || (priceEl ? priceEl.textContent : ""), 0);
       return {
+        id: card.dataset.id ? (parseInt(card.dataset.id, 10) || null) : null,
+        slug: card.dataset.slug ? String(card.dataset.slug).trim() : "",
         name,
         title: titleEl ? titleEl.textContent.replace(/\s+/g, " ").trim() : name,
         numPrice,
@@ -656,6 +664,8 @@ document.documentElement.classList.add("js");
         .trim();
       const numPrice = parsePrice(priceEl ? priceEl.textContent : "", 0);
       return {
+        id: card.dataset.id ? (parseInt(card.dataset.id, 10) || null) : null,
+        slug: card.dataset.slug ? String(card.dataset.slug).trim() : "",
         name,
         title: titleEl ? titleEl.textContent.replace(/\s+/g, " ").trim() : name,
         numPrice,
