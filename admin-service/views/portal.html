@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,11 +9,14 @@
   <link rel="icon" type="image/png" href="/assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/admin.css">
   <link rel="stylesheet" href="/assets/css/dashboard.css">
   <script src="/assets/js/admin-portal.js" defer></script>
 </head>
+
 <body class="admin-body dash-page" data-view="portal">
   <div class="dash-backdrop" data-sidebar-backdrop hidden></div>
 
@@ -20,17 +24,16 @@
     <!-- ==================== LEFT SIDEBAR ==================== -->
     <aside class="dash-sidebar" data-sidebar aria-label="Admin navigation">
       <div class="sb-brand">
+        <button type="button" class="sb-close" data-sidebar-close aria-label="Close navigation">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6"
+              stroke-linecap="round" />
+          </svg>
+        </button>
         <a href="/portal" class="sb-logo-link" aria-label="Sketchify Admin Overview">
           <img class="sb-logo" src="/assets/img/logo.png" alt="Sketchify" width="164" height="68">
         </a>
-        <div class="sb-brand-row">
-          <span class="sb-tag">Studio Admin</span>
-          <button type="button" class="sb-close" data-sidebar-close aria-label="Close navigation">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-            </svg>
-          </button>
-        </div>
+        <span class="sb-tag">Admin</span>
       </div>
 
       <nav class="sb-nav">
@@ -38,10 +41,14 @@
           <p class="sb-group-title">Studio</p>
           <button type="button" class="sb-link is-active" data-nav="overview">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
-              <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
-              <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
-              <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor"
+                stroke-width="1.6" />
+              <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor"
+                stroke-width="1.6" />
+              <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor"
+                stroke-width="1.6" />
+              <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor"
+                stroke-width="1.6" />
             </svg>
             <span>Overview</span>
           </button>
@@ -51,23 +58,20 @@
           <p class="sb-group-title">Catalogue</p>
           <button type="button" class="sb-link" data-nav="products">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3L3.5 7.5 12 12l8.5-4.5L12 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-              <path d="M3.5 7.5v9L12 21l8.5-4.5v-9M12 12v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              <path d="M12 3L3.5 7.5 12 12l8.5-4.5L12 3z" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linejoin="round" />
+              <path d="M3.5 7.5v9L12 21l8.5-4.5v-9M12 12v9" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linejoin="round" />
             </svg>
             <span>Products &amp; Stock</span>
             <span class="sb-badge" data-sb-products>360</span>
           </button>
-          <button type="button" class="sb-link" data-nav="collections">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 6.5h16M4 12h16M4 17.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-            </svg>
-            <span>Collections</span>
-            <span class="sb-badge" data-sb-collections>14</span>
-          </button>
           <button type="button" class="sb-link" data-nav="bundles">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3.5" y="6.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
-              <path d="M8.5 6.5V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <rect x="3.5" y="6.5" width="17" height="13" rx="2" fill="none" stroke="currentColor"
+                stroke-width="1.6" />
+              <path d="M8.5 6.5V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5" fill="none" stroke="currentColor"
+                stroke-width="1.6" />
             </svg>
             <span>Starter Bundles</span>
             <span class="sb-badge" data-sb-bundles>3</span>
@@ -78,8 +82,10 @@
           <p class="sb-group-title">Commerce</p>
           <button type="button" class="sb-link" data-nav="orders">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 4.5h12l1.5 4v11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-11L6 4.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
-              <path d="M4.5 8.5h15M9.5 12.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M6 4.5h12l1.5 4v11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-11L6 4.5z" fill="none" stroke="currentColor"
+                stroke-width="1.6" stroke-linejoin="round" />
+              <path d="M4.5 8.5h15M9.5 12.5h5" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" />
             </svg>
             <span>Orders &amp; Dispatch</span>
             <span class="sb-badge is-accent" data-sb-orders>14</span>
@@ -87,15 +93,19 @@
           <button type="button" class="sb-link" data-nav="customers">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="9.5" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6" />
-              <path d="M3.5 19.5c1.2-3.2 3.3-4.8 6-4.8s4.8 1.6 6 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-              <path d="M16 6.2a2.8 2.8 0 0 1 0 5.2M17.5 15.2c1.4.6 2.5 1.9 3 4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M3.5 19.5c1.2-3.2 3.3-4.8 6-4.8s4.8 1.6 6 4.8" fill="none" stroke="currentColor"
+                stroke-width="1.6" stroke-linecap="round" />
+              <path d="M16 6.2a2.8 2.8 0 0 1 0 5.2M17.5 15.2c1.4.6 2.5 1.9 3 4.3" fill="none" stroke="currentColor"
+                stroke-width="1.6" stroke-linecap="round" />
             </svg>
             <span>Customers</span>
             <span class="sb-badge" data-sb-users>418</span>
           </button>
           <button type="button" class="sb-link" data-nav="coupons">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 8.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 3v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-3v-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              <path
+                d="M4 8.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 3v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-3v-2z"
+                fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
             </svg>
             <span>Coupons &amp; Promos</span>
           </button>
@@ -105,21 +115,26 @@
           <p class="sb-group-title">Editorial &amp; Desk</p>
           <button type="button" class="sb-link" data-nav="journal">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 4h11a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 17 20H6.5A1.5 1.5 0 0 1 5 18.5v-13A1.5 1.5 0 0 1 6.5 4z" fill="none" stroke="currentColor" stroke-width="1.6" />
-              <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path
+                d="M6 4h11a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 17 20H6.5A1.5 1.5 0 0 1 5 18.5v-13A1.5 1.5 0 0 1 6.5 4z"
+                fill="none" stroke="currentColor" stroke-width="1.6" />
+              <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" />
             </svg>
             <span>Journal &amp; Guides</span>
           </button>
           <button type="button" class="sb-link" data-nav="reviews">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3.8l2.4 5 5.5.8-4 3.9.9 5.5-4.8-2.6-4.8 2.6.9-5.5-4-3.9 5.5-.8L12 3.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              <path d="M12 3.8l2.4 5 5.5.8-4 3.9.9 5.5-4.8-2.6-4.8 2.6.9-5.5-4-3.9 5.5-.8L12 3.8z" fill="none"
+                stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
             </svg>
             <span>Reviews &amp; Q&amp;A</span>
             <span class="sb-badge" data-sb-reviews>5</span>
           </button>
           <button type="button" class="sb-link" data-nav="feedback">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4.5 6.5h15v10a1 1 0 0 1-1 1H8l-3.5 3v-14z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              <path d="M4.5 6.5h15v10a1 1 0 0 1-1 1H8l-3.5 3v-14z" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linejoin="round" />
             </svg>
             <span>Feedback Inbox</span>
             <span class="sb-badge" data-sb-feedback>3</span>
@@ -137,7 +152,8 @@
         </div>
         <button type="button" class="sb-signout" data-logout-btn>
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M10 4.5H6a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 6 19.5h4M15 16l4.5-4L15 8M9.5 12h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M10 4.5H6a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 6 19.5h4M15 16l4.5-4L15 8M9.5 12h10" fill="none"
+              stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
           <span>Sign out</span>
         </button>
@@ -151,7 +167,8 @@
           <div class="topbar-left">
             <button type="button" class="menu-btn" data-sidebar-open aria-label="Open navigation">
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 7h16M4 12h16M4 17h11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                <path d="M4 7h16M4 12h16M4 17h11" fill="none" stroke="currentColor" stroke-width="1.7"
+                  stroke-linecap="round" />
               </svg>
             </button>
             <p class="topbar-date" data-today-date>Studio Desk</p>
@@ -169,6 +186,13 @@
             </svg>
             <span>Add New Product</span>
           </button>
+
+          <button type="button" class="prod-primary-btn" data-open-add-bundle hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>New Starter Bundle</span>
+          </button>
         </div>
 
         <!-- ==================== MAIN OVERVIEW PANEL ==================== -->
@@ -180,7 +204,8 @@
                 <span class="kpi-label">Total Products</span>
                 <span class="kpi-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
-                    <path d="M12 3L3.5 7.5 12 12l8.5-4.5L12 3zM3.5 7.5v9L12 21l8.5-4.5v-9M12 12v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M12 3L3.5 7.5 12 12l8.5-4.5L12 3zM3.5 7.5v9L12 21l8.5-4.5v-9M12 12v9" fill="none"
+                      stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
                   </svg>
                 </span>
               </div>
@@ -193,7 +218,8 @@
                 <span class="kpi-label">Orders Placed</span>
                 <span class="kpi-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
-                    <path d="M6 4.5h12l1.5 4v11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-11L6 4.5zM4.5 8.5h15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M6 4.5h12l1.5 4v11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-11L6 4.5zM4.5 8.5h15" fill="none"
+                      stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
                   </svg>
                 </span>
               </div>
@@ -207,7 +233,8 @@
                 <span class="kpi-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <circle cx="12" cy="8.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6" />
-                    <path d="M4.5 19.8c1.5-3.8 4.2-5.6 7.5-5.6s6 1.8 7.5 5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    <path d="M4.5 19.8c1.5-3.8 4.2-5.6 7.5-5.6s6 1.8 7.5 5.6" fill="none" stroke="currentColor"
+                      stroke-width="1.6" stroke-linecap="round" />
                   </svg>
                 </span>
               </div>
@@ -220,7 +247,8 @@
                 <span class="kpi-label">Order Revenue</span>
                 <span class="kpi-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
-                    <path d="M4 17l5.2-5.2 3.6 3.6L20 8.2M15 8.2h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M4 17l5.2-5.2 3.6 3.6L20 8.2M15 8.2h5v5" fill="none" stroke="currentColor"
+                      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </span>
               </div>
@@ -315,7 +343,8 @@
                 <span class="kpi-label">Total Pieces</span>
                 <span class="kpi-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
-                    <path d="M12 3L3.5 7.5 12 12l8.5-4.5L12 3zM3.5 7.5v9L12 21l8.5-4.5v-9M12 12v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M12 3L3.5 7.5 12 12l8.5-4.5L12 3zM3.5 7.5v9L12 21l8.5-4.5v-9M12 12v9" fill="none"
+                      stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
                   </svg>
                 </span>
               </div>
@@ -328,7 +357,8 @@
                 <span class="kpi-label">In Stock</span>
                 <span class="kpi-icon prod-kpi-icon--sage" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
-                    <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="1.9"
+                      stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </span>
               </div>
@@ -341,7 +371,8 @@
                 <span class="kpi-label">Low Stock</span>
                 <span class="kpi-icon prod-kpi-icon--amber" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
-                    <path d="M12 4.2L3.5 19h17L12 4.2zM12 10v4.2M12 16.8h.01" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M12 4.2L3.5 19h17L12 4.2zM12 10v4.2M12 16.8h.01" fill="none" stroke="currentColor"
+                      stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
                 </span>
               </div>
@@ -355,7 +386,8 @@
                 <span class="kpi-icon prod-kpi-icon--rose" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6" />
-                    <path d="M8.8 8.8l6.4 6.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                    <path d="M8.8 8.8l6.4 6.4" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" />
                   </svg>
                 </span>
               </div>
@@ -370,9 +402,11 @@
               <div class="prod-search-wrap">
                 <svg class="prod-search-icon" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="11" cy="11" r="6.8" fill="none" stroke="currentColor" stroke-width="1.7" />
-                  <path d="M16.2 16.2L20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                  <path d="M16.2 16.2L20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" />
                 </svg>
-                <input type="search" class="prod-search-input" data-prod-search placeholder="Search by title, slug, or #ID…" aria-label="Search products">
+                <input type="search" class="prod-search-input" data-prod-search
+                  placeholder="Search by title, slug, or #ID…" aria-label="Search products">
               </div>
 
               <div class="filter-pills prod-status-pills" role="group" aria-label="Filter by stock status">
@@ -424,6 +458,108 @@
           </div>
         </section>
 
+        <!-- ==================== STARTER BUNDLES CURATION WORKBENCH ==================== -->
+        <section class="wb-shell" data-view-panel="bundles" hidden>
+          <!-- Left Pane: Tier Folio Rail -->
+          <aside class="wb-rail" aria-label="Starter bundle tiers">
+            <div class="wb-rail-head">
+              <span class="wb-rail-kicker">Curated Baskets</span>
+              <span class="wb-rail-meta" data-wb-rail-meta>0 tiers &middot; 0 pieces</span>
+            </div>
+            <div class="wb-rail-list" data-wb-rail-list></div>
+            <button type="button" class="wb-draft-card" data-wb-new-draft>+ Draft a New Bundle Tier</button>
+          </aside>
+
+          <!-- Right Pane: Live Bundle Blueprint & Curation Tray -->
+          <div class="dash-card wb-canvas" data-wb-canvas>
+            <form id="wb-bundle-form" class="wb-form" data-wb-form novalidate>
+              <div class="wb-top-bar">
+                <div class="wb-top-left">
+                  <span class="wb-mode-tag" data-wb-mode-tag>Tier Folio</span>
+                  <span class="wb-dirty-pill" data-wb-status-pill hidden>Unsaved edits</span>
+                </div>
+                <div class="wb-top-actions">
+                  <button type="button" class="row-act-btn row-act-btn--danger" data-wb-delete>Delete Tier</button>
+                  <button type="button" class="pill-btn" data-wb-reset hidden>Reset</button>
+                  <button type="submit" class="prod-primary-btn" data-wb-save>Save Changes</button>
+                </div>
+              </div>
+
+              <div class="wb-blueprint">
+                <div class="wb-spec-fields">
+                  <input type="text" class="wb-title-input" name="title" maxlength="160"
+                    placeholder="Name this starter bundle…" aria-label="Bundle title" required>
+
+                  <div class="wb-meta-inputs">
+                    <label class="drawer-field">
+                      <span>Tier Label *</span>
+                      <input type="text" class="drawer-input" name="tier_label" maxlength="80"
+                        placeholder="Tier 01 · Under Tk. 800" required>
+                    </label>
+                    <label class="drawer-field">
+                      <span>Target Budget (Tk.) *</span>
+                      <input type="number" class="drawer-input" name="target_budget" min="0" step="1"
+                        placeholder="1500" required>
+                    </label>
+                    <label class="drawer-field">
+                      <span>URL Slug</span>
+                      <input type="text" class="drawer-input" name="slug" maxlength="80" placeholder="auto-slug">
+                    </label>
+                  </div>
+
+                  <label class="drawer-field">
+                    <span>Curator Note</span>
+                    <textarea class="drawer-input wb-note-input" name="description" rows="2" maxlength="400"
+                      placeholder="Who this basket is built for and how the pieces work together."></textarea>
+                  </label>
+                </div>
+
+                <div class="wb-meter-card">
+                  <div>
+                    <span class="wb-meter-label">Live Basket Sum</span>
+                    <strong class="wb-meter-total" data-wb-sum>Tk. 0</strong>
+                  </div>
+                  <div class="wb-meter-track" aria-hidden="true">
+                    <span class="wb-meter-fill" data-wb-meter-fill></span>
+                  </div>
+                  <div class="wb-meter-foot">
+                    <span data-wb-budget-note>Target Tk. 0</span>
+                    <button type="button" class="bnd-sync-btn" data-wb-match-target>Match target</button>
+                  </div>
+                  <div class="wb-stock-line" data-wb-stock-line>0 pieces</div>
+                </div>
+              </div>
+
+              <p class="drawer-alert wb-alert" data-wb-alert role="alert" hidden></p>
+
+              <div class="wb-tray">
+                <div class="wb-basket-pane">
+                  <div class="wb-pane-head">
+                    <h3>Inside This Basket</h3>
+                    <span class="wb-pane-count" data-wb-basket-count>0 pieces</span>
+                  </div>
+                  <ul class="wb-basket-list" data-wb-basket-list></ul>
+                </div>
+
+                <div class="wb-shelf-pane">
+                  <div class="wb-pane-head">
+                    <h3>Add From Studio Shelf</h3>
+                    <span class="wb-pane-count" data-wb-shelf-count>360 pieces</span>
+                  </div>
+                  <div class="wb-shelf-filters">
+                    <input type="search" class="prod-search-input wb-shelf-search" data-wb-shelf-search
+                      placeholder="Search title or #ID…" aria-label="Search studio shelf">
+                    <select class="prod-select wb-shelf-cat" data-wb-shelf-cat aria-label="Filter shelf by collection">
+                      <option value="all">All Collections</option>
+                    </select>
+                  </div>
+                  <div class="wb-shelf-list" data-wb-shelf-list></div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
         <!-- ==================== SIDEBAR MODULE PREVIEW PANEL ==================== -->
         <section class="dash-card module-preview" data-view-panel="module-preview" hidden>
           <p class="panel-eyebrow" data-preview-eyebrow>Studio Module</p>
@@ -450,7 +586,8 @@
         </div>
         <button type="button" class="modal-close-btn" data-modal-close aria-label="Close detail view">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" />
           </svg>
         </button>
       </div>
@@ -467,7 +604,8 @@
         </div>
         <button type="button" class="modal-close-btn" data-drawer-close aria-label="Close product form">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" />
           </svg>
         </button>
       </div>
@@ -480,9 +618,11 @@
           <div class="drawer-thumb" data-drawer-thumb>
             <img data-drawer-preview alt="Product preview" hidden>
             <svg data-drawer-placeholder viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="none" stroke="currentColor"
+                stroke-width="1.5" />
               <circle cx="9" cy="10" r="1.5" fill="currentColor" />
-              <path d="M5 17l4.5-4.5 3.2 3.2 2.8-2.8L19 16.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M5 17l4.5-4.5 3.2 3.2 2.8-2.8L19 16.5" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
           <div class="drawer-media-controls">
@@ -493,13 +633,15 @@
               </label>
               <span class="drawer-upload-status" data-upload-status>Auto-uploads to Cloudinary</span>
             </div>
-            <input type="url" class="drawer-input" name="image_path" data-drawer-img-url placeholder="Or paste Cloudinary image URL…" required>
+            <input type="url" class="drawer-input" name="image_path" data-drawer-img-url
+              placeholder="Or paste Cloudinary image URL…" required>
           </div>
         </div>
 
         <label class="drawer-field">
           <span>Title *</span>
-          <input type="text" class="drawer-input" name="title" placeholder="e.g., Cold-Pressed Cotton Pad — A4" maxlength="200" required>
+          <input type="text" class="drawer-input" name="title" placeholder="e.g., Cold-Pressed Cotton Pad — A4"
+            maxlength="200" required>
         </label>
 
         <label class="drawer-field">
@@ -551,17 +693,20 @@
 
         <label class="drawer-field">
           <span>Short Description</span>
-          <textarea class="drawer-input drawer-textarea" name="short_desc" rows="2" maxlength="500" placeholder="One concise line describing paper weight, nib size, or finish."></textarea>
+          <textarea class="drawer-input drawer-textarea" name="short_desc" rows="2" maxlength="500"
+            placeholder="One concise line describing paper weight, nib size, or finish."></textarea>
         </label>
 
         <label class="drawer-field">
           <span>Usage / Pairing Tip</span>
-          <textarea class="drawer-input drawer-textarea" name="how_to_use" rows="2" maxlength="1000" placeholder="How to get the best result or what to pair it with."></textarea>
+          <textarea class="drawer-input drawer-textarea" name="how_to_use" rows="2" maxlength="1000"
+            placeholder="How to get the best result or what to pair it with."></textarea>
         </label>
 
         <label class="drawer-field">
           <span>Image Alt Text</span>
-          <input type="text" class="drawer-input" name="image_alt" maxlength="300" placeholder="Short accessible description of the product photo">
+          <input type="text" class="drawer-input" name="image_alt" maxlength="300"
+            placeholder="Short accessible description of the product photo">
         </label>
 
         <p class="drawer-alert" data-drawer-alert role="alert" hidden></p>
@@ -573,5 +718,7 @@
       </div>
     </aside>
   </div>
+
 </body>
+
 </html>

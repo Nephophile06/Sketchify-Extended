@@ -198,19 +198,26 @@ async function buildLiveOverview() {
   const prices = products.map((p) => p.price);
   const minPrice = prices.length ? Math.min(...prices) : 0;
   const maxPrice = prices.length ? Math.max(...prices) : 0;
+  const avgPrice = prices.length
+    ? Math.round(prices.reduce((s, v) => s + v, 0) / prices.length)
+    : 0;
 
   const levelCounts = { beginner: 0, intermediate: 0, advanced: 0 };
   products.forEach((p) => {
     if (levelCounts[p.level] !== undefined) levelCounts[p.level] += 1;
   });
 
-  const categories = catRes.rows.map((c) => ({
-    slug: c.SLUG,
-    label: c.LABEL,
-    group: c.GROUP_NAME,
-    count: Number(c.CNT || 0),
-    avgPrice: Number(c.AVG_PRICE || 0),
-  }));
+  const categories = catRes.rows.map((c) => {
+    const cnt = Number(c.CNT || 0);
+    return {
+      slug: c.SLUG,
+      label: c.LABEL,
+      group: c.GROUP_NAME,
+      count: cnt,
+      sharePct: totalProducts ? Number(((cnt / totalProducts) * 100).toFixed(1)) : 0,
+      avgPrice: Number(c.AVG_PRICE || 0),
+    };
+  });
 
   const orders = ordRes.rows;
   const users = userRes.rows;
@@ -275,7 +282,7 @@ async function buildLiveOverview() {
       outOfStockCount,
       totalCategories: categories.length,
       starterBundlesCount: Number(bundleRes.rows[0]?.CNT || 0),
-      priceRange: { min: minPrice, max: maxPrice },
+      priceRange: { min: minPrice, max: maxPrice, avg: avgPrice },
       levelCounts,
       categories,
       products,
@@ -315,6 +322,76 @@ async function buildLiveOverview() {
         interests: u.INTERESTS || '—',
         joined: new Date(u.CREATED_AT).toLocaleDateString(),
       })),
+  };
+}
+
+async function fetchBundlesPayload() {
+  const [bundlesRes, itemsRes] = await Promise.all([
+    db.query(`
+      SELECT bundle_id, slug, tier_label, title, description, target_budget
+      FROM starter_bundles
+      ORDER BY target_budget ASC, bundle_id ASC
+    `),
+    db.query(`
+      SELECT bi.bundle_item_id, bi.bundle_id, bi.product_id, bi.sort_order,
+             p.slug, p.title, p.price_bdt, p.stock_qty, p.in_stock, p.image_path, p.image_alt,
+             c.display_name AS category_name
+      FROM starter_bundle_items bi
+      JOIN products p ON p.product_id = bi.product_id
+      JOIN categories c ON c.category_id = p.category_id
+      ORDER BY bi.bundle_id ASC, bi.sort_order ASC, bi.bundle_item_id ASC
+    `),
+  ]);
+
+  const byBundle = new Map();
+  for (const row of itemsRes.rows) {
+    const bid = row.BUNDLE_ID;
+    if (!byBundle.has(bid)) byBundle.set(bid, []);
+    const qty = Number(row.STOCK_QTY || 0);
+    byBundle.get(bid).push({
+      bundle_item_id: row.BUNDLE_ITEM_ID,
+      product_id: row.PRODUCT_ID,
+      sort_order: Number(row.SORT_ORDER || 1),
+      slug: row.SLUG,
+      title: row.TITLE,
+      price_bdt: Number(row.PRICE_BDT || 0),
+      stock_qty: qty,
+      in_stock: row.IN_STOCK === 1 && qty > 0,
+      image_path: row.IMAGE_PATH || '',
+      image_alt: row.IMAGE_ALT || row.TITLE,
+      category_name: row.CATEGORY_NAME || '',
+    });
+  }
+
+  const bundles = bundlesRes.rows.map((b) => {
+    const items = byBundle.get(b.BUNDLE_ID) || [];
+    const actualTotal = items.reduce((s, it) => s + it.price_bdt, 0);
+    const outCount = items.filter((it) => !it.in_stock).length;
+    return {
+      bundle_id: b.BUNDLE_ID,
+      slug: b.SLUG,
+      tier_label: b.TIER_LABEL,
+      title: b.TITLE,
+      description: b.DESCRIPTION || '',
+      target_budget: Number(b.TARGET_BUDGET || 0),
+      piece_count: items.length,
+      actual_total_bdt: actualTotal,
+      all_in_stock: items.length > 0 && outCount === 0,
+      out_of_stock_count: outCount,
+      items,
+    };
+  });
+
+  const totals = bundles.map((b) => (b.actual_total_bdt > 0 ? b.actual_total_bdt : b.target_budget));
+  return {
+    summary: {
+      totalBundles: bundles.length,
+      totalBundledPieces: bundles.reduce((s, b) => s + b.piece_count, 0),
+      minTotalBdt: totals.length ? Math.min(...totals) : 0,
+      maxTotalBdt: totals.length ? Math.max(...totals) : 0,
+      readyBundles: bundles.filter((b) => b.all_in_stock).length,
+    },
+    items: bundles,
   };
 }
 
@@ -379,7 +456,7 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
       try {
         const sp = parsedUrl.searchParams;
         const page = Math.max(1, parseInt(sp.get('page') || '1', 10) || 1);
-        const limit = Math.min(100, Math.max(1, parseInt(sp.get('limit') || '16', 10) || 16));
+        const limit = Math.min(100, Math.max(1, parseInt(sp.get('limit') || '50', 10) || 50));
         const offset = (page - 1) * limit;
 
         const where = ['1 = 1'];
@@ -769,6 +846,190 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
       sendJson(res, 500, { ok: false, message: 'Failed to update feedback.' });
     }
     return true;
+  }
+
+  // 6. Admin Starter Bundles CRUD (/api/admin/bundles)
+  if (pathname === '/api/admin/bundles') {
+    if (method === 'GET') {
+      try {
+        const payload = await fetchBundlesPayload();
+        sendJson(res, 200, { ok: true, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to load starter bundles.' });
+      }
+      return true;
+    }
+
+    if (method === 'POST') {
+      let body;
+      try { body = await readJsonBody(req, 16384); } catch (_) {
+        sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+        return true;
+      }
+      const title = String(body.title || '').trim().slice(0, 160);
+      const tierLabel = String(body.tier_label || '').trim().slice(0, 80);
+      const description = String(body.description || '').trim().slice(0, 400) || null;
+      const targetBudget = Number(body.target_budget);
+      const rawSlug = body.slug !== undefined ? String(body.slug).trim() : '';
+      let slug = slugify(rawSlug || title).slice(0, 80);
+      const productIds = Array.isArray(body.product_ids)
+        ? [...new Set(body.product_ids.map((n) => Number(n)).filter((n) => Number.isInteger(n) && n > 0))]
+        : [];
+
+      if (!title || !tierLabel || !Number.isFinite(targetBudget) || targetBudget < 0 || !slug) {
+        sendJson(res, 400, { ok: false, message: 'Title, tier label, and a valid target budget are required.' });
+        return true;
+      }
+
+      const conn = await db.getConnection();
+      let newBid = null;
+      try {
+        const dup = await conn.execute('SELECT bundle_id FROM starter_bundles WHERE LOWER(slug) = :slug', { slug });
+        if (dup.rows.length) {
+          if (rawSlug) {
+            sendJson(res, 409, { ok: false, message: 'That bundle slug is already in use.' });
+            return true;
+          }
+          slug = `${slug.slice(0, 74)}-${Date.now().toString().slice(-4)}`;
+        }
+
+        const ins = await conn.execute(
+          `INSERT INTO starter_bundles (slug, tier_label, title, description, target_budget)
+           VALUES (:slug, :tierLabel, :title, :description, :targetBudget)
+           RETURNING bundle_id INTO :bid`,
+          {
+            slug,
+            tierLabel,
+            title,
+            description,
+            targetBudget,
+            bid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+          }
+        );
+        newBid = ins.outBinds.bid[0];
+
+        for (let i = 0; i < productIds.length; i += 1) {
+          await conn.execute(
+            `INSERT INTO starter_bundle_items (bundle_id, product_id, sort_order)
+             VALUES (:bid, :pid, :ord)`,
+            { bid: newBid, pid: productIds[i], ord: i + 1 }
+          );
+        }
+        await conn.commit();
+      } catch (err) {
+        try { await conn.rollback(); } catch (_) {}
+        if (err && (err.errorNum === 1 || String(err.message).includes('ORA-00001'))) {
+          sendJson(res, 409, { ok: false, message: 'A bundle with that slug already exists.' });
+          return true;
+        }
+        sendJson(res, 500, { ok: false, message: 'Failed to create starter bundle.' });
+        return true;
+      } finally {
+        await conn.close();
+      }
+
+      try {
+        const payload = await fetchBundlesPayload();
+        sendJson(res, 201, { ok: true, bundle_id: newBid, ...payload });
+      } catch (_) {
+        sendJson(res, 201, { ok: true, bundle_id: newBid });
+      }
+      return true;
+    }
+  }
+
+  const bundleItemMatch = pathname.match(/^\/api\/admin\/bundles\/(\d+)\/items\/(\d+)$/);
+  if (method === 'DELETE' && bundleItemMatch) {
+    const bid = Number(bundleItemMatch[1]);
+    const pid = Number(bundleItemMatch[2]);
+    try {
+      await db.query(
+        'DELETE FROM starter_bundle_items WHERE bundle_id = :bid AND product_id = :pid',
+        { bid, pid },
+        { autoCommit: true }
+      );
+      const payload = await fetchBundlesPayload();
+      sendJson(res, 200, { ok: true, ...payload });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to remove piece from bundle.' });
+    }
+    return true;
+  }
+
+  const bundleIdMatch = pathname.match(/^\/api\/admin\/bundles\/(\d+)$/);
+  if (bundleIdMatch) {
+    const bid = Number(bundleIdMatch[1]);
+    if (method === 'PUT') {
+      let body;
+      try { body = await readJsonBody(req, 16384); } catch (_) {
+        sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+        return true;
+      }
+      const title = String(body.title || '').trim().slice(0, 160);
+      const tierLabel = String(body.tier_label || '').trim().slice(0, 80);
+      const description = String(body.description || '').trim().slice(0, 400) || null;
+      const targetBudget = Number(body.target_budget);
+      const slug = slugify(body.slug || title).slice(0, 80);
+      const hasItems = Array.isArray(body.product_ids);
+      const productIds = hasItems
+        ? [...new Set(body.product_ids.map((n) => Number(n)).filter((n) => Number.isInteger(n) && n > 0))]
+        : [];
+
+      if (!title || !tierLabel || !Number.isFinite(targetBudget) || targetBudget < 0 || !slug) {
+        sendJson(res, 400, { ok: false, message: 'Title, tier label, and valid target budget are required.' });
+        return true;
+      }
+
+      const conn = await db.getConnection();
+      try {
+        await conn.execute(
+          `UPDATE starter_bundles
+           SET slug = :slug,
+               tier_label = :tierLabel,
+               title = :title,
+               description = :description,
+               target_budget = :targetBudget
+           WHERE bundle_id = :bid`,
+          { bid, slug, tierLabel, title, description, targetBudget }
+        );
+        if (hasItems) {
+          await conn.execute('DELETE FROM starter_bundle_items WHERE bundle_id = :bid', { bid });
+          for (let i = 0; i < productIds.length; i += 1) {
+            await conn.execute(
+              `INSERT INTO starter_bundle_items (bundle_id, product_id, sort_order)
+               VALUES (:bid, :pid, :ord)`,
+              { bid, pid: productIds[i], ord: i + 1 }
+            );
+          }
+        }
+        await conn.commit();
+      } catch (err) {
+        try { await conn.rollback(); } catch (_) {}
+        if (err && (err.errorNum === 1 || String(err.message).includes('ORA-00001'))) {
+          sendJson(res, 409, { ok: false, message: 'That bundle slug is already in use.' });
+          return true;
+        }
+        sendJson(res, 500, { ok: false, message: 'Failed to update starter bundle.' });
+        return true;
+      } finally {
+        await conn.close();
+      }
+
+      const payload = await fetchBundlesPayload();
+      sendJson(res, 200, { ok: true, ...payload });
+      return true;
+    }
+
+    if (method === 'DELETE') {
+      try {
+        const del = await db.query('DELETE FROM starter_bundles WHERE bundle_id = :bid', { bid }, { autoCommit: true });
+        const payload = await fetchBundlesPayload();
+        sendJson(res, 200, { ok: true, deleted: del.rowsAffected || 0, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to delete starter bundle.' });
+      }
+      return true;
+    }
   }
 
   return false;
