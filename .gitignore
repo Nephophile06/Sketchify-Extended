@@ -1,0 +1,4 @@
+admin-service/node_modules/
+*.log
+draft.txt
+build/

@@ -6,7 +6,10 @@ const path = require('path');
 const { URL } = require('url');
 
 const { PORT, HOST, SESSION_TTL_MS } = require('./config');
-const { buildOverviewPayload } = require('./overview-data');
+const db = require('./db');
+const { handlePublicApi } = require('./routes-public');
+const { handleCustomerApi } = require('./routes-customer');
+const { handleAdminApi } = require('./routes-admin');
 const {
   verifyPassword,
   findAdminByEmail,
@@ -163,11 +166,29 @@ const server = http.createServer(async (req, res) => {
 
   // 1. Health endpoint for microservice discovery / UI indicator
   if (method === 'GET' && pathname === '/health') {
+    const dbOk = await db.ping();
     sendJson(res, 200, {
       service: 'sketchify-admin-auth',
       status: 'ok',
+      database: dbOk ? 'connected' : 'disconnected',
       timestamp: new Date().toISOString(),
     });
+    return;
+  }
+
+  // CORS preflight for storefront API calls
+  const reqOrigin = req.headers.origin;
+  const corsHeaders = reqOrigin
+    ? { 'Access-Control-Allow-Origin': reqOrigin, 'Access-Control-Allow-Credentials': 'true', Vary: 'Origin' }
+    : { 'Access-Control-Allow-Origin': '*' };
+
+  if (method === 'OPTIONS' && pathname.startsWith('/api/')) {
+    res.writeHead(204, {
+      ...corsHeaders,
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+    });
+    res.end();
     return;
   }
 
@@ -303,23 +324,8 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // 8. Protected Admin Overview Data API (live catalogue + operational metrics)
-  if (method === 'GET' && pathname === '/api/admin/overview') {
-    const { session, expired } = getAuthenticatedSession(req);
-    if (!session) {
-      sendJson(res, 401, {
-        ok: false,
-        authenticated: false,
-        reason: expired ? 'expired' : 'unauthenticated',
-      });
-      return;
-    }
-    sendJson(res, 200, {
-      ok: true,
-      admin: session.admin,
-      authenticatedAt: session.createdAt,
-      overview: buildOverviewPayload(),
-    });
+  // 8. Protected Admin APIs (live Oracle overview, products CRUD, orders, users)
+  if (await handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAuthenticatedSession)) {
     return;
   }
 
@@ -335,7 +341,17 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // 9. Block any direct attempts to probe views or unknown paths
+  // 10. Public & Customer Storefront APIs (Oracle-backed)
+  const sendStoreJson = (r, code, data, extra = {}) =>
+    sendJson(r, code, data, { ...corsHeaders, ...extra });
+  if (await handlePublicApi(req, res, parsedUrl, sendStoreJson, readJsonBody)) {
+    return;
+  }
+  if (await handleCustomerApi(req, res, parsedUrl, sendStoreJson, readJsonBody)) {
+    return;
+  }
+
+  // 11. Block any direct attempts to probe views or unknown paths
   if (pathname.startsWith('/views/') || pathname.endsWith('.html')) {
     sendRedirect(res, '/login?reason=restricted');
     return;
@@ -343,6 +359,14 @@ const server = http.createServer(async (req, res) => {
 
   sendJson(res, 404, { error: 'Not found' });
 });
+
+async function shutdown() {
+  await db.closePool();
+  server.close(() => process.exit(0));
+}
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
 
 server.listen(PORT, HOST, () => {
   console.log(`[sketchify-admin-auth] Microservice listening on http://${HOST}:${PORT}`);

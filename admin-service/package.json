@@ -1,0 +1,14 @@
+{
+  "name": "admin-service",
+  "version": "1.0.0",
+  "description": "A standalone, zero-dependency Node.js microservice that gates access to the Sketchify Admin Portal.",
+  "main": "auth.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "oracledb": "^26.2.0"
+  }
+}
