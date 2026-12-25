@@ -193,6 +193,14 @@
             </svg>
             <span>New Starter Bundle</span>
           </button>
+
+          <button type="button" class="pill-btn ord-top-refresh" data-refresh-orders hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5M20 4v4.5h-4.5" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Refresh Desk</span>
+          </button>
         </div>
 
         <!-- ==================== MAIN OVERVIEW PANEL ==================== -->
@@ -557,6 +565,176 @@
                 </div>
               </div>
             </form>
+          </div>
+        </section>
+
+        <!-- ==================== ORDERS & DISPATCH DESK ==================== -->
+        <section class="orders-stack" data-view-panel="orders" hidden>
+          <!-- A. 5-Stage Connected Fulfilment Ribbon -->
+          <div class="dash-card ord-ribbon-card" role="group" aria-label="Filter parcels by fulfilment stage">
+            <button type="button" class="ord-stage-btn is-selected" data-ord-stage="ALL">
+              <span class="ord-stage-label">All Parcels</span>
+              <strong class="ord-stage-num" data-ord-stat="total">0</strong>
+              <span class="ord-stage-sub" data-ord-stat="revenue">Tk. 0 net value</span>
+            </button>
+
+            <button type="button" class="ord-stage-btn" data-ord-stage="PROCESSING">
+              <span class="ord-stage-label"><i class="pipe-dot pipe-seg--processing"></i>Processing</span>
+              <strong class="ord-stage-num" data-ord-stat="processing">0</strong>
+              <span class="ord-stage-sub">Awaiting wrap &amp; dispatch</span>
+            </button>
+
+            <button type="button" class="ord-stage-btn" data-ord-stage="ON_THE_WAY">
+              <span class="ord-stage-label"><i class="pipe-dot pipe-seg--way"></i>On the Way</span>
+              <strong class="ord-stage-num" data-ord-stat="onTheWay">0</strong>
+              <span class="ord-stage-sub">With courier</span>
+            </button>
+
+            <button type="button" class="ord-stage-btn" data-ord-stage="DELIVERED">
+              <span class="ord-stage-label"><i class="pipe-dot pipe-seg--delivered"></i>Delivered</span>
+              <strong class="ord-stage-num" data-ord-stat="delivered">0</strong>
+              <span class="ord-stage-sub">Handed over</span>
+            </button>
+
+            <button type="button" class="ord-stage-btn" data-ord-stage="CANCELLED">
+              <span class="ord-stage-label"><i class="pipe-dot pipe-seg--cancelled"></i>Cancelled</span>
+              <strong class="ord-stage-num" data-ord-stat="cancelled">0</strong>
+              <span class="ord-stage-sub">Stock restored</span>
+            </button>
+          </div>
+
+          <!-- B. Master-Detail Split Dispatch Desk -->
+          <div class="ord-desk-grid">
+            <!-- Left Pane: Filterable Parcel Queue Ledger -->
+            <div class="dash-card ord-queue-card">
+              <div class="ord-toolbar">
+                <div class="prod-search-wrap ord-search-wrap">
+                  <svg class="prod-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.8" fill="none" stroke="currentColor" stroke-width="1.7" />
+                    <path d="M16.2 16.2L20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" />
+                  </svg>
+                  <input type="search" class="prod-search-input" data-ord-search
+                    placeholder="Search #SK-ref, recipient, phone, or area…" aria-label="Search orders">
+                </div>
+
+                <div class="ord-filter-row">
+                  <select class="prod-select ord-filter-select" data-ord-zone aria-label="Filter by delivery zone">
+                    <option value="all">All Zones</option>
+                    <option value="dhaka">Inside Dhaka</option>
+                    <option value="outside">Outside Dhaka</option>
+                  </select>
+
+                  <select class="prod-select ord-filter-select" data-ord-payment aria-label="Filter by payment method">
+                    <option value="all">All Payments</option>
+                    <option value="Cash on Delivery">Cash on Delivery</option>
+                    <option value="bKash / Nagad">bKash / Nagad</option>
+                    <option value="Card">Card</option>
+                  </select>
+
+                  <button type="button" class="pill-btn ord-gift-filter-btn" data-ord-gift-only aria-pressed="false">
+                    <span>Gift Parcels</span>
+                    <span class="ord-gift-filter-count" data-ord-gift-count>0</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="ord-table-wrap" data-ord-table-wrap>
+                <table class="ord-table">
+                  <thead>
+                    <tr>
+                      <th>Parcel Ref</th>
+                      <th>Recipient &amp; Area</th>
+                      <th>Payment</th>
+                      <th>Total</th>
+                      <th>Stage</th>
+                    </tr>
+                  </thead>
+                  <tbody data-ord-tbody></tbody>
+                </table>
+              </div>
+
+              <div class="ord-empty-state" data-ord-zero-state hidden>
+                <span class="ord-empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M6 4.5h12l1.5 4v11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-11L6 4.5z" fill="none"
+                      stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                    <path d="M4.5 8.5h15M9.5 12.5h5" fill="none" stroke="currentColor" stroke-width="1.5"
+                      stroke-linecap="round" />
+                  </svg>
+                </span>
+                <h3>No parcels in the dispatch queue yet</h3>
+                <p>Orders placed on the storefront checkout arrive here automatically with live Oracle stock updates,
+                  gift-wrapping notes, and printable packing slips.</p>
+              </div>
+
+              <div class="ord-empty-state ord-empty-state--compact" data-ord-filter-empty hidden>
+                <h3>No parcels match these filters</h3>
+                <p>Try clearing your search or switching stage, zone, or payment filters.</p>
+                <button type="button" class="pill-btn is-active" data-ord-reset>Reset filters</button>
+              </div>
+
+              <div class="ord-queue-foot">
+                <span data-ord-showing>0 parcels</span>
+                <span class="ord-foot-hint">Click any parcel to open its packing slip</span>
+              </div>
+            </div>
+
+            <!-- Right Pane: Sticky Studio Packing & Dispatch Slip -->
+            <aside class="dash-card ord-slip-card" aria-label="Parcel packing and dispatch slip">
+              <div class="ord-slip-empty" data-ord-slip-empty>
+                <p class="panel-eyebrow">Studio Desk</p>
+                <h3>Parcel Packing Slip</h3>
+                <p>Select any order on the left — or place an order from the storefront — to inspect recipient details,
+                  gift-wrapping notes, line items, and dispatch actions.</p>
+              </div>
+
+              <div class="ord-slip-body" data-ord-slip-body hidden>
+                <div class="ord-slip-head">
+                  <div class="ord-slip-title-block">
+                    <p class="panel-eyebrow">Parcel Dispatch Slip</p>
+                    <h3 class="ord-slip-ref" data-slip-ref>#SK-0000</h3>
+                    <span class="ord-slip-date" data-slip-date></span>
+                  </div>
+                  <div class="ord-slip-head-right">
+                    <span class="status-pill status-pill--PROCESSING" data-slip-status>Processing</span>
+                    <button type="button" class="pill-btn ord-print-btn" data-slip-print>Print Slip</button>
+                  </div>
+                </div>
+
+                <div class="ord-slip-actions-wrap">
+                  <div class="ord-slip-actions" data-slip-actions></div>
+                  <p class="drawer-alert ord-slip-alert" data-slip-alert role="alert" hidden></p>
+                </div>
+
+                <div class="ord-note-box" data-slip-note-box hidden></div>
+
+                <div class="ord-slip-meta" data-slip-meta></div>
+
+                <div class="ord-slip-items-wrap">
+                  <div class="ord-slip-sec-head">
+                    <h4>Parcel Contents</h4>
+                    <span data-slip-item-count>0 pieces</span>
+                  </div>
+                  <ul class="ord-slip-items" data-slip-items></ul>
+                </div>
+
+                <div class="ord-slip-totals">
+                  <div class="ord-total-line">
+                    <span>Subtotal</span>
+                    <strong data-slip-subtotal>Tk. 0</strong>
+                  </div>
+                  <div class="ord-total-line">
+                    <span>Delivery</span>
+                    <strong data-slip-delivery>Tk. 0</strong>
+                  </div>
+                  <div class="ord-total-line is-grand">
+                    <span>Order Total</span>
+                    <strong data-slip-total>Tk. 0</strong>
+                  </div>
+                </div>
+              </div>
+            </aside>
           </div>
         </section>
 

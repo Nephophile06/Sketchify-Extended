@@ -112,7 +112,7 @@
         }
       });
 
-      form.addEventListener("submit", function (e) {
+      form.addEventListener("submit", async function (e) {
         e.preventDefault();
         var items = Bag.read();
         if (!items.length) {
@@ -151,9 +151,9 @@
         var fee = currentZoneFee(sub);
         var grand = sub + fee;
         var zoneRadio = document.querySelector('input[name="zone"]:checked');
+        var zoneVal = zoneRadio && zoneRadio.value === "outside" ? "outside" : "dhaka";
         var payRadio = document.querySelector('input[name="payment"]:checked');
-        var orderId = "SK-2026-" + String(Math.floor(1000 + Math.random() * 9000));
-        var zoneLabel = zoneRadio && zoneRadio.value === "outside" ? "Outside Dhaka" : "Inside Dhaka";
+        var zoneLabel = zoneVal === "outside" ? "Outside Dhaka" : "Inside Dhaka";
         var payLabel = payRadio ? payRadio.value : "Cash on Delivery";
         var parcelRadio = document.querySelector('input[name="parcelType"]:checked');
         var isGift = !!(parcelRadio && parcelRadio.value === "gift");
@@ -162,14 +162,111 @@
         var parcelSummary = isGift
           ? "Gift parcel" + (wrapRadio ? " (" + wrapRadio.value + ")" : "")
           : "Personal parcel" + (reqChecks.length ? " (" + reqChecks.join(", ") + ")" : "");
+
+        var rName = form.elements["name"].value.trim();
+        var rPhone = form.elements["phone"].value.trim();
+        var rEmail = form.elements["email"] ? form.elements["email"].value.trim() : "";
+        var rStreet = form.elements["street"].value.trim();
+        var rArea = form.elements["area"].value.trim();
+        var rPostcode = form.elements["postcode"] ? form.elements["postcode"].value.trim() : "";
+        var walletPhone = form.elements["wallet"] ? form.elements["wallet"].value.trim() : "";
+
+        var giftNotePayload = null;
+        if (isGift) {
+          var gWrap = wrapRadio ? wrapRadio.value : "Studio Gift Wrap";
+          var gHide = !!(form.elements["hidePrice"] && form.elements["hidePrice"].checked);
+          var gTo = form.elements["giftTo"] ? form.elements["giftTo"].value.trim() : "";
+          var gOcc = form.elements["giftOccasion"] ? form.elements["giftOccasion"].value.trim() : "";
+          var gMsg = form.elements["giftNote"] ? form.elements["giftNote"].value.trim() : "";
+          var gParts = ["GIFT", gWrap];
+          if (gHide) gParts.push("Hide price");
+          if (gTo) gParts.push("To: " + gTo);
+          if (gOcc) gParts.push(gOcc);
+          giftNotePayload = ("[" + gParts.join(" · ") + "]" + (gMsg ? " " + gMsg : "")).slice(0, 500);
+        } else {
+          var pMsg = form.elements["note"] ? form.elements["note"].value.trim() : "";
+          if (reqChecks.length || pMsg) {
+            var pHeader = "DELIVERY" + (reqChecks.length ? " · " + reqChecks.join(", ") : "");
+            giftNotePayload = ("[" + pHeader + "]" + (pMsg ? " " + pMsg : "")).slice(0, 500);
+          }
+        }
+
+        var submitBtn = document.querySelector('.ck-submit');
+        var origBtnHtml = submitBtn ? submitBtn.innerHTML : "";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Placing studio order…";
+        }
+
+        var orderId = "SK-2026-" + String(Math.floor(1000 + Math.random() * 9000));
+        var apiBase = window.location.port === "4100" ? "" : "http://127.0.0.1:4100";
+
+        try {
+          var apiResp = await fetch(apiBase + "/api/orders", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              recipient_name: rName,
+              recipient_phone: rPhone,
+              recipient_email: rEmail || null,
+              delivery_zone: zoneVal,
+              street_address: rStreet,
+              area_city: rArea,
+              postcode: rPostcode || null,
+              gift_note: giftNotePayload,
+              payment_method: payLabel,
+              wallet_sender_phone: walletPhone || null,
+              delivery_fee_bdt: fee,
+              items: items.map(function (it) {
+                return {
+                  product_id: it.id || null,
+                  slug: it.slug || "",
+                  title: it.title || it.name,
+                  quantity: it.qty || 1,
+                  unit_price_bdt: it.numPrice || 0
+                };
+              })
+            })
+          });
+          var apiData = null;
+          try { apiData = await apiResp.json(); } catch (_) { apiData = null; }
+
+          if (apiResp.status === 400 || apiResp.status === 409) {
+            if (errorBanner) {
+              errorBanner.textContent = (apiData && apiData.message) || "Please check your order details and try again.";
+              errorBanner.hidden = false;
+            }
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = origBtnHtml;
+            }
+            return;
+          }
+
+          if (apiResp.ok && apiData && apiData.ok && apiData.order) {
+            orderId = apiData.order.order_ref || orderId;
+            if (typeof apiData.order.subtotal_bdt === "number") sub = apiData.order.subtotal_bdt;
+            if (typeof apiData.order.delivery_fee_bdt === "number") fee = apiData.order.delivery_fee_bdt;
+            if (typeof apiData.order.total_bdt === "number") grand = apiData.order.total_bdt;
+          }
+        } catch (netErr) {
+          /* Backend offline — fall back cleanly to local receipt */
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origBtnHtml;
+          }
+        }
+
         var savedOrder = {
           id: orderId,
           date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
           status: "PROCESSING",
-          recipient: form.elements["name"].value.trim(),
-          phone: form.elements["phone"].value.trim(),
-          email: form.elements["email"] ? form.elements["email"].value.trim() : "",
-          address: form.elements["street"].value.trim() + ", " + form.elements["area"].value.trim(),
+          recipient: rName,
+          phone: rPhone,
+          email: rEmail,
+          address: rStreet + ", " + rArea,
           zone: zoneLabel,
           payment: payLabel,
           parcelType: parcelSummary,
@@ -178,6 +275,8 @@
           total: grand,
           items: items.map(function (it) {
             return {
+              id: it.id || null,
+              slug: it.slug || "",
               name: it.name,
               title: it.title || it.name,
               qty: it.qty || 1,
@@ -203,8 +302,8 @@
         if (metaEl) {
           metaEl.innerHTML =
             '<div><dt>Reference</dt><dd>' + esc(orderId) + '</dd></div>' +
-            '<div><dt>Recipient</dt><dd>' + esc(form.elements["name"].value.trim()) + ' &middot; ' + esc(form.elements["phone"].value.trim()) + '</dd></div>' +
-            '<div><dt>Delivery address</dt><dd>' + esc(form.elements["street"].value.trim()) + ', ' + esc(form.elements["area"].value.trim()) + ' (' + (zoneRadio && zoneRadio.value === "outside" ? "Outside Dhaka" : "Inside Dhaka") + ')</dd></div>' +
+            '<div><dt>Recipient</dt><dd>' + esc(rName) + ' &middot; ' + esc(rPhone) + '</dd></div>' +
+            '<div><dt>Delivery address</dt><dd>' + esc(rStreet) + ', ' + esc(rArea) + ' (' + zoneLabel + ')</dd></div>' +
             '<div><dt>Payment &amp; parcel</dt><dd>' + esc(payLabel) + ' &middot; ' + esc(parcelSummary) + '</dd></div>';
         }
 
