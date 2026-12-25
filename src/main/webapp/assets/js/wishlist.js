@@ -65,7 +65,7 @@
       media +
       '<div class="product-body">' +
         '<div class="product-meta">' + meta + rating + '</div>' +
-        '<h3><a href="collection.html">' + esc(item.name) + '</a></h3>' +
+        '<h3><a href="collection.jsp">' + esc(item.name) + '</a></h3>' +
         (item.desc ? '<p class="product-desc">' + esc(item.desc) + '</p>' : "") +
         '<div class="product-foot">' +
           '<span class="price">' + esc(item.price || "") + '</span>' +

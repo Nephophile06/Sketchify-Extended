@@ -2,7 +2,6 @@
 
 const oracledb = require('oracledb');
 const db = require('./db');
-const { buildOverviewPayload } = require('./overview-data');
 
 function slugify(text) {
   return String(text || '')
@@ -12,124 +11,196 @@ function slugify(text) {
     .slice(0, 140);
 }
 
-async function buildLiveOverview() {
-  const base = buildOverviewPayload();
+function buildRangeStats(orders, users, days) {
+  const cutoff = days ? Date.now() - days * 86400000 : 0;
+  const fOrders = cutoff ? orders.filter((o) => new Date(o.CREATED_AT).getTime() >= cutoff) : orders;
+  const fUsers = cutoff ? users.filter((u) => new Date(u.CREATED_AT).getTime() >= cutoff) : users;
 
-  const [prodAgg, catRows, userAgg, ordAgg, recentOrdRes, lowStockRes, recentCustRes] = await Promise.all([
-    db.query(`
-      SELECT COUNT(*) AS total_products,
-             SUM(CASE WHEN in_stock = 1 THEN 1 ELSE 0 END) AS in_stock_count,
-             SUM(CASE WHEN in_stock = 0 THEN 1 ELSE 0 END) AS out_of_stock_count,
-             MIN(price_bdt) AS min_price,
-             MAX(price_bdt) AS max_price
-      FROM products
-    `),
+  const processing = fOrders.filter((o) => o.ORDER_STATUS === 'PROCESSING').length;
+  const onTheWay = fOrders.filter((o) => o.ORDER_STATUS === 'ON_THE_WAY').length;
+  const delivered = fOrders.filter((o) => o.ORDER_STATUS === 'DELIVERED').length;
+  const cancelled = fOrders.filter((o) => o.ORDER_STATUS === 'CANCELLED').length;
+
+  const ordersPlaced = fOrders.length;
+  const revenueBdt = fOrders.reduce((s, o) => s + Number(o.TOTAL_BDT || 0), 0);
+  const avgOrderBdt = ordersPlaced ? Math.round(revenueBdt / ordersPlaced) : 0;
+  const donePct = ordersPlaced ? (((ordersPlaced - cancelled) / ordersPlaced) * 100).toFixed(1) : '100.0';
+
+  const customers = users.filter((u) => u.ROLE === 'CUSTOMER').length;
+  const staff = users.filter((u) => u.ROLE === 'STAFF').length;
+  const admins = users.filter((u) => u.ROLE === 'ADMIN').length;
+
+  return {
+    label: days === 7 ? 'Last 7 days' : days === 30 ? 'Last 30 days' : 'All time',
+    ordersPlaced,
+    ordersSub: `${processing} processing · ${onTheWay} on the way · ${delivered} delivered`,
+    revenueBdt,
+    avgOrderBdt,
+    growthText: `${donePct}% fulfilment completion`,
+    usersTotal: users.length,
+    usersNew: fUsers.length,
+    usersSub: `${customers} customers · ${staff} staff · ${admins} admin`,
+    fulfilment: { processing, onTheWay, delivered, cancelled },
+    chart: [
+      {
+        label: days === 7 ? '7d' : days === 30 ? '30d' : 'Total',
+        orders: ordersPlaced,
+        revenue: revenueBdt,
+      },
+    ],
+  };
+}
+
+async function buildLiveOverview() {
+  const [catRes, prodRes, bundleRes, userRes, ordRes, revRes, fbRes] = await Promise.all([
     db.query(`
       SELECT c.slug, c.display_name AS label, c.group_name,
-             COUNT(p.product_id) AS product_count,
-             ROUND(AVG(p.price_bdt), 0) AS avg_price
+             COUNT(p.product_id) AS cnt,
+             NVL(ROUND(AVG(p.price_bdt), 0), 0) AS avg_price
       FROM categories c
       LEFT JOIN products p ON p.category_id = c.category_id
       GROUP BY c.slug, c.display_name, c.group_name, c.sort_order
       ORDER BY c.sort_order ASC
     `),
     db.query(`
-      SELECT COUNT(*) AS total_users,
-             SUM(CASE WHEN role = 'CUSTOMER' THEN 1 ELSE 0 END) AS customers,
-             SUM(CASE WHEN role = 'STAFF' THEN 1 ELSE 0 END) AS staff,
-             SUM(CASE WHEN role = 'ADMIN' THEN 1 ELSE 0 END) AS admins
-      FROM users
-    `),
-    db.query(`
-      SELECT COUNT(*) AS total_orders,
-             NVL(SUM(total_bdt), 0) AS total_revenue,
-             SUM(CASE WHEN order_status = 'PROCESSING' THEN 1 ELSE 0 END) AS processing_cnt,
-             SUM(CASE WHEN order_status = 'ON_THE_WAY' THEN 1 ELSE 0 END) AS on_the_way_cnt,
-             SUM(CASE WHEN order_status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered_cnt,
-             SUM(CASE WHEN order_status = 'CANCELLED' THEN 1 ELSE 0 END) AS cancelled_cnt
-      FROM orders
-    `),
-    db.query(`
-      SELECT order_ref, recipient_name, area_city, total_bdt, order_status, payment_method, created_at
-      FROM orders
-      ORDER BY created_at DESC
-      FETCH NEXT 8 ROWS ONLY
-    `),
-    db.query(`
-      SELECT p.product_id, p.title, p.stock_qty, p.price_bdt, c.display_name AS category_label
+      SELECT p.product_id, p.title, p.price_bdt, p.stock_qty, p.in_stock,
+             p.skill_level, p.rating, p.badge_label, p.image_path,
+             c.slug AS category_slug, c.display_name AS category_label
       FROM products p
       JOIN categories c ON c.category_id = p.category_id
-      WHERE p.stock_qty <= 10 OR p.in_stock = 0
-      ORDER BY p.stock_qty ASC, p.product_id ASC
-      FETCH NEXT 8 ROWS ONLY
+      ORDER BY p.product_id ASC
     `),
-    db.query(`
-      SELECT full_name, email, skill_level, interests, created_at
-      FROM users
-      WHERE role = 'CUSTOMER'
-      ORDER BY created_at DESC
-      FETCH NEXT 6 ROWS ONLY
-    `),
+    db.query('SELECT COUNT(*) AS cnt FROM starter_bundles'),
+    db.query('SELECT user_id, full_name, email, role, skill_level, interests, created_at FROM users ORDER BY created_at DESC'),
+    db.query('SELECT order_id, order_ref, recipient_name, area_city, delivery_zone, payment_method, gift_note, total_bdt, order_status, created_at FROM orders ORDER BY created_at DESC'),
+    db.query('SELECT COUNT(*) AS cnt FROM product_reviews WHERE is_approved = 0'),
+    db.query("SELECT COUNT(*) AS cnt FROM contact_feedback WHERE status = 'OPEN'"),
   ]);
 
-  const pRow = prodAgg.rows[0] || {};
-  const uRow = userAgg.rows[0] || {};
-  const oRow = ordAgg.rows[0] || {};
+  const products = prodRes.rows.map((p) => ({
+    id: p.PRODUCT_ID,
+    title: p.TITLE,
+    category: p.CATEGORY_SLUG,
+    categoryLabel: p.CATEGORY_LABEL,
+    price: Number(p.PRICE_BDT),
+    level: p.SKILL_LEVEL,
+    rating: Number(p.RATING || 4.8),
+    inStock: p.IN_STOCK === 1,
+    stockQty: Number(p.STOCK_QTY || 0),
+    badge: p.BADGE_LABEL || null,
+    imagePath: p.IMAGE_PATH,
+  }));
 
-  const totalProducts = Number(pRow.TOTAL_PRODUCTS || 0);
-  const inStockCount = Number(pRow.IN_STOCK_COUNT || 0);
-  const totalOrders = Number(oRow.TOTAL_ORDERS || 0);
-  const totalRevenue = Number(oRow.TOTAL_REVENUE || 0);
-  const totalUsers = Number(uRow.TOTAL_USERS || 0);
+  const totalProducts = products.length;
+  const inStockCount = products.filter((p) => p.inStock).length;
+  const outOfStockCount = totalProducts - inStockCount;
+  const prices = products.map((p) => p.price);
+  const minPrice = prices.length ? Math.min(...prices) : 0;
+  const maxPrice = prices.length ? Math.max(...prices) : 0;
 
-  base.generatedAt = new Date().toISOString();
-  base.source = 'oracle';
-  base.catalogue.totalProducts = totalProducts;
-  base.catalogue.inStockCount = inStockCount;
-  base.catalogue.outOfStockCount = Number(pRow.OUT_OF_STOCK_COUNT || 0);
-  base.catalogue.totalCategories = catRows.rows.length;
-  base.catalogue.priceRange = {
-    min: Number(pRow.MIN_PRICE || 0),
-    max: Number(pRow.MAX_PRICE || 0),
-  };
-  base.pulse.inStockRatePct = totalProducts ? Number(((inStockCount / totalProducts) * 100).toFixed(1)) : 100;
-  base.pulse.lowStockCount = lowStockRes.rows.length;
+  const levelCounts = { beginner: 0, intermediate: 0, advanced: 0 };
+  products.forEach((p) => {
+    if (levelCounts[p.level] !== undefined) levelCounts[p.level] += 1;
+  });
 
-  base.ranges.all.ordersPlaced = totalOrders;
-  base.ranges.all.revenueBdt = totalRevenue;
-  base.ranges.all.avgOrderBdt = totalOrders ? Math.round(totalRevenue / totalOrders) : 0;
-  base.ranges.all.usersTotal = totalUsers;
-  base.ranges.all.usersNew = totalUsers;
-  base.ranges.all.usersSub = `${uRow.CUSTOMERS || 0} customers · ${uRow.STAFF || 0} staff · ${uRow.ADMINS || 0} admin`;
-  base.ranges.all.fulfilment = {
-    processing: Number(oRow.PROCESSING_CNT || 0),
-    onTheWay: Number(oRow.ON_THE_WAY_CNT || 0),
-    delivered: Number(oRow.DELIVERED_CNT || 0),
-    cancelled: Number(oRow.CANCELLED_CNT || 0),
-  };
+  const categories = catRes.rows.map((c) => ({
+    slug: c.SLUG,
+    label: c.LABEL,
+    group: c.GROUP_NAME,
+    count: Number(c.CNT || 0),
+    avgPrice: Number(c.AVG_PRICE || 0),
+  }));
 
-  if (recentOrdRes.rows.length) {
-    base.recentOrders = recentOrdRes.rows.map((o) => ({
+  const orders = ordRes.rows;
+  const users = userRes.rows;
+  const totalOrders = orders.length;
+  const giftCount = orders.filter((o) => o.GIFT_NOTE && String(o.GIFT_NOTE).trim()).length;
+  const giftParcelPct = totalOrders ? Math.round((giftCount / totalOrders) * 100) : 0;
+
+  const payMethods = ['bKash / Nagad', 'Cash on Delivery', 'Card'];
+  const payments = payMethods.map((method) => {
+    const count = orders.filter((o) => o.PAYMENT_METHOD === method).length;
+    const sharePct = totalOrders ? Math.round((count / totalOrders) * 100) : 0;
+    return { method, sharePct, count };
+  });
+
+  const dhakaCnt = orders.filter((o) => o.DELIVERY_ZONE === 'dhaka').length;
+  const outCnt = orders.filter((o) => o.DELIVERY_ZONE === 'outside').length;
+  const zones = [
+    {
+      zone: 'Inside Dhaka',
+      sharePct: totalOrders ? Math.round((dhakaCnt / totalOrders) * 100) : 0,
+      note: '1–2 days · Tk. 70 (Free ≥ Tk. 1,600)',
+    },
+    {
+      zone: 'Outside Dhaka',
+      sharePct: totalOrders ? Math.round((outCnt / totalOrders) * 100) : 0,
+      note: '3–5 days · Tk. 130',
+    },
+  ];
+
+  const lowStock = products
+    .filter((p) => p.stockQty <= 10 || !p.inStock)
+    .slice(0, 8)
+    .map((p) => ({
+      title: p.title,
+      categoryLabel: p.categoryLabel,
+      stock: p.stockQty,
+      price: p.price,
+    }));
+
+  const topSellers = [...products]
+    .sort((a, b) => b.rating - a.rating)
+    .slice(0, 6);
+
+  return {
+    generatedAt: new Date().toISOString(),
+    source: 'oracle',
+    catalogue: {
+      totalProducts,
+      inStockCount,
+      outOfStockCount,
+      totalCategories: categories.length,
+      starterBundlesCount: Number(bundleRes.rows[0]?.CNT || 0),
+      priceRange: { min: minPrice, max: maxPrice },
+      levelCounts,
+      categories,
+      products,
+    },
+    pulse: {
+      inStockRatePct: totalProducts ? Number(((inStockCount / totalProducts) * 100).toFixed(1)) : 100,
+      lowStockCount: lowStock.length,
+      giftParcelPct,
+      pendingModerationCount: Number(revRes.rows[0]?.CNT || 0),
+      openFeedbackCount: Number(fbRes.rows[0]?.CNT || 0),
+    },
+    channels: { payments, zones },
+    ranges: {
+      '7d': buildRangeStats(orders, users, 7),
+      '30d': buildRangeStats(orders, users, 30),
+      all: buildRangeStats(orders, users, 0),
+    },
+    recentOrders: orders.slice(0, 8).map((o) => ({
       ref: o.ORDER_REF,
       customer: o.RECIPIENT_NAME,
       city: o.AREA_CITY,
       totalBdt: Number(o.TOTAL_BDT),
       status: o.ORDER_STATUS,
       payment: o.PAYMENT_METHOD,
-    }));
-  }
-
-  if (recentCustRes.rows.length) {
-    base.recentCustomers = recentCustRes.rows.map((u) => ({
-      name: u.FULL_NAME,
-      email: u.EMAIL,
-      level: u.SKILL_LEVEL,
-      interests: u.INTERESTS || '—',
-      joined: new Date(u.CREATED_AT).toLocaleDateString(),
-    }));
-  }
-
-  return base;
+    })),
+    lowStock,
+    topSellers,
+    recentCustomers: users
+      .filter((u) => u.ROLE === 'CUSTOMER')
+      .slice(0, 6)
+      .map((u) => ({
+        name: u.FULL_NAME,
+        email: u.EMAIL,
+        level: u.SKILL_LEVEL,
+        interests: u.INTERESTS || '—',
+        joined: new Date(u.CREATED_AT).toLocaleDateString(),
+      })),
+  };
 }
 
 async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAuthenticatedSession) {

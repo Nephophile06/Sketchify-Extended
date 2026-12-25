@@ -1,3 +1,4 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -25,7 +26,7 @@
     <div class="wrap">
       <header class="cart-masthead">
         <nav class="crumbs" aria-label="Breadcrumb">
-          <a href="index.html">Home</a>
+          <a href="index.jsp">Home</a>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <use href="#i-chevron-right"></use>
           </svg>
@@ -81,14 +82,14 @@
                 <span class="cart-total-val" data-sum-total>Tk. 0</span>
               </div>
 
-              <a class="btn btn-primary cart-proceed" href="checkout.html">
+              <a class="btn btn-primary cart-proceed" href="checkout.jsp">
                 Proceed to checkout
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <use href="#i-arrow"></use>
                 </svg>
               </a>
 
-              <a class="cart-continue" href="collection.html">
+              <a class="cart-continue" href="collection.jsp">
                 <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
                   <use href="#i-chevron-left"></use>
                 </svg>
@@ -117,13 +118,13 @@
         <h2>Your bag is quietly empty.</h2>
         <p>Tap Add on any sketchbook, brush, pen, or studio kit to gather the pieces you plan to pick up.</p>
         <div class="cart-empty-actions">
-          <a class="btn btn-primary" href="collection.html">
+          <a class="btn btn-primary" href="collection.jsp">
             Explore collection
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <use href="#i-arrow"></use>
             </svg>
           </a>
-          <a class="btn btn-ghost" href="starter.html">Open Start here</a>
+          <a class="btn btn-ghost" href="starter.jsp">Open Start here</a>
         </div>
       </section>
     </div>

@@ -22,7 +22,7 @@
       dek: "Before upgrading your paints or brushes, look underneath the nib—paper fibre chemistry determines whether colour glows or dies flat.",
       img: "assets/img/products/cotton-paper.jpg",
       alt: "Stacks of handmade deckle-edged cotton rag papers beside waxed binding thread.",
-      shopHref: "collection.html?cat=art-paper",
+      shopHref: "collection.jsp?cat=art-paper",
       shopLabel: "Explore Sketchbooks & Paper",
       quote: "Cheap paper fights your hand on every stroke; honest cotton paper makes beginner paint look like gallery work.",
       sections: [
@@ -60,7 +60,7 @@
       dek: "Born from Nara ink-stick studios in 1902, Kuretake’s Gansai Tambi pans follow a completely different aesthetic philosophy than European tubes.",
       img: "assets/img/products/artisan-gouache-jars-4.jpg",
       alt: "Glass jars of artisan mineral pigments beside ceramic watercolour pans on a warm studio workbench.",
-      shopHref: "collection.html?cat=painting",
+      shopHref: "collection.jsp?cat=painting",
       shopLabel: "Browse Painting Shelf",
       quote: "Western watercolour prizes transparent glass; Japanese Gansai prizes the quiet glow of hand-dyed silk.",
       sections: [
@@ -92,7 +92,7 @@
       dek: "First launched in 1908 by Faber-Castell in Stein near Nuremberg, an oil-based pigment core solves the single biggest frustration in coloured pencil art.",
       img: "assets/img/products/polychromos-set.jpg",
       alt: "Faber-Castell Polychromos 120 wooden chest arranged in chromatic rows.",
-      shopHref: "collection.html?cat=sketching",
+      shopHref: "collection.jsp?cat=sketching",
       shopLabel: "Explore Pencils & Sketching",
       quote: "Wax bloom clouds a finished drawing months after you frame it; oil-bound pigment stays crisp for decades.",
       sections: [
@@ -124,7 +124,7 @@
       dek: "Wolfgang Fabian’s moulded grip and brass-wire clip broke every rule of luxury pen making—and created the world’s most dependable daily sketching pen.",
       img: "assets/img/products/lamy-pen.jpg",
       alt: "Matte black Lamy Safari fountain pen nib resting on handwritten cream linen paper.",
-      shopHref: "collection.html?cat=pens",
+      shopHref: "collection.jsp?cat=pens",
       shopLabel: "Shop Pens & Markers",
       quote: "A fountain pen asks zero downward pressure from your fingers—which is why your hand stops cramping after page three.",
       sections: [
@@ -155,7 +155,7 @@
       dek: "Pastel is the closest medium to painting with raw powdered earth—no drying time, no brush rinsing, and colour saturation oil paint can barely match.",
       img: "assets/img/products/mamut-soft-pastels.jpg",
       alt: "Handmade soft pastel sticks swatched across textured paper in slate blue shades.",
-      shopHref: "collection.html?cat=painting",
+      shopHref: "collection.jsp?cat=painting",
       shopLabel: "Explore Pastels & Painting",
       quote: "A soft pastel does not sit on top of paper like paint—it locks mechanically into thousands of microscopic paper valleys.",
       sections: [
@@ -187,7 +187,7 @@
       dek: "Switching to a flexible tapered steel blade breaks timid over-blending habits and teaches decisive colour placement faster than any brush.",
       img: "assets/img/products/palette-knives.jpg",
       alt: "Three numbered wooden-handle steel Rosa Studio palette knives on canvas.",
-      shopHref: "collection.html?cat=painting",
+      shopHref: "collection.jsp?cat=painting",
       shopLabel: "Shop Painting Tools",
       quote: "A palette knife refuses to let you fuss over tiny details—it forces you to see broad planes of light.",
       sections: [
@@ -218,7 +218,7 @@
       dek: "Inspired by the porous basalt stones and muted coastal palette of Jeju Island, hand-poured mineral wax blocks bring tactile honesty back to drawing.",
       img: "assets/img/products/stone-mineral-crayons.jpg",
       alt: "Pebble-shaped handmade mineral wax crayons from Jeju Island nestled in a white gift tray.",
-      shopHref: "collection.html?cat=painting",
+      shopHref: "collection.jsp?cat=painting",
       shopLabel: "Explore Painting & Pastels",
       quote: "A sharp stick pushes you toward outlines; a pebble block invites you to draw with whole patches of weather and light.",
       sections: [
@@ -250,7 +250,7 @@
       dek: "By cooling bright pigments with subtle drops of grey and beige, Japanese ink engineers solved visual glare and redefined modern study desks.",
       img: "assets/img/products/pastel-highlighters.jpg",
       alt: "Muted grey-mood pastel highlighters arranged beside soft ink swatches on cream paper.",
-      shopHref: "collection.html?cat=pens",
+      shopHref: "collection.jsp?cat=pens",
       shopLabel: "Shop Pens & Markers",
       quote: "A good highlighter should lower the temperature of a busy page—not shout louder than the sentence you wanted to remember.",
       sections: [
@@ -282,7 +282,7 @@
       dek: "Most beginners only reach for an eraser when something goes wrong. Experienced draughtsmen treat it as their brightest white brush.",
       img: "assets/img/products/mechanical-pencils.jpg",
       alt: "Pair of Tombow MONO Zero precision 2.3 mm round and rectangular elastomer erasers.",
-      shopHref: "collection.html?cat=sketching",
+      shopHref: "collection.jsp?cat=sketching",
       shopLabel: "Explore Sketching Tools",
       quote: "Once you lay down a calm mid-tone wash of graphite, drawing light becomes faster and more expressive than drawing shadow.",
       sections: [
@@ -313,7 +313,7 @@
       dek: "If your watercolour skies pool into dark valleys inside buckling paper waves, thirty seconds of water-activated framing tape will change your painting life.",
       img: "assets/img/products/kraft-tape.jpg",
       alt: "Three rolls of natural brown water-activated gummed kraft framing and stretching tape on wood.",
-      shopHref: "collection.html?cat=craft-tools",
+      shopHref: "collection.jsp?cat=craft-tools",
       shopLabel: "Shop Craft Tools",
       quote: "A sheet stretched under wet kraft tape shrinks evenly into tension—drying flat as a drum head after the heaviest sky wash.",
       sections: [
@@ -345,7 +345,7 @@
       dek: "Why heavy 6B graphite turns metallic and glossy under desk lamps, and how understanding Nicolas-Jacques Conté’s 1795 clay-and-carbon blend fixes it.",
       img: "assets/img/products/kasimir-graphite-14.jpg",
       alt: "Close-up row of matte black graded artist graphite pencils stamped from 2H through 12B.",
-      shopHref: "collection.html?cat=sketching",
+      shopHref: "collection.jsp?cat=sketching",
       shopLabel: "Explore Pencils & Sketching",
       quote: "The darkness of a pencil line isn’t only about how hard you press—it’s baked into the ratio of clay and graphite inside the kiln.",
       sections: [
@@ -376,7 +376,7 @@
       dek: "Most sketchbooks stay empty not from lack of talent, but from waiting for a mythical three-hour Sunday afternoon.",
       img: "assets/img/products/blush-366-dotted-journal.jpg",
       alt: "Blush pink A5 366-page 100 gsm dotted daily studio journal with elastic closure.",
-      shopHref: "collection.html?cat=notebooks",
+      shopHref: "collection.jsp?cat=notebooks",
       shopLabel: "Explore Notebooks & Journals",
       quote: "Twenty unhurried minutes five evenings a week builds more skill in a month than a single frustrated Sunday.",
       sections: [

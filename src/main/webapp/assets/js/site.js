@@ -241,31 +241,31 @@ document.documentElement.classList.add("js");
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="announce" role="note">
       <strong>Complimentary delivery</strong> over Tk. 2,500 &middot; hand-wrapped in Dhaka
-      <a href="collection.html">Collection</a>
+      <a href="collection.jsp">Collection</a>
     </div>
     <header class="site-header">
       <div class="wrap header-inner">
         <button class="icon-btn menu-btn" data-menu-open aria-label="Open menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"></use></svg>
         </button>
-        <a class="brand brand-logo" href="index.html" aria-label="Sketchify home">
+        <a class="brand brand-logo" href="index.jsp" aria-label="Sketchify home">
           <img src="assets/img/logo.png" alt="Sketchify" width="720" height="310">
         </a>
         <nav class="main-nav" aria-label="Primary">
-          <a href="journal.html" data-nav="journal">Journal</a>
-          <a href="starter.html" data-nav="starter">Start here</a>
-          <a href="collection.html" data-nav="collection">Collection</a>
-          <a href="about.html" data-nav="about">About</a>
-          <a href="wishlist.html" data-nav="wishlist">Wishlist</a>
+          <a href="journal.jsp" data-nav="journal">Journal</a>
+          <a href="starter.jsp" data-nav="starter">Start here</a>
+          <a href="collection.jsp" data-nav="collection">Collection</a>
+          <a href="about.jsp" data-nav="about">About</a>
+          <a href="wishlist.jsp" data-nav="wishlist">Wishlist</a>
         </nav>
         <div class="header-actions">
           <button class="icon-btn" data-search-open aria-label="Search products" title="Search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"></use></svg>
           </button>
-          <a class="icon-btn account-btn" href="profile.html" data-account aria-label="My profile and account" title="My Profile">
+          <a class="icon-btn account-btn" href="profile.jsp" data-account aria-label="My profile and account" title="My Profile">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"></use></svg>
           </a>
-          <a class="icon-btn bag" href="cart.html" data-bag aria-label="Shopping bag" title="Cart">
+          <a class="icon-btn bag" href="cart.jsp" data-bag aria-label="Shopping bag" title="Cart">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"></use></svg>
             <span class="bag-count" data-bag-count hidden>0</span>
           </a>
@@ -274,7 +274,7 @@ document.documentElement.classList.add("js");
     </header>
     <div class="mobile-menu" data-mobile-menu aria-hidden="true">
       <div class="mobile-menu-head">
-        <a class="brand brand-logo mobile-menu-logo" href="index.html" aria-label="Sketchify home">
+        <a class="brand brand-logo mobile-menu-logo" href="index.jsp" aria-label="Sketchify home">
           <img src="assets/img/logo.png" alt="Sketchify" width="720" height="310">
         </a>
         <button class="icon-btn" data-menu-close aria-label="Close menu">
@@ -282,14 +282,14 @@ document.documentElement.classList.add("js");
         </button>
       </div>
       <nav class="mobile-links" aria-label="Mobile">
-        <a href="journal.html">Journal <span>01</span></a>
-        <a href="starter.html">Start here <span>02</span></a>
-        <a href="collection.html">Collection <span>03</span></a>
-        <a href="about.html">About <span>04</span></a>
-        <a href="wishlist.html">Wishlist <span>05</span></a>
-        <a href="cart.html">Shopping bag <span>06</span></a>
-        <a href="profile.html">My profile <span>07</span></a>
-        <a href="login.html">Sign in <span>08</span></a>
+        <a href="journal.jsp">Journal <span>01</span></a>
+        <a href="starter.jsp">Start here <span>02</span></a>
+        <a href="collection.jsp">Collection <span>03</span></a>
+        <a href="about.jsp">About <span>04</span></a>
+        <a href="wishlist.jsp">Wishlist <span>05</span></a>
+        <a href="cart.jsp">Shopping bag <span>06</span></a>
+        <a href="profile.jsp">My profile <span>07</span></a>
+        <a href="login.jsp">Sign in <span>08</span></a>
       </nav>
       <div class="mobile-menu-foot">
         <span>Dhaka, Bangladesh</span>
@@ -320,7 +320,7 @@ document.documentElement.classList.add("js");
       <div class="wrap">
         <div class="footer-top">
           <div class="footer-brand">
-            <a class="brand" href="index.html" aria-label="Sketchify home">
+            <a class="brand" href="index.jsp" aria-label="Sketchify home">
               <span class="brand-type">Sketchify</span>
             </a>
             <p class="footer-tagline">Tools and quiet guidance for a slower kind of making.</p>
@@ -329,17 +329,17 @@ document.documentElement.classList.add("js");
           <div class="footer-cols">
             <div class="footer-col">
               <h4>Studio</h4>
-              <a href="journal.html">The journal</a>
-              <a href="starter.html">Starter guides</a>
-              <a href="about.html">Our story</a>
-              <a href="profile.html">Creative profile</a>
+              <a href="journal.jsp">The journal</a>
+              <a href="starter.jsp">Starter guides</a>
+              <a href="about.jsp">Our story</a>
+              <a href="profile.jsp">Creative profile</a>
             </div>
             <div class="footer-col">
               <h4>Support</h4>
-              <a href="collection.html">Shipping &amp; returns</a>
-              <a href="profile.html#orders">Order tracking</a>
-              <a href="collection.html">Questions</a>
-              <a href="profile.html#saved">Contact</a>
+              <a href="collection.jsp">Shipping &amp; returns</a>
+              <a href="profile.jsp#orders">Order tracking</a>
+              <a href="collection.jsp">Questions</a>
+              <a href="profile.jsp#saved">Contact</a>
             </div>
           </div>
         </div>
@@ -690,7 +690,7 @@ document.documentElement.classList.add("js");
         addBagItem(snap, 1);
         toast(snap.name + " \u2014 added to your bag.", {
           actionLabel: "View bag",
-          actionHref: "cart.html",
+          actionHref: "cart.jsp",
         });
       }
       return;
@@ -716,7 +716,7 @@ document.documentElement.classList.add("js");
             items.length +
             (items.length === 1 ? " piece" : " pieces") +
             ") \u2014 added to your bag.",
-          { actionLabel: "View bag", actionHref: "cart.html" }
+          { actionLabel: "View bag", actionHref: "cart.jsp" }
         );
       }
     }
@@ -865,7 +865,7 @@ document.documentElement.classList.add("js");
     searchForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const q = searchForm.querySelector("input[name='q']").value.trim();
-      window.location.href = "collection.html" + (q ? "?q=" + encodeURIComponent(q) : "");
+      window.location.href = "collection.jsp" + (q ? "?q=" + encodeURIComponent(q) : "");
     });
   }
 
@@ -1555,7 +1555,7 @@ document.documentElement.classList.add("js");
       $$("[data-pane]").forEach((pane) => {
         pane.hidden = pane.dataset.pane !== mode;
       });
-      const url = mode === "register" ? "login.html?mode=register" : "login.html";
+      const url = mode === "register" ? "login.jsp?mode=register" : "login.jsp";
       if (window.history.replaceState) window.history.replaceState(null, "", url);
       const panel = $(".auth-panel");
       if (panel && window.scrollY > 120) panel.scrollIntoView({ behavior: "smooth" });

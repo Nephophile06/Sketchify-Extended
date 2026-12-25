@@ -340,7 +340,7 @@
       signoutBtn.addEventListener("click", function () {
         if (window.SketchifyToast) window.SketchifyToast("Signed out of studio session.");
         window.setTimeout(function () {
-          window.location.href = "login.html";
+          window.location.href = "login.jsp";
         }, 550);
       });
     }
@@ -567,7 +567,7 @@
             }));
             renderPassport();
             if (window.SketchifyToast) {
-              window.SketchifyToast("Items from " + id + " added to bag.", { actionLabel: "View bag", actionHref: "cart.html" });
+              window.SketchifyToast("Items from " + id + " added to bag.", { actionLabel: "View bag", actionHref: "cart.jsp" });
             }
           }
           return;
@@ -635,7 +635,7 @@
         if (p.mediums.length === 1) params.push("cat=" + encodeURIComponent(p.mediums[0]));
         if (p.level && p.level !== "all") params.push("level=" + encodeURIComponent(p.level));
         if (p.budget) params.push("price=" + encodeURIComponent(p.budget));
-        matchLinkEl.setAttribute("href", "collection.html" + (params.length ? "?" + params.join("&") : ""));
+        matchLinkEl.setAttribute("href", "collection.jsp" + (params.length ? "?" + params.join("&") : ""));
       }
     }
 

@@ -43,7 +43,7 @@
         '<div class="cart-thumb' + (item.tone ? " " + esc(item.tone) : "") + '">' + thumb + '</div>' +
         '<div class="cart-item-info">' +
         '<span class="cart-item-tag">' + esc(item.label || "Studio piece") + '</span>' +
-        '<h2 class="cart-item-title"><a href="collection.html">' + esc(item.title || item.name) + '</a></h2>' +
+        '<h2 class="cart-item-title"><a href="collection.jsp">' + esc(item.title || item.name) + '</a></h2>' +
         (item.desc ? '<p class="cart-item-desc">' + esc(item.desc) + '</p>' : "") +
         '<p class="cart-unit">' + esc(Bag.money(item.numPrice || 0)) + ' each</p>' +
         '</div>' +
