@@ -548,3 +548,553 @@
                         <use href="#i-check"></use>
                       </svg></span>
                     <span>
+                      <h4>Keep a water jar &amp; blot tissue</h4>
+                      <p>Fold a dry kitchen tissue next to clean rinse water so bristles blot damp, never dripping wet,
+                        before touching paint.</p>
+                    </span>
+                  </button>
+                </li>
+                <li>
+                  <button class="st-step-btn" type="button" data-step-check aria-pressed="false">
+                    <span class="st-step-n"><span class="st-n-txt">02</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-check"></use>
+                      </svg></span>
+                    <span>
+                      <h4>Block big shapes before details</h4>
+                      <p>Cover sky or background with the 1-inch wash brush, wait 5 minutes to touch-dry, then add clean
+                        petals with a fine round.</p>
+                    </span>
+                  </button>
+                </li>
+                <li>
+                  <button class="st-step-btn" type="button" data-step-check aria-pressed="false">
+                    <span class="st-step-n"><span class="st-n-txt">03</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-check"></use>
+                      </svg></span>
+                    <span>
+                      <h4>Wash brushes immediately</h4>
+                      <p>Swirl synthetic bristles in lukewarm water right after finishing and rest them flat &mdash;
+                        dried acrylic glues bristles stiff.</p>
+                    </span>
+                  </button>
+                </li>
+              </ol>
+              <p class="st-skip-box"><strong>Mistake to skip:</strong> Skipping the blot tissue floods paint with water,
+                turning velvety matte acrylic thin and streaky.</p>
+              <a class="link-arrow st-clean-link" href="collection.jsp?cat=painting&amp;level=beginner">Browse beginner
+                painting supplies
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-arrow"></use>
+                </svg>
+              </a>
+            </article>
+
+            <div class="st-trio">
+              <article class="st-trio-item">
+                <div class="st-trio-thumb tone-2">
+                  <img src="assets/img/products/canvas-panels.jpg" width="600" height="600" loading="lazy"
+                    alt="Six blank white cotton canvas panels stacked on a wooden table.">
+                </div>
+                <div class="st-trio-body">
+                  <span class="st-trio-role">Role 01 &middot; The Surface</span>
+                  <h4>Cotton Canvas Panels &mdash; Set of 6</h4>
+                  <p class="st-trio-tip"><strong>How to use it:</strong> Pre-primed cotton boards stay completely flat
+                    with zero warping &mdash; six panels keep practice pressure low.</p>
+                  <div class="st-trio-foot">
+                    <span class="price">Tk. 1,150</span>
+                    <button class="add-btn" type="button" data-add data-name="Cotton Canvas Panels">Add
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-plus"></use>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="st-trio-item">
+                <div class="st-trio-thumb">
+                  <img src="assets/img/products/pastel-acrylic-jars-6.jpg" width="736" height="1103" loading="lazy"
+                    alt="Six open glass jars of peach, orange, mint, and yellow acrylic paint.">
+                </div>
+                <div class="st-trio-body">
+                  <span class="st-trio-role">Role 02 &middot; The Main Tool</span>
+                  <h4>Matte Pastel Acrylic Jars &mdash; Set of 6</h4>
+                  <p class="st-trio-tip"><strong>How to use it:</strong> Spoon coin-sized dabs onto a ceramic plate and
+                    tighten jar lids right away so wide jars stay creamy.</p>
+                  <div class="st-trio-foot">
+                    <span class="price">Tk. 950</span>
+                    <button class="add-btn" type="button" data-add data-name="Matte Pastel Acrylic Jars â€” Set of 6">Add
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-plus"></use>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="st-trio-item">
+                <div class="st-trio-thumb tone-2">
+                  <img src="assets/img/products/himi-brushes.jpg" width="736" height="736" loading="lazy"
+                    alt="Five matte dove-grey HIMI flat and round synthetic brushes lined diagonally.">
+                </div>
+                <div class="st-trio-body">
+                  <span class="st-trio-role">Role 03 &middot; The Helper</span>
+                  <h4>HIMI Gouache &amp; Wash Brushes &mdash; Set of 5</h4>
+                  <p class="st-trio-tip"><strong>How to use it:</strong> Use the 1&quot; flat for background washes, No.
+                    12 for crisp shapes, and Nos. 3&ndash;7 rounds for fine stems.</p>
+                  <div class="st-trio-foot">
+                    <span class="price">Tk. 950</span>
+                    <button class="add-btn" type="button" data-add data-name="HIMI Gouache Brushes">Add
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-plus"></use>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Journaling -->
+        <div class="st-work-panel" role="tabpanel" id="panel-journal" aria-labelledby="tab-journal"
+          data-st-panel="journal" hidden>
+          <div class="st-work-grid">
+            <article class="st-howto-card">
+              <div class="st-howto-top">
+                <span class="st-feel-tag">10 minutes a day &middot; Anywhere</span>
+                <span class="st-step-badge" data-step-count>0 / 3 steps checked</span>
+              </div>
+              <h3>Starting a calm daily journal habit.</h3>
+              <p class="st-howto-why">Two muted ink shades plus repositionable sticky tabs cure blank-page perfectionism
+                &mdash; try these three simple steps on evening one.</p>
+              <ol class="st-steps-list">
+                <li>
+                  <button class="st-step-btn" type="button" data-step-check aria-pressed="false">
+                    <span class="st-step-n"><span class="st-n-txt">01</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-check"></use>
+                      </svg></span>
+                    <span>
+                      <h4>Turn page one into an ink test</h4>
+                      <p>Leave the very first leaf for testing new pens and markers so spread two opens completely
+                        pressure-free.</p>
+                    </span>
+                  </button>
+                </li>
+                <li>
+                  <button class="st-step-btn" type="button" data-step-check aria-pressed="false">
+                    <span class="st-step-n"><span class="st-n-txt">02</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-check"></use>
+                      </svg></span>
+                    <span>
+                      <h4>Pair one dark pen &amp; one soft accent</h4>
+                      <p>Write body notes in dark slate or taupe and highlight dates or small headers in blush or sky
+                        blue for instant clarity.</p>
+                    </span>
+                  </button>
+                </li>
+                <li>
+                  <button class="st-step-btn" type="button" data-step-check aria-pressed="false">
+                    <span class="st-step-n"><span class="st-n-txt">03</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-check"></use>
+                      </svg></span>
+                    <span>
+                      <h4>Keep temporary lists on movable tabs</h4>
+                      <p>Stick errands onto reusable flags inside the front flap instead of filling bound journal
+                        spreads with crossed-out chores.</p>
+                    </span>
+                  </button>
+                </li>
+              </ol>
+              <p class="st-skip-box"><strong>Mistake to skip:</strong> Drawing giant 30-day trackers on night one
+                &mdash; a date stamp and three honest lines builds the habit faster.</p>
+              <a class="link-arrow st-clean-link" href="collection.jsp?cat=notebooks&amp;level=beginner">Browse
+                beginner notebooks
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-arrow"></use>
+                </svg>
+              </a>
+            </article>
+
+            <div class="st-trio">
+              <article class="st-trio-item">
+                <div class="st-trio-thumb">
+                  <img src="assets/img/products/oatmeal-linen-journal.jpg" width="736" height="1308" loading="lazy"
+                    alt="Textured oatmeal woven linen hardcover journal with black ribbon bookmark.">
+                </div>
+                <div class="st-trio-body">
+                  <span class="st-trio-role">Role 01 &middot; The Surface</span>
+                  <h4>Oatmeal Woven Linen Journal</h4>
+                  <p class="st-trio-tip"><strong>How to use it:</strong> Flex covers gently along the spine before
+                    writing so spreads lie relaxed and bookmark tonight with the ribbon.</p>
+                  <div class="st-trio-foot">
+                    <span class="price">Tk. 790</span>
+                    <button class="add-btn" type="button" data-add data-name="Oatmeal Woven Linen Journal">Add
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-plus"></use>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="st-trio-item">
+                <div class="st-trio-thumb">
+                  <img src="assets/img/products/neutral-gel-pens-4.jpg" width="560" height="560" loading="lazy"
+                    alt="Four pastel Morandi matte gel pens lined up on white paper.">
+                </div>
+                <div class="st-trio-body">
+                  <span class="st-trio-role">Role 02 &middot; The Main Tool</span>
+                  <h4>Morandi Matte Gel Pens &mdash; Set of 4</h4>
+                  <p class="st-trio-tip"><strong>How to use it:</strong> Crisp 0.5 mm ink keeps handwriting airy without
+                    soaking thin spreads &mdash; pause 2 seconds before closing the book.</p>
+                  <div class="st-trio-foot">
+                    <span class="price">Tk. 240</span>
+                    <button class="add-btn" type="button" data-add data-name="Morandi Matte Gel Pens â€” Set of 4">Add
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-plus"></use>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="st-trio-item">
+                <div class="st-trio-thumb tone-2">
+                  <img src="assets/img/products/weekly-index-tabs-book.jpg" width="736" height="736" loading="lazy"
+                    alt="Open booklet of warm neutral sticky notes, arch flags, and index tabs.">
+                </div>
+                <div class="st-trio-body">
+                  <span class="st-trio-role">Role 03 &middot; The Helper</span>
+                  <h4>Neutral Planner Sticky Tabs Booklet</h4>
+                  <p class="st-trio-tip"><strong>How to use it:</strong> Anchor arch tabs along outer page edges for
+                    monthly sections and use weekly flags for movable study lists.</p>
+                  <div class="st-trio-foot">
+                    <span class="price">Tk. 320</span>
+                    <button class="add-btn" type="button" data-add data-name="Neutral Planner Sticky Tabs Booklet">Add
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-plus"></use>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 4: Brush Lettering -->
+        <div class="st-work-panel" role="tabpanel" id="panel-letter" aria-labelledby="tab-letter" data-st-panel="letter"
+          hidden>
+          <div class="st-work-grid">
+            <article class="st-howto-card">
+              <div class="st-howto-top">
+                <span class="st-feel-tag">Rhythm drill &middot; Gift cards</span>
+                <span class="st-step-badge" data-step-count>0 / 3 steps checked</span>
+              </div>
+              <h3>Starting brush lettering without fraying nibs.</h3>
+              <p class="st-howto-why">Water-based brush markers create bold calligraphy strokes from sitting one once
+                you hold the nib at the right slant on smooth cardstock.</p>
+              <ol class="st-steps-list">
+                <li>
+                  <button class="st-step-btn" type="button" data-step-check aria-pressed="false">
+                    <span class="st-step-n"><span class="st-n-txt">01</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-check"></use>
+                      </svg></span>
+                    <span>
+                      <h4>Tilt the marker to 45&deg;</h4>
+                      <p>Keep the felt cone leaning gently sideways across the paper instead of pressing vertically
+                        straight down onto the delicate point.</p>
+                    </span>
+                  </button>
+                </li>
+                <li>
+                  <button class="st-step-btn" type="button" data-step-check aria-pressed="false">
+                    <span class="st-step-n"><span class="st-n-txt">02</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-check"></use>
+                      </svg></span>
+                    <span>
+                      <h4>Press down, whisper back up</h4>
+                      <p>Practise one card of thick pressed downstrokes followed by feather-light upstrokes before
+                        joining letters into short words.</p>
+                    </span>
+                  </button>
+                </li>
+                <li>
+                  <button class="st-step-btn" type="button" data-step-check aria-pressed="false">
+                    <span class="st-step-n"><span class="st-n-txt">03</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-check"></use>
+                      </svg></span>
+                    <span>
+                      <h4>Outline dried ink with fineliner</h4>
+                      <p>Add a hairline drop shadow down and right with waterproof India ink once dry to turn practice
+                        words into finished gift tags.</p>
+                    </span>
+                  </button>
+                </li>
+              </ol>
+              <p class="st-skip-box"><strong>Mistake to skip:</strong> Drilling brush pens on rough textured cotton
+                paper acts like fine sandpaper and splits felt tips early.</p>
+              <a class="link-arrow st-clean-link" href="collection.jsp?cat=pens&amp;level=beginner">Browse beginner
+                pens &amp; markers
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#i-arrow"></use>
+                </svg>
+              </a>
+            </article>
+
+            <div class="st-trio">
+              <article class="st-trio-item">
+                <div class="st-trio-thumb">
+                  <img src="assets/img/products/textured-pastel-art-paper.jpg" width="600" height="900" loading="lazy"
+                    alt="Eight sheets of textured pastel art paper fanned in muted tones.">
+                </div>
+                <div class="st-trio-body">
+                  <span class="st-trio-role">Role 01 &middot; The Surface</span>
+                  <h4>Textured Pastel Art Paper Sheets &mdash; Set of 8</h4>
+                  <p class="st-trio-tip"><strong>How to use it:</strong> Cut one sheet into four small A6 cards for gift
+                    tags, quote bookmarks, and stress-free brushstroke drills.</p>
+                  <div class="st-trio-foot">
+                    <span class="price">Tk. 450</span>
+                    <button class="add-btn" type="button" data-add data-name="Textured Pastel Art Paper Sheets">Add
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-plus"></use>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="st-trio-item">
+                <div class="st-trio-thumb">
+                  <img src="assets/img/products/brush-markers.jpg" width="736" height="980" loading="lazy"
+                    alt="Pastel and botanical twin-tip water-based brush markers fanned beside vertical colour strokes.">
+                </div>
+                <div class="st-trio-body">
+                  <span class="st-trio-role">Role 02 &middot; The Main Tool</span>
+                  <h4>Twin-Tip Water-Based Brush Markers &mdash; Set of 24</h4>
+                  <p class="st-trio-tip"><strong>How to use it:</strong> Letter headlines with the soft brush cone,
+                    switch ends for fine bullet labels, and store trays flat.</p>
+                  <div class="st-trio-foot">
+                    <span class="price">Tk. 1,150</span>
+                    <button class="add-btn" type="button" data-add data-name="Twin-Tip Water-Based Brush Markers">Add
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-plus"></use>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="st-trio-item">
+                <div class="st-trio-thumb tone-2">
+                  <img src="assets/img/products/faber-eccentric-fineliners-2.jpg" width="400" height="533"
+                    loading="lazy" alt="Two grey Faber-Castell Pitt Artist fineliner pens on white.">
+                </div>
+                <div class="st-trio-body">
+                  <span class="st-trio-role">Role 03 &middot; The Helper</span>
+                  <h4>Faber-Castell Pitt Artist Pens &mdash; Duo</h4>
+                  <p class="st-trio-tip"><strong>How to use it:</strong> Hold upright for shadows and botanical frames
+                    &mdash; waterproof India ink never smears beside damp colour.</p>
+                  <div class="st-trio-foot">
+                    <span class="price">Tk. 450</span>
+                    <button class="add-btn" type="button" data-add data-name="Faber-Castell Pitt Artist Pens â€” Duo">Add
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-plus"></use>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: INTERACTIVE LIVE BUDGET DESK BUILDER -->
+    <section class="st-sec st-sec--blush" id="budgets" data-chapter="budgets">
+      <div class="wrap">
+        <header class="st-sec-head reveal">
+          <div>
+            <h2>Slide your budget &mdash;<br>build your basket live.</h2>
+          </div>
+          <p class="st-sec-note">Drag the ceiling slider to filter baskets, or untick any item inside to update its live total before adding to bag.</p>
+        </header>
+
+        <div class="st-budget-controls reveal">
+          <div class="st-budget-slider-box">
+            <div class="st-range-head">
+              <strong data-budget-ceiling>Up to Tk. 1,600</strong>
+            </div>
+            <input class="st-range" type="range" min="700" max="2500" step="50" value="1600"
+              aria-label="Filter baskets by maximum budget" data-budget-slider>
+          </div>
+
+          <div class="st-chips-row" role="group" aria-label="Quick budget presets">
+            <button class="st-opt-chip" type="button" data-budget-snap="800" aria-pressed="false">Under Tk. 800</button>
+            <button class="st-opt-chip" type="button" data-budget-snap="1600" aria-pressed="true">Up to Tk.
+              1,600</button>
+            <button class="st-opt-chip" type="button" data-budget-snap="2500" aria-pressed="false">Up to Tk.
+              2,500</button>
+            <button class="st-opt-chip" type="button" data-budget-snap="9999" aria-pressed="false">Show all</button>
+          </div>
+        </div>
+
+        <div class="st-budget-grid reveal">
+          <!-- Basket 1 -->
+          <article class="st-budget-card is-in-budget" data-budget-card>
+            <div class="st-budget-head">
+              <div class="st-budget-badges">
+                <span class="st-tier-pill">Tier 01 &middot; Under Tk. 800</span>
+                <span class="st-fit-pill" data-fit-badge>Fits your budget</span>
+              </div>
+              <h3>The Pocket Desk Starter</h3>
+              <p>For low-budget starters who want neat daily planning, smooth gel ink, and zero blank-book hesitation.
+              </p>
+            </div>
+
+            <div class="st-basket-list">
+              <div class="st-basket-row" data-basket-row>
+                <input class="st-b-check" type="checkbox" checked data-basket-check data-item-price="320"
+                  aria-label="Include Daily To-Do Notepad">
+                <div class="st-basket-thumb">
+                  <img src="assets/img/products/daily-notepad.jpg" width="499" height="499" loading="lazy"
+                    alt="Blush pink tear-off to-do notepad with a pen resting across it.">
+                </div>
+                <div class="st-basket-info">
+                  <strong>Daily To-Do Notepad &mdash; Blush</strong>
+                  <span>Tear-off grid keeps first pages light</span>
+                </div>
+                <div class="st-basket-right">
+                  <span class="p">Tk. 320</span>
+                  <button class="st-mini-add" type="button" data-add data-name="Daily To-Do Notepad"
+                    aria-label="Add Daily To-Do Notepad to bag">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#i-plus"></use>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="st-basket-row" data-basket-row>
+                <input class="st-b-check" type="checkbox" checked data-basket-check data-item-price="220"
+                  aria-label="Include Botanical Olive and Cream Gel Pens">
+                <div class="st-basket-thumb tone-2">
+                  <img src="assets/img/products/sage-cream-gel-pens-2.jpg" width="736" height="735" loading="lazy"
+                    alt="Two minimalist gel pens in deep olive green and cream on a sage background.">
+                </div>
+                <div class="st-basket-info">
+                  <strong>Botanical Olive &amp; Cream Gel Pens &mdash; Duo</strong>
+                  <span>Soft-grip 0.5 mm daily writers</span>
+                </div>
+                <div class="st-basket-right">
+                  <span class="p">Tk. 220</span>
+                  <button class="st-mini-add" type="button" data-add
+                    data-name="Botanical Olive &amp; Cream Gel Pens â€” Duo"
+                    aria-label="Add Botanical Olive and Cream Gel Pens to bag">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#i-plus"></use>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="st-basket-row" data-basket-row>
+                <input class="st-b-check" type="checkbox" checked data-basket-check data-item-price="240"
+                  aria-label="Include Folder-Tab Sticky Notes">
+                <div class="st-basket-thumb tone-2">
+                  <img src="assets/img/products/folder-index-sticky-notes.jpg" width="735" height="727" loading="lazy"
+                    alt="Two folder-shaped sticky note pads in butter cream and periwinkle blue.">
+                </div>
+                <div class="st-basket-info">
+                  <strong>Folder-Tab Sticky Notes &mdash; Set of 2</strong>
+                  <span>Dividers &amp; movable page reminders</span>
+                </div>
+                <div class="st-basket-right">
+                  <span class="p">Tk. 240</span>
+                  <button class="st-mini-add" type="button" data-add data-name="Folder-Tab Sticky Notes â€” Set of 2"
+                    aria-label="Add Folder-Tab Sticky Notes to bag">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#i-plus"></use>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="st-basket-foot">
+              <div class="st-basket-total">
+                <span data-basket-count-label>3 matched pieces</span>
+                <strong data-basket-total>Tk. 780</strong>
+              </div>
+              <div class="st-deliv-track" aria-hidden="true">
+                <div class="st-deliv-fill" data-deliv-fill style="--bar-w: 31%;"></div>
+              </div>
+              <p class="st-basket-note" data-deliv-note>Light everyday spend &mdash; add Tk. 1,720 more for free
+                delivery.</p>
+              <div class="st-basket-actions">
+                <button class="btn btn-primary" type="button" data-add-bundle="The Pocket Desk Starter" data-count="3">
+                  <span data-bundle-label>Add all 3 pieces &middot; Tk. 780</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-plus"></use>
+                  </svg>
+                </button>
+                <a class="link-arrow st-clean-link st-basket-sub"
+                  href="collection.jsp?level=beginner&amp;price=under">Browse singles under Tk. 500
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-arrow"></use>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Basket 2 -->
+          <article class="st-budget-card st-budget-card--featured is-in-budget" data-budget-card>
+            <div class="st-budget-head">
+              <div class="st-budget-badges">
+                <span class="st-tier-pill">Tier 02 &middot; Tk. 800 &ndash; 1,600</span>
+                <span class="st-fit-pill" data-fit-badge>Fits your budget</span>
+              </div>
+              <h3>The Daily Journaling Desk</h3>
+              <p>A sturdy lay-flat cloth journal paired with mild highlighters and clean sticky tabs for nightly
+                writing.</p>
+            </div>
+
+            <div class="st-basket-list">
+              <div class="st-basket-row" data-basket-row>
+                <input class="st-b-check" type="checkbox" checked data-basket-check data-item-price="780"
+                  aria-label="Include Cotton-Linen Writing Journal">
+                <div class="st-basket-thumb">
+                  <img src="assets/img/products/cotton-linen-journal.jpg" width="640" height="640" loading="lazy"
+                    alt="Grey cotton-linen hardcover notebook with an elastic band and ivory pages.">
+                </div>
+                <div class="st-basket-info">
+                  <strong>Cotton-Linen Writing Journal</strong>
+                  <span>Cloth hardcover with ivory ruled sheets</span>
+                </div>
+                <div class="st-basket-right">
+                  <span class="p">Tk. 780</span>
+                  <button class="st-mini-add" type="button" data-add data-name="Cotton-Linen Writing Journal"
+                    aria-label="Add Cotton-Linen Writing Journal to bag">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <use href="#i-plus"></use>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="st-basket-row" data-basket-row>
+                <input class="st-b-check" type="checkbox" checked data-basket-check data-item-price="380"
+                  aria-label="Include Retro Mild-Tone Highlighters">
+                <div class="st-basket-thumb tone-2">
+                  <img src="assets/img/products/retro-pastel-highlighters-5.jpg" width="735" height="954" loading="lazy"
+                    alt="Five retro pastel highlighters standing in a row.">
+                </div>
+                <div class="st-basket-info">
+                  <strong>Retro Mild-Tone Highlighters &mdash; Set of 5</strong>
+                  <span>Muted headers without harsh glare</span>
+                </div>
+                <div class="st-basket-right">
+                  <span class="p">Tk. 380</span>
