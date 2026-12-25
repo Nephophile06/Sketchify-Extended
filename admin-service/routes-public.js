@@ -1,0 +1,287 @@
+'use strict';
+
+const db = require('./db');
+
+const SORT_SQL = {
+  price_asc: 'p.price_bdt ASC, p.product_id ASC',
+  price_desc: 'p.price_bdt DESC, p.product_id ASC',
+  rating: 'p.rating DESC, p.product_id ASC',
+  newest: 'p.created_at DESC, p.product_id DESC',
+};
+
+async function handlePublicApi(req, res, parsedUrl, sendJson, readJsonBody) {
+  const method = req.method.toUpperCase();
+  const pathname = parsedUrl.pathname;
+
+  // POST /api/newsletter
+  if (method === 'POST' && pathname === '/api/newsletter') {
+    let body;
+    try { body = await readJsonBody(req); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!email || !email.includes('@')) {
+      sendJson(res, 400, { ok: false, message: 'Valid email is required.' });
+      return true;
+    }
+    try {
+      await db.query(
+        `MERGE INTO newsletter_subscribers ns
+         USING (SELECT :email AS email FROM DUAL) src
+         ON (LOWER(ns.email) = src.email)
+         WHEN NOT MATCHED THEN INSERT (email) VALUES (:email)`,
+        { email },
+        { autoCommit: true }
+      );
+      sendJson(res, 200, { ok: true, message: 'Subscribed to studio notes.' });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Subscription failed.' });
+    }
+    return true;
+  }
+
+  // POST /api/contact
+  if (method === 'POST' && pathname === '/api/contact') {
+    let body;
+    try { body = await readJsonBody(req, 16384); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    const senderName = String(body.sender_name || body.name || '').trim();
+    const senderEmail = String(body.sender_email || body.email || '').trim().toLowerCase();
+    const subject = String(body.subject || '').trim() || 'General inquiry';
+    const message = String(body.message || '').trim();
+    if (!senderName || !senderEmail || !message) {
+      sendJson(res, 400, { ok: false, message: 'Name, email, and message are required.' });
+      return true;
+    }
+    try {
+      await db.query(
+        `INSERT INTO contact_feedback (sender_name, sender_email, subject, message)
+         VALUES (:senderName, :senderEmail, :subject, :message)`,
+        { senderName, senderEmail, subject, message },
+        { autoCommit: true }
+      );
+      sendJson(res, 201, { ok: true, message: 'Thank you—your note has reached the studio desk.' });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to submit message.' });
+    }
+    return true;
+  }
+
+  if (method !== 'GET') return false;
+
+  // 1. GET /api/categories
+  if (pathname === '/api/categories') {
+    try {
+      const result = await db.query(`
+        SELECT c.category_id, c.slug, c.display_name, c.group_name, c.sort_order,
+               COUNT(p.product_id) AS product_count
+        FROM categories c
+        LEFT JOIN products p ON p.category_id = c.category_id
+        GROUP BY c.category_id, c.slug, c.display_name, c.group_name, c.sort_order
+        ORDER BY c.sort_order ASC, c.category_id ASC
+      `);
+      sendJson(res, 200, { ok: true, items: result.rows });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: 'Failed to load categories' });
+    }
+    return true;
+  }
+
+  // 2. GET /api/products
+  if (pathname === '/api/products') {
+    try {
+      const sp = parsedUrl.searchParams;
+      const where = ['1 = 1'];
+      const binds = {};
+
+      const cat = (sp.get('cat') || '').trim().toLowerCase();
+      if (cat && cat !== 'all') {
+        where.push('LOWER(c.slug) = :cat');
+        binds.cat = cat;
+      }
+
+      const skill = (sp.get('skill') || '').trim().toLowerCase();
+      if (skill && skill !== 'all') {
+        where.push('(LOWER(p.skill_level) = :skill OR LOWER(p.skill_level) = \'all\')');
+        binds.skill = skill;
+      }
+
+      const search = (sp.get('search') || '').trim().toLowerCase();
+      if (search) {
+        where.push('(LOWER(p.title) LIKE :q OR LOWER(p.short_desc) LIKE :q)');
+        binds.q = `%${search}%`;
+      }
+
+      if (sp.get('featured') === '1') {
+        where.push('p.is_featured = 1');
+      }
+      if (sp.get('starter') === '1') {
+        where.push('p.is_starter_kit = 1');
+      }
+
+      const page = Math.max(1, parseInt(sp.get('page') || '1', 10) || 1);
+      const limit = Math.min(100, Math.max(1, parseInt(sp.get('limit') || '24', 10) || 24));
+      const offset = (page - 1) * limit;
+      const orderBy = SORT_SQL[sp.get('sort')] || 'p.product_id ASC';
+      const whereClause = where.join(' AND ');
+
+      const countRes = await db.query(
+        `SELECT COUNT(*) AS TOTAL
+         FROM products p
+         JOIN categories c ON c.category_id = p.category_id
+         WHERE ${whereClause}`,
+        binds
+      );
+      const total = countRes.rows[0] ? countRes.rows[0].TOTAL : 0;
+
+      const listRes = await db.query(
+        `SELECT p.product_id, p.slug, p.title, p.short_desc, p.how_to_use,
+                p.price_bdt, p.stock_qty, p.in_stock, p.skill_level, p.rating,
+                p.badge_label, p.image_path, p.image_width, p.image_height,
+                p.image_alt, p.tone_class, p.is_featured, p.is_starter_kit,
+                c.slug AS category_slug, c.display_name AS category_name
+         FROM products p
+         JOIN categories c ON c.category_id = p.category_id
+         WHERE ${whereClause}
+         ORDER BY ${orderBy}
+         OFFSET :offset ROWS FETCH NEXT :limit ROWS ONLY`,
+        { ...binds, offset, limit }
+      );
+
+      sendJson(res, 200, {
+        ok: true,
+        total,
+        page,
+        limit,
+        items: listRes.rows,
+      });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: 'Failed to load products' });
+    }
+    return true;
+  }
+
+  // 3. GET /api/products/:slug/reviews
+  if (pathname.startsWith('/api/products/') && pathname.endsWith('/reviews')) {
+    const slug = decodeURIComponent(
+      pathname.slice('/api/products/'.length, -'/reviews'.length)
+    ).trim();
+    if (!slug || slug.includes('/')) return false;
+    try {
+      const r = await db.query(
+        `SELECT pr.review_id, pr.rating, pr.review_text, pr.created_at,
+                u.full_name AS author_name, u.skill_level
+         FROM product_reviews pr
+         JOIN products p ON p.product_id = pr.product_id
+         JOIN users u ON u.user_id = pr.user_id
+         WHERE p.slug = :slug AND pr.is_approved = 1
+         ORDER BY pr.created_at DESC`,
+        { slug }
+      );
+      sendJson(res, 200, { ok: true, items: r.rows });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: 'Failed to load reviews' });
+    }
+    return true;
+  }
+
+  // 4. GET /api/products/:slug
+  if (pathname.startsWith('/api/products/')) {
+    const slug = decodeURIComponent(pathname.slice('/api/products/'.length)).trim();
+    if (!slug || slug.includes('/')) return false;
+    try {
+      const result = await db.query(
+        `SELECT p.*, c.slug AS category_slug, c.display_name AS category_name
+         FROM products p
+         JOIN categories c ON c.category_id = p.category_id
+         WHERE p.slug = :slug`,
+        { slug }
+      );
+      if (!result.rows.length) {
+        sendJson(res, 404, { ok: false, error: 'Product not found' });
+        return true;
+      }
+      sendJson(res, 200, { ok: true, item: result.rows[0] });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: 'Failed to load product' });
+    }
+    return true;
+  }
+
+  // 4. GET /api/starter-bundles
+  if (pathname === '/api/starter-bundles') {
+    try {
+      const bundlesRes = await db.query(`
+        SELECT bundle_id, slug, tier_label, title, description, target_budget
+        FROM starter_bundles
+        ORDER BY target_budget ASC, bundle_id ASC
+      `);
+      const itemsRes = await db.query(`
+        SELECT bi.bundle_id, bi.sort_order,
+               p.product_id, p.slug, p.title, p.price_bdt, p.image_path, p.image_alt,
+               c.slug AS category_slug
+        FROM starter_bundle_items bi
+        JOIN products p ON p.product_id = bi.product_id
+        JOIN categories c ON c.category_id = p.category_id
+        ORDER BY bi.bundle_id ASC, bi.sort_order ASC
+      `);
+
+      const byBundle = new Map();
+      for (const row of itemsRes.rows) {
+        if (!byBundle.has(row.BUNDLE_ID)) byBundle.set(row.BUNDLE_ID, []);
+        byBundle.get(row.BUNDLE_ID).push(row);
+      }
+
+      const items = bundlesRes.rows.map((b) => ({
+        ...b,
+        products: byBundle.get(b.BUNDLE_ID) || [],
+      }));
+      sendJson(res, 200, { ok: true, items });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: 'Failed to load starter bundles' });
+    }
+    return true;
+  }
+
+  // 5. GET /api/journal & GET /api/journal/:slug
+  if (pathname === '/api/journal') {
+    try {
+      const cat = (parsedUrl.searchParams.get('cat') || '').trim().toLowerCase();
+      const where = cat && cat !== 'all' ? 'WHERE LOWER(category_tag) = :cat' : '';
+      const binds = cat && cat !== 'all' ? { cat } : {};
+      const r = await db.query(
+        `SELECT article_id, slug, category_tag, title, excerpt, read_minutes, cover_image, published_at
+         FROM journal_articles ${where}
+         ORDER BY published_at DESC, article_id ASC`,
+        binds
+      );
+      sendJson(res, 200, { ok: true, items: r.rows });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: 'Failed to load journal articles' });
+    }
+    return true;
+  }
+
+  if (pathname.startsWith('/api/journal/')) {
+    const slug = decodeURIComponent(pathname.slice('/api/journal/'.length)).trim();
+    if (!slug || slug.includes('/')) return false;
+    try {
+      const r = await db.query('SELECT * FROM journal_articles WHERE slug = :slug', { slug });
+      if (!r.rows.length) {
+        sendJson(res, 404, { ok: false, error: 'Article not found' });
+        return true;
+      }
+      sendJson(res, 200, { ok: true, item: r.rows[0] });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: 'Failed to load article' });
+    }
+    return true;
+  }
+
+  return false;
+}
+
+module.exports = { handlePublicApi };
