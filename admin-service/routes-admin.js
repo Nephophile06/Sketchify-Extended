@@ -1,7 +1,107 @@
 'use strict';
 
+const crypto = require('crypto');
+const https = require('https');
+const path = require('path');
 const oracledb = require('oracledb');
 const db = require('./db');
+
+const PROD_SORT_SQL = {
+  newest: 'p.product_id DESC',
+  stock_asc: 'p.stock_qty ASC, p.product_id ASC',
+  price_asc: 'p.price_bdt ASC, p.product_id ASC',
+  price_desc: 'p.price_bdt DESC, p.product_id ASC',
+  title_asc: 'LOWER(p.title) ASC, p.product_id ASC',
+};
+
+async function getProductsSummary() {
+  const r = await db.query(`
+    SELECT COUNT(*) AS total,
+           SUM(CASE WHEN in_stock = 1 AND stock_qty > 0 THEN 1 ELSE 0 END) AS in_stock_cnt,
+           SUM(CASE WHEN in_stock = 1 AND stock_qty BETWEEN 1 AND 5 THEN 1 ELSE 0 END) AS low_stock_cnt,
+           SUM(CASE WHEN in_stock = 0 OR stock_qty = 0 THEN 1 ELSE 0 END) AS out_of_stock_cnt
+    FROM products
+  `);
+  const row = r.rows[0] || {};
+  return {
+    total: Number(row.TOTAL || 0),
+    inStock: Number(row.IN_STOCK_CNT || 0),
+    lowStock: Number(row.LOW_STOCK_CNT || 0),
+    outOfStock: Number(row.OUT_OF_STOCK_CNT || 0),
+  };
+}
+
+function uploadToCloudinary(dataUrl, filename) {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) {
+    const err = new Error('CLOUDINARY_MISSING');
+    err.code = 'CLOUDINARY_MISSING';
+    throw err;
+  }
+
+  const baseName = slugify(path.parse(filename || 'piece').name) || 'piece';
+  const publicId = `sketchify/products/${baseName}-${Date.now().toString().slice(-5)}`;
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const overwrite = 'true';
+  const toSign = `overwrite=${overwrite}&public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
+  const signature = crypto.createHash('sha1').update(toSign, 'utf8').digest('hex');
+
+  const formBody = new URLSearchParams({
+    file: dataUrl,
+    api_key: apiKey,
+    timestamp,
+    public_id: publicId,
+    overwrite,
+    signature,
+  }).toString();
+
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        hostname: 'api.cloudinary.com',
+        path: `/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Content-Length': Buffer.byteLength(formBody),
+        },
+      },
+      (resp) => {
+        const chunks = [];
+        resp.on('data', (c) => chunks.push(c));
+        resp.on('end', () => {
+          try {
+            const raw = Buffer.concat(chunks).toString('utf8');
+            const parsed = JSON.parse(raw);
+            if (resp.statusCode >= 400 || parsed.error) {
+              reject(new Error(parsed.error?.message || `Cloudinary HTTP ${resp.statusCode}`));
+              return;
+            }
+            const secureUrl = parsed.secure_url || '';
+            const optimizedUrl = secureUrl.replace('/image/upload/', '/image/upload/f_auto,q_auto/');
+            resolve({
+              url: optimizedUrl,
+              raw_url: secureUrl,
+              public_id: parsed.public_id,
+              width: parsed.width,
+              height: parsed.height,
+            });
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+    );
+    req.on('error', reject);
+    req.setTimeout(30000, () => {
+      req.destroy(new Error('Cloudinary upload timed out'));
+    });
+    req.write(formBody);
+    req.end();
+  });
+}
 
 function slugify(text) {
   return String(text || '')
@@ -52,7 +152,7 @@ function buildRangeStats(orders, users, days) {
 }
 
 async function buildLiveOverview() {
-  const [catRes, prodRes, bundleRes, userRes, ordRes, revRes, fbRes] = await Promise.all([
+  const [catRes, prodRes, bundleRes, userRes, ordRes, soldRes, revRes, fbRes] = await Promise.all([
     db.query(`
       SELECT c.slug, c.display_name AS label, c.group_name,
              COUNT(p.product_id) AS cnt,
@@ -73,6 +173,7 @@ async function buildLiveOverview() {
     db.query('SELECT COUNT(*) AS cnt FROM starter_bundles'),
     db.query('SELECT user_id, full_name, email, role, skill_level, interests, created_at FROM users ORDER BY created_at DESC'),
     db.query('SELECT order_id, order_ref, recipient_name, area_city, delivery_zone, payment_method, gift_note, total_bdt, order_status, created_at FROM orders ORDER BY created_at DESC'),
+    db.query('SELECT product_id, NVL(SUM(quantity), 0) AS units_sold, NVL(SUM(line_total_bdt), 0) AS rev_bdt FROM order_items GROUP BY product_id'),
     db.query('SELECT COUNT(*) AS cnt FROM product_reviews WHERE is_approved = 0'),
     db.query("SELECT COUNT(*) AS cnt FROM contact_feedback WHERE status = 'OPEN'"),
   ]);
@@ -92,8 +193,8 @@ async function buildLiveOverview() {
   }));
 
   const totalProducts = products.length;
-  const inStockCount = products.filter((p) => p.inStock).length;
-  const outOfStockCount = totalProducts - inStockCount;
+  const outOfStockCount = products.filter((p) => !p.inStock || p.stockQty === 0).length;
+  const inStockCount = totalProducts - outOfStockCount;
   const prices = products.map((p) => p.price);
   const minPrice = prices.length ? Math.min(...prices) : 0;
   const maxPrice = prices.length ? Math.max(...prices) : 0;
@@ -140,7 +241,7 @@ async function buildLiveOverview() {
   ];
 
   const lowStock = products
-    .filter((p) => p.stockQty <= 10 || !p.inStock)
+    .filter((p) => p.inStock && p.stockQty > 0 && p.stockQty <= 5)
     .slice(0, 8)
     .map((p) => ({
       title: p.title,
@@ -149,8 +250,20 @@ async function buildLiveOverview() {
       price: p.price,
     }));
 
+  const soldMap = new Map();
+  soldRes.rows.forEach((r) => {
+    soldMap.set(r.PRODUCT_ID, {
+      unitsSold: Number(r.UNITS_SOLD || 0),
+      revenueBdt: Number(r.REV_BDT || 0),
+    });
+  });
+
   const topSellers = [...products]
-    .sort((a, b) => b.rating - a.rating)
+    .map((p) => {
+      const s = soldMap.get(p.id) || { unitsSold: 0, revenueBdt: 0 };
+      return { ...p, unitsSold: s.unitsSold, revenueBdt: s.revenueBdt };
+    })
+    .sort((a, b) => b.unitsSold - a.unitsSold || b.rating - a.rating)
     .slice(0, 6);
 
   return {
@@ -181,12 +294,14 @@ async function buildLiveOverview() {
       all: buildRangeStats(orders, users, 0),
     },
     recentOrders: orders.slice(0, 8).map((o) => ({
-      ref: o.ORDER_REF,
+      orderRef: o.ORDER_REF,
+      placedAt: new Date(o.CREATED_AT).toLocaleDateString(),
       customer: o.RECIPIENT_NAME,
-      city: o.AREA_CITY,
-      totalBdt: Number(o.TOTAL_BDT),
+      parcelType: o.GIFT_NOTE && String(o.GIFT_NOTE).trim() ? 'Gift' : 'Standard',
+      area: o.AREA_CITY,
+      totalBdt: Number(o.TOTAL_BDT || 0),
       status: o.ORDER_STATUS,
-      payment: o.PAYMENT_METHOD,
+      paymentMethod: o.PAYMENT_METHOD,
     })),
     lowStock,
     topSellers,
@@ -226,31 +341,119 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
     return true;
   }
 
-  // 2. Admin Products CRUD (/api/admin/products)
+  // 2a. POST /api/admin/upload-image (Cloudinary signed upload)
+  if (method === 'POST' && pathname === '/api/admin/upload-image') {
+    let body;
+    try { body = await readJsonBody(req, 10 * 1024 * 1024); } catch (err) {
+      const msg = err.message === 'PAYLOAD_TOO_LARGE'
+        ? 'Image file is too large (max ~7 MB).'
+        : 'Invalid upload payload.';
+      sendJson(res, 400, { ok: false, message: msg });
+      return true;
+    }
+    const dataUrl = typeof body.dataUrl === 'string' ? body.dataUrl.trim() : '';
+    const filename = typeof body.filename === 'string' ? body.filename.trim() : 'piece.jpg';
+    if (!dataUrl.startsWith('data:image/')) {
+      sendJson(res, 400, { ok: false, message: 'Please select a valid image file (JPG, PNG, WebP).' });
+      return true;
+    }
+    try {
+      const uploaded = await uploadToCloudinary(dataUrl, filename);
+      sendJson(res, 200, { ok: true, ...uploaded });
+    } catch (err) {
+      if (err.code === 'CLOUDINARY_MISSING') {
+        sendJson(res, 503, {
+          ok: false,
+          message: 'Cloudinary credentials missing in admin-service/.env. Paste an image URL instead.',
+        });
+        return true;
+      }
+      sendJson(res, 502, { ok: false, message: `Image upload failed: ${err.message}` });
+    }
+    return true;
+  }
+
+  // 2b. Admin Products CRUD (/api/admin/products)
   if (pathname === '/api/admin/products') {
     if (method === 'GET') {
       try {
         const sp = parsedUrl.searchParams;
         const page = Math.max(1, parseInt(sp.get('page') || '1', 10) || 1);
-        const limit = Math.min(100, Math.max(1, parseInt(sp.get('limit') || '25', 10) || 25));
+        const limit = Math.min(100, Math.max(1, parseInt(sp.get('limit') || '16', 10) || 16));
         const offset = (page - 1) * limit;
-        const q = (sp.get('search') || '').trim().toLowerCase();
-        const where = q ? 'WHERE LOWER(p.title) LIKE :q OR LOWER(p.slug) LIKE :q' : '';
-        const binds = q ? { q: `%${q}%` } : {};
 
-        const cRes = await db.query(`SELECT COUNT(*) AS TOTAL FROM products p ${where}`, binds);
-        const r = await db.query(
-          `SELECT p.product_id, p.category_id, p.slug, p.title, p.price_bdt, p.stock_qty, p.in_stock,
-                  p.skill_level, p.rating, p.badge_label, p.image_path, p.is_featured, p.is_starter_kit,
-                  c.slug AS category_slug, c.display_name AS category_name
-           FROM products p
-           JOIN categories c ON c.category_id = p.category_id
-           ${where}
-           ORDER BY p.product_id DESC
-           OFFSET :offset ROWS FETCH NEXT :limit ROWS ONLY`,
-          { ...binds, offset, limit }
-        );
-        sendJson(res, 200, { ok: true, total: cRes.rows[0].TOTAL, page, limit, items: r.rows });
+        const where = ['1 = 1'];
+        const binds = {};
+
+        const qRaw = (sp.get('search') || '').trim();
+        if (qRaw) {
+          const idClean = qRaw.replace(/^#/, '');
+          if (/^\d+$/.test(idClean)) {
+            where.push('(p.product_id = :exactId OR LOWER(p.title) LIKE :q OR LOWER(p.slug) LIKE :q)');
+            binds.exactId = Number(idClean);
+            binds.q = `%${qRaw.toLowerCase()}%`;
+          } else {
+            where.push('(LOWER(p.title) LIKE :q OR LOWER(p.slug) LIKE :q OR LOWER(c.display_name) LIKE :q)');
+            binds.q = `%${qRaw.toLowerCase()}%`;
+          }
+        }
+
+        const cat = (sp.get('cat') || '').trim().toLowerCase();
+        if (cat && cat !== 'all') {
+          where.push('LOWER(c.slug) = :cat');
+          binds.cat = cat;
+        }
+
+        const status = (sp.get('status') || '').trim().toLowerCase();
+        if (status === 'in_stock') {
+          where.push('p.in_stock = 1 AND p.stock_qty > 0');
+        } else if (status === 'low_stock') {
+          where.push('p.in_stock = 1 AND p.stock_qty BETWEEN 1 AND 5');
+        } else if (status === 'out_of_stock') {
+          where.push('(p.in_stock = 0 OR p.stock_qty = 0)');
+        }
+
+        const whereClause = where.join(' AND ');
+        const orderBy = PROD_SORT_SQL[sp.get('sort')] || PROD_SORT_SQL.newest;
+
+        const [cRes, listRes, summary, catsRes] = await Promise.all([
+          db.query(
+            `SELECT COUNT(*) AS TOTAL
+             FROM products p
+             JOIN categories c ON c.category_id = p.category_id
+             WHERE ${whereClause}`,
+            binds
+          ),
+          db.query(
+            `SELECT p.product_id, p.category_id, p.slug, p.title, p.short_desc, p.how_to_use,
+                    p.price_bdt, p.stock_qty, p.in_stock, p.skill_level, p.rating,
+                    p.badge_label, p.image_path, p.cloudinary_id, p.image_alt,
+                    p.is_featured, p.is_starter_kit,
+                    c.slug AS category_slug, c.display_name AS category_name
+             FROM products p
+             JOIN categories c ON c.category_id = p.category_id
+             WHERE ${whereClause}
+             ORDER BY ${orderBy}
+             OFFSET :offset ROWS FETCH NEXT :limit ROWS ONLY`,
+            { ...binds, offset, limit }
+          ),
+          getProductsSummary(),
+          db.query(`
+            SELECT category_id, slug, display_name, group_name
+            FROM categories
+            ORDER BY sort_order ASC, category_id ASC
+          `),
+        ]);
+
+        sendJson(res, 200, {
+          ok: true,
+          total: Number(cRes.rows[0]?.TOTAL || 0),
+          page,
+          limit,
+          summary,
+          categories: catsRes.rows,
+          items: listRes.rows,
+        });
       } catch (err) {
         sendJson(res, 500, { ok: false, message: 'Failed to load products.' });
       }
@@ -267,25 +470,31 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
       const categoryId = Number(body.category_id);
       const priceBdt = Number(body.price_bdt);
       const imagePath = String(body.image_path || '').trim();
-      if (!title || !categoryId || !(priceBdt >= 0) || !imagePath) {
-        sendJson(res, 400, { ok: false, message: 'title, category_id, price_bdt, and image_path are required.' });
+      if (!title || !categoryId || !Number.isFinite(priceBdt) || priceBdt < 0 || !imagePath) {
+        sendJson(res, 400, { ok: false, message: 'Title, collection, valid price, and image are required.' });
         return true;
       }
-      const slug = slugify(body.slug || `${title}-${Date.now().toString().slice(-4)}`);
-      const stockQty = Math.max(0, Number(body.stock_qty ?? 25));
+      let slug = slugify(body.slug || title) || `piece-${Date.now().toString().slice(-5)}`;
+      const stockQty = Math.max(0, Math.round(Number(body.stock_qty ?? 25)));
       const inStock = stockQty > 0 ? 1 : 0;
       const skillLevel = ['beginner', 'intermediate', 'advanced', 'all'].includes(body.skill_level)
         ? body.skill_level
         : 'beginner';
+      const isFeatured = body.is_featured ? 1 : 0;
 
       try {
+        const dup = await db.query('SELECT product_id FROM products WHERE slug = :slug', { slug });
+        if (dup.rows.length) {
+          slug = `${slug.slice(0, 134)}-${Date.now().toString().slice(-4)}`;
+        }
+
         const ins = await db.query(
           `INSERT INTO products (
              category_id, slug, title, short_desc, how_to_use, price_bdt,
-             stock_qty, in_stock, skill_level, badge_label, image_path, cloudinary_id, image_alt
+             stock_qty, in_stock, skill_level, badge_label, image_path, cloudinary_id, image_alt, is_featured
            ) VALUES (
              :categoryId, :slug, :title, :shortDesc, :howToUse, :priceBdt,
-             :stockQty, :inStock, :skillLevel, :badgeLabel, :imagePath, :cloudinaryId, :imageAlt
+             :stockQty, :inStock, :skillLevel, :badgeLabel, :imagePath, :cloudinaryId, :imageAlt, :isFeatured
            ) RETURNING product_id INTO :pid`,
           {
             categoryId,
@@ -301,11 +510,13 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
             imagePath,
             cloudinaryId: String(body.cloudinary_id || '').trim() || null,
             imageAlt: String(body.image_alt || title).trim(),
+            isFeatured,
             pid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
           },
           { autoCommit: true }
         );
-        sendJson(res, 201, { ok: true, product_id: ins.outBinds.pid[0], slug });
+        const summary = await getProductsSummary();
+        sendJson(res, 201, { ok: true, product_id: ins.outBinds.pid[0], slug, summary });
       } catch (err) {
         sendJson(res, 500, { ok: false, message: 'Failed to create product.' });
       }
@@ -313,6 +524,47 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
     }
   }
 
+  // 2c. Fast inline stock control: PATCH /api/admin/products/:id/stock
+  const stockMatch = pathname.match(/^\/api\/admin\/products\/(\d+)\/stock$/);
+  if (method === 'PATCH' && stockMatch) {
+    const pid = Number(stockMatch[1]);
+    let body;
+    try { body = await readJsonBody(req); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    try {
+      const curRes = await db.query('SELECT stock_qty FROM products WHERE product_id = :pid', { pid });
+      if (!curRes.rows.length) {
+        sendJson(res, 404, { ok: false, message: 'Product not found.' });
+        return true;
+      }
+      const currentQty = Number(curRes.rows[0].STOCK_QTY || 0);
+      const nextQty = body.stock_qty !== undefined
+        ? Math.max(0, Math.round(Number(body.stock_qty)))
+        : Math.max(0, currentQty + Math.round(Number(body.delta || 0)));
+      const nextInStock = nextQty > 0 ? 1 : 0;
+
+      await db.query(
+        'UPDATE products SET stock_qty = :nextQty, in_stock = :nextInStock WHERE product_id = :pid',
+        { nextQty, nextInStock, pid },
+        { autoCommit: true }
+      );
+      const summary = await getProductsSummary();
+      sendJson(res, 200, {
+        ok: true,
+        product_id: pid,
+        stock_qty: nextQty,
+        in_stock: nextInStock,
+        summary,
+      });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to update stock.' });
+    }
+    return true;
+  }
+
+  // 2d. Edit / Delete product: PUT & DELETE /api/admin/products/:id
   if (pathname.startsWith('/api/admin/products/')) {
     const pid = Number(pathname.slice('/api/admin/products/'.length));
     if (!pid) {
@@ -325,29 +577,83 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
         sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
         return true;
       }
+
+      const sets = [];
+      const binds = { pid };
+
+      if (body.category_id !== undefined && Number(body.category_id)) {
+        sets.push('category_id = :categoryId');
+        binds.categoryId = Number(body.category_id);
+      }
+      if (body.slug !== undefined && String(body.slug).trim()) {
+        sets.push('slug = :slug');
+        binds.slug = slugify(body.slug);
+      }
+      if (body.title !== undefined && String(body.title).trim()) {
+        sets.push('title = :title');
+        binds.title = String(body.title).trim();
+      }
+      if (body.short_desc !== undefined) {
+        sets.push('short_desc = :shortDesc');
+        binds.shortDesc = String(body.short_desc).trim() || null;
+      }
+      if (body.how_to_use !== undefined) {
+        sets.push('how_to_use = :howToUse');
+        binds.howToUse = String(body.how_to_use).trim() || null;
+      }
+      if (body.price_bdt !== undefined && Number.isFinite(Number(body.price_bdt))) {
+        sets.push('price_bdt = :priceBdt');
+        binds.priceBdt = Math.max(0, Number(body.price_bdt));
+      }
+      if (body.stock_qty !== undefined && body.stock_qty !== '' && Number.isFinite(Number(body.stock_qty))) {
+        const sq = Math.max(0, Math.round(Number(body.stock_qty)));
+        sets.push('stock_qty = :stockQty', 'in_stock = :inStock');
+        binds.stockQty = sq;
+        binds.inStock = sq > 0 ? 1 : 0;
+      }
+      if (body.skill_level !== undefined && ['beginner', 'intermediate', 'advanced', 'all'].includes(body.skill_level)) {
+        sets.push('skill_level = :skillLevel');
+        binds.skillLevel = body.skill_level;
+      }
+      if (body.badge_label !== undefined) {
+        sets.push('badge_label = :badgeLabel');
+        binds.badgeLabel = String(body.badge_label).trim() || null;
+      }
+      if (body.image_path !== undefined && String(body.image_path).trim()) {
+        sets.push('image_path = :imagePath');
+        binds.imagePath = String(body.image_path).trim();
+      }
+      if (body.cloudinary_id !== undefined) {
+        sets.push('cloudinary_id = :cloudinaryId');
+        binds.cloudinaryId = String(body.cloudinary_id).trim() || null;
+      }
+      if (body.image_alt !== undefined) {
+        sets.push('image_alt = :imageAlt');
+        binds.imageAlt = String(body.image_alt).trim() || null;
+      }
+      if (body.is_featured !== undefined) {
+        sets.push('is_featured = :isFeatured');
+        binds.isFeatured = body.is_featured ? 1 : 0;
+      }
+
+      if (!sets.length) {
+        sendJson(res, 400, { ok: false, message: 'No valid fields provided to update.' });
+        return true;
+      }
+
       try {
         const upd = await db.query(
-          `UPDATE products
-           SET title = COALESCE(:title, title),
-               price_bdt = COALESCE(:priceBdt, price_bdt),
-               stock_qty = COALESCE(:stockQty, stock_qty),
-               in_stock = COALESCE(:inStock, in_stock),
-               image_path = COALESCE(:imagePath, image_path),
-               badge_label = :badgeLabel
-           WHERE product_id = :pid`,
-          {
-            pid,
-            title: body.title !== undefined ? String(body.title).trim() : null,
-            priceBdt: body.price_bdt !== undefined ? Number(body.price_bdt) : null,
-            stockQty: body.stock_qty !== undefined ? Math.max(0, Number(body.stock_qty)) : null,
-            inStock: body.in_stock !== undefined ? (body.in_stock ? 1 : 0) : null,
-            imagePath: body.image_path !== undefined ? String(body.image_path).trim() : null,
-            badgeLabel: body.badge_label !== undefined ? (String(body.badge_label).trim() || null) : null,
-          },
+          `UPDATE products SET ${sets.join(', ')} WHERE product_id = :pid`,
+          binds,
           { autoCommit: true }
         );
-        sendJson(res, 200, { ok: true, updated: upd.rowsAffected || 0 });
+        const summary = await getProductsSummary();
+        sendJson(res, 200, { ok: true, updated: upd.rowsAffected || 0, summary });
       } catch (err) {
+        if (err && (err.errorNum === 1 || String(err.message).includes('ORA-00001'))) {
+          sendJson(res, 409, { ok: false, message: 'That URL slug is already used by another piece.' });
+          return true;
+        }
         sendJson(res, 500, { ok: false, message: 'Failed to update product.' });
       }
       return true;
@@ -355,7 +661,8 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
     if (method === 'DELETE') {
       try {
         const del = await db.query('DELETE FROM products WHERE product_id = :pid', { pid }, { autoCommit: true });
-        sendJson(res, 200, { ok: true, deleted: del.rowsAffected || 0 });
+        const summary = await getProductsSummary();
+        sendJson(res, 200, { ok: true, deleted: del.rowsAffected || 0, summary });
       } catch (err) {
         sendJson(res, 500, { ok: false, message: 'Failed to delete product.' });
       }

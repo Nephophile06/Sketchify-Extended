@@ -24,8 +24,44 @@
   const rangeBtns = document.querySelectorAll('[data-range]');
 
   const overviewPanel = document.querySelector('[data-view-panel="overview"]');
+  const productsPanel = document.querySelector('[data-view-panel="products"]');
   const previewPanel = document.querySelector('[data-view-panel="module-preview"]');
   const backOverviewBtn = document.querySelector('[data-back-overview]');
+  const addProductBtn = document.querySelector('[data-open-add-product]');
+
+  const prodDrawer = document.querySelector('[data-prod-drawer]');
+  const prodForm = document.querySelector('[data-prod-form]');
+  const prodDrawerPreview = document.querySelector('[data-drawer-preview]');
+  const prodDrawerPlaceholder = document.querySelector('[data-drawer-placeholder]');
+  const prodDrawerFile = document.querySelector('[data-drawer-file]');
+  const prodDrawerImgUrl = document.querySelector('[data-drawer-img-url]');
+  const prodUploadStatus = document.querySelector('[data-upload-status]');
+  const prodDrawerAlert = document.querySelector('[data-drawer-alert]');
+  const prodDrawerSave = document.querySelector('[data-drawer-save]');
+  const prodDrawerCat = document.querySelector('[data-drawer-cat]');
+
+  const prodSearchInput = document.querySelector('[data-prod-search]');
+  const prodCatSelect = document.querySelector('[data-prod-cat]');
+  const prodSortSelect = document.querySelector('[data-prod-sort]');
+  const prodTbody = document.querySelector('[data-prod-tbody]');
+  const prodEmpty = document.querySelector('[data-prod-empty]');
+  const prodRangeLabel = document.querySelector('[data-prod-range-label]');
+  const prodPager = document.querySelector('[data-prod-pager]');
+
+  const prodState = {
+    page: 1,
+    limit: 16,
+    search: '',
+    cat: 'all',
+    status: 'all',
+    sort: 'newest',
+    items: [],
+    categories: [],
+    total: 0,
+    summary: null,
+    editingId: null,
+    slugTouched: false,
+  };
 
   const globalSearchInput = document.querySelector('[data-global-search]');
   const lookupPopover = document.querySelector('[data-lookup-results]');
@@ -226,8 +262,8 @@
               <span>${esc(item.categoryLabel)}</span>
             </div>
             <div class="sold-meta">
-              <strong>${item.unitsSold} sold</strong>
-              <span>${money(item.revenueBdt)}</span>
+              <strong>${Number(item.unitsSold || 0)} sold</strong>
+              <span>${money(item.revenueBdt || 0)}</span>
             </div>
           </li>`
         )
@@ -443,6 +479,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeModal();
+      closeProductDrawer();
       if (lookupPopover) lookupPopover.hidden = true;
     }
     if (e.key === '/' && document.activeElement !== globalSearchInput && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
@@ -775,18 +812,28 @@
     navBtns.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.nav === key));
     toggleSidebar(false);
 
+    if (overviewPanel) overviewPanel.hidden = key !== 'overview';
+    if (productsPanel) productsPanel.hidden = key !== 'products';
+    if (addProductBtn) addProductBtn.hidden = key !== 'products';
+
     if (key === 'overview') {
-      if (overviewPanel) overviewPanel.hidden = false;
       if (previewPanel) previewPanel.hidden = true;
       if (rangeGroup) rangeGroup.hidden = false;
       if (pageHeading) pageHeading.textContent = 'Studio Overview';
       return;
     }
 
+    if (key === 'products') {
+      if (previewPanel) previewPanel.hidden = true;
+      if (rangeGroup) rangeGroup.hidden = true;
+      if (pageHeading) pageHeading.textContent = 'Products & Stock';
+      loadAdminProducts();
+      return;
+    }
+
     const meta = MODULE_META[key];
     if (!meta || !previewPanel) return;
 
-    if (overviewPanel) overviewPanel.hidden = true;
     previewPanel.hidden = false;
     if (rangeGroup) rangeGroup.hidden = true;
     if (pageHeading) pageHeading.textContent = meta.title;
@@ -818,6 +865,605 @@
   });
 
   backOverviewBtn?.addEventListener('click', () => switchNav('overview'));
+
+  // ---------- Products & Stock Management Controller ----------
+  function slugifyLocal(text) {
+    return String(text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 140);
+  }
+
+  function stockBadgeInfo(stockQty, inStock) {
+    const qty = Number(stockQty || 0);
+    if (!inStock || qty <= 0) return { cls: 'stock-badge--out', label: 'Out of stock' };
+    if (qty <= 5) return { cls: 'stock-badge--low', label: 'Low stock' };
+    return { cls: 'stock-badge--in', label: 'In stock' };
+  }
+
+  function applyProdSummary(summary) {
+    if (!summary) return;
+    prodState.summary = summary;
+    const set = (sel, v) => {
+      const el = document.querySelector(sel);
+      if (el) el.textContent = v;
+    };
+    set('[data-prod-stat="total"]', summary.total);
+    set('[data-prod-stat="inStock"]', summary.inStock);
+    set('[data-prod-stat="lowStock"]', summary.lowStock);
+    set('[data-prod-stat="outOfStock"]', summary.outOfStock);
+    set('[data-sb-products]', summary.total);
+    const sub = document.querySelector('[data-prod-sub]');
+    if (sub) {
+      const catCount = prodState.categories.length || 14;
+      sub.textContent = `${summary.total} pieces across ${catCount} collections · Live Oracle inventory`;
+    }
+  }
+
+  function syncProdFilterUI() {
+    document.querySelectorAll('[data-prod-kpi-filter]').forEach((card) => {
+      card.classList.toggle('is-selected', card.dataset.prodKpiFilter === prodState.status);
+    });
+    document.querySelectorAll('[data-prod-pill]').forEach((pill) => {
+      pill.classList.toggle('is-active', pill.dataset.prodPill === prodState.status);
+    });
+  }
+
+  function populateCategorySelects(cats) {
+    if (!Array.isArray(cats) || !cats.length) return;
+    prodState.categories = cats;
+
+    if (prodCatSelect) {
+      const prev = prodCatSelect.value || prodState.cat || 'all';
+      prodCatSelect.innerHTML =
+        '<option value="all">All Collections</option>' +
+        cats.map((c) => `<option value="${esc(c.SLUG)}">${esc(c.DISPLAY_NAME)}</option>`).join('');
+      prodCatSelect.value = prev;
+    }
+
+    if (prodDrawerCat) {
+      const prevId = prodDrawerCat.value;
+      prodDrawerCat.innerHTML = cats
+        .map((c) => `<option value="${c.CATEGORY_ID}">${esc(c.DISPLAY_NAME)}</option>`)
+        .join('');
+      if (prevId) prodDrawerCat.value = prevId;
+    }
+  }
+
+  async function loadOverviewSilently() {
+    try {
+      const res = await fetch('/api/admin/overview', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.ok && data.overview) {
+        state.overview = data.overview;
+        renderStaticOverview();
+        renderRangeDependent();
+        renderCollectionsGrid(collectionFilterInput ? collectionFilterInput.value : '');
+      }
+    } catch (_) {
+      // Ignore silent refresh failures
+    }
+  }
+
+  async function loadAdminProducts() {
+    if (!prodTbody) return;
+    const params = new URLSearchParams({
+      page: String(prodState.page),
+      limit: String(prodState.limit),
+      sort: prodState.sort,
+    });
+    if (prodState.search) params.set('search', prodState.search);
+    if (prodState.cat && prodState.cat !== 'all') params.set('cat', prodState.cat);
+    if (prodState.status && prodState.status !== 'all') params.set('status', prodState.status);
+
+    try {
+      const res = await fetch(`/api/admin/products?${params.toString()}`, {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        window.location.replace('/login?reason=restricted');
+        return;
+      }
+      const data = await res.json();
+      if (!data || !data.ok) return;
+
+      prodState.items = data.items || [];
+      prodState.total = Number(data.total || 0);
+      populateCategorySelects(data.categories || []);
+      applyProdSummary(data.summary);
+      syncProdFilterUI();
+      renderProductsTable();
+      renderProductsPagination();
+    } catch (_) {
+      // Keep existing rows on transient error
+    }
+  }
+
+  function renderProductsTable() {
+    if (!prodTbody) return;
+    const items = prodState.items;
+    if (!items.length) {
+      prodTbody.innerHTML = '';
+      if (prodEmpty) prodEmpty.hidden = false;
+      return;
+    }
+    if (prodEmpty) prodEmpty.hidden = true;
+
+    prodTbody.innerHTML = items
+      .map((p) => {
+        const badge = p.BADGE_LABEL
+          ? `<span class="prod-badge-chip">${esc(p.BADGE_LABEL)}</span>`
+          : '';
+        const st = stockBadgeInfo(p.STOCK_QTY, p.IN_STOCK === 1);
+        const qty = Number(p.STOCK_QTY || 0);
+        return `
+          <tr data-prod-row="${p.PRODUCT_ID}">
+            <td>
+              <div class="prod-cell-piece">
+                <img class="prod-thumb" src="${esc(p.IMAGE_PATH || '')}" alt="${esc(p.IMAGE_ALT || p.TITLE)}" loading="lazy">
+                <div class="prod-piece-meta">
+                  <div class="prod-title-line">
+                    <strong>${esc(p.TITLE)}</strong>
+                    ${badge}
+                  </div>
+                  <span class="prod-piece-sub">#${p.PRODUCT_ID} &middot; ${esc(p.SLUG)}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="prod-col-meta">
+                <strong>${esc(p.CATEGORY_NAME)}</strong>
+                <span>${esc(p.SKILL_LEVEL || 'beginner')}</span>
+              </div>
+            </td>
+            <td class="prod-price">${money(p.PRICE_BDT)}</td>
+            <td>
+              <div class="stock-control">
+                <div class="stock-stepper" aria-label="Adjust stock quantity">
+                  <button type="button" class="stock-step-btn" data-stock-delta="-1" data-pid="${p.PRODUCT_ID}" ${qty <= 0 ? 'disabled' : ''} aria-label="Decrease stock">&minus;</button>
+                  <span class="stock-qty-val" data-qty-val="${p.PRODUCT_ID}">${qty}</span>
+                  <button type="button" class="stock-step-btn" data-stock-delta="1" data-pid="${p.PRODUCT_ID}" aria-label="Increase stock">+</button>
+                </div>
+                <span class="stock-badge ${st.cls}" data-stock-badge="${p.PRODUCT_ID}">${st.label}</span>
+              </div>
+            </td>
+            <td>
+              <div class="prod-actions">
+                <button type="button" class="row-act-btn" data-edit-prod="${p.PRODUCT_ID}">Edit</button>
+                <button type="button" class="row-act-btn row-act-btn--danger" data-del-prod="${p.PRODUCT_ID}">Delete</button>
+              </div>
+            </td>
+          </tr>`;
+      })
+      .join('');
+
+    prodTbody.querySelectorAll('[data-stock-delta]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pid = Number(btn.dataset.pid);
+        const delta = Number(btn.dataset.stockDelta);
+        adjustProductStock(pid, delta, btn);
+      });
+    });
+
+    prodTbody.querySelectorAll('[data-edit-prod]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const prod = prodState.items.find((x) => x.PRODUCT_ID === Number(btn.dataset.editProd));
+        if (prod) openProductDrawer(prod);
+      });
+    });
+
+    prodTbody.querySelectorAll('[data-del-prod]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const prod = prodState.items.find((x) => x.PRODUCT_ID === Number(btn.dataset.delProd));
+        if (prod) openDeleteProductModal(prod);
+      });
+    });
+  }
+
+  function renderProductsPagination() {
+    if (!prodPager || !prodRangeLabel) return;
+    const total = prodState.total;
+    const limit = prodState.limit;
+    const page = prodState.page;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+
+    if (!total) {
+      prodRangeLabel.textContent = '0 pieces';
+      prodPager.innerHTML = '';
+      return;
+    }
+
+    const start = (page - 1) * limit + 1;
+    const end = Math.min(total, page * limit);
+    prodRangeLabel.textContent = `Showing ${start}–${end} of ${total} pieces`;
+
+    const pages = [];
+    for (let i = 1; i <= totalPages; i += 1) {
+      if (i === 1 || i === totalPages || (i >= page - 1 && i <= page + 1)) {
+        pages.push(i);
+      } else if (pages[pages.length - 1] !== '...') {
+        pages.push('...');
+      }
+    }
+
+    prodPager.innerHTML =
+      `<button type="button" class="pager-btn" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>Prev</button>` +
+      pages
+        .map((pg) =>
+          pg === '...'
+            ? '<span class="pager-ellipsis">&hellip;</span>'
+            : `<button type="button" class="pager-btn ${pg === page ? 'is-active' : ''}" data-page="${pg}">${pg}</button>`
+        )
+        .join('') +
+      `<button type="button" class="pager-btn" data-page="${page + 1}" ${page >= totalPages ? 'disabled' : ''}>Next</button>`;
+
+    prodPager.querySelectorAll('[data-page]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = Number(btn.dataset.page);
+        if (next >= 1 && next <= totalPages && next !== prodState.page) {
+          prodState.page = next;
+          loadAdminProducts();
+        }
+      });
+    });
+  }
+
+  async function adjustProductStock(pid, delta, triggerBtn) {
+    if (triggerBtn) triggerBtn.disabled = true;
+    try {
+      const res = await fetch(`/api/admin/products/${pid}/stock`, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delta }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) return;
+
+      const qty = Number(data.stock_qty || 0);
+      const inStock = Number(data.in_stock || 0);
+      const item = prodState.items.find((x) => x.PRODUCT_ID === pid);
+      if (item) {
+        item.STOCK_QTY = qty;
+        item.IN_STOCK = inStock;
+      }
+
+      const qtyEl = document.querySelector(`[data-qty-val="${pid}"]`);
+      if (qtyEl) qtyEl.textContent = qty;
+
+      const decBtn = document.querySelector(`[data-stock-delta="-1"][data-pid="${pid}"]`);
+      if (decBtn) decBtn.disabled = qty <= 0;
+
+      const badgeEl = document.querySelector(`[data-stock-badge="${pid}"]`);
+      if (badgeEl) {
+        const st = stockBadgeInfo(qty, inStock === 1);
+        badgeEl.className = `stock-badge ${st.cls}`;
+        badgeEl.textContent = st.label;
+      }
+
+      applyProdSummary(data.summary);
+      loadOverviewSilently();
+    } finally {
+      if (triggerBtn && !(delta < 0 && (prodState.items.find((x) => x.PRODUCT_ID === pid)?.STOCK_QTY || 0) <= 0)) {
+        triggerBtn.disabled = false;
+      }
+    }
+  }
+
+  function setDrawerPreview(url) {
+    if (!prodDrawerPreview || !prodDrawerPlaceholder) return;
+    const clean = (url || '').trim();
+    if (clean) {
+      prodDrawerPreview.src = clean;
+      prodDrawerPreview.hidden = false;
+      prodDrawerPlaceholder.style.display = 'none';
+    } else {
+      prodDrawerPreview.removeAttribute('src');
+      prodDrawerPreview.hidden = true;
+      prodDrawerPlaceholder.style.display = '';
+    }
+  }
+
+  function showDrawerAlert(msg) {
+    if (!prodDrawerAlert) return;
+    if (!msg) {
+      prodDrawerAlert.hidden = true;
+      prodDrawerAlert.textContent = '';
+      return;
+    }
+    prodDrawerAlert.textContent = msg;
+    prodDrawerAlert.hidden = false;
+  }
+
+  function setUploadStatus(text, tone) {
+    if (!prodUploadStatus) return;
+    prodUploadStatus.textContent = text;
+    prodUploadStatus.className = 'drawer-upload-status' + (tone ? ` is-${tone}` : '');
+  }
+
+  function openProductDrawer(product) {
+    if (!prodDrawer || !prodForm) return;
+    prodForm.reset();
+    showDrawerAlert('');
+    setUploadStatus('Auto-uploads to Cloudinary', '');
+
+    const ey = document.querySelector('[data-drawer-eyebrow]');
+    const ti = document.querySelector('[data-drawer-title]');
+
+    if (product) {
+      prodState.editingId = product.PRODUCT_ID;
+      prodState.slugTouched = true;
+      if (ey) ey.textContent = `Edit Piece #${product.PRODUCT_ID}`;
+      if (ti) ti.textContent = 'Edit Product';
+      if (prodDrawerSave) prodDrawerSave.textContent = 'Save Changes';
+
+      prodForm.elements.product_id.value = product.PRODUCT_ID;
+      prodForm.elements.cloudinary_id.value = product.CLOUDINARY_ID || '';
+      prodForm.elements.image_path.value = product.IMAGE_PATH || '';
+      prodForm.elements.title.value = product.TITLE || '';
+      prodForm.elements.slug.value = product.SLUG || '';
+      if (prodDrawerCat) prodDrawerCat.value = String(product.CATEGORY_ID);
+      prodForm.elements.skill_level.value = product.SKILL_LEVEL || 'beginner';
+      prodForm.elements.price_bdt.value = Number(product.PRICE_BDT || 0);
+      prodForm.elements.stock_qty.value = Number(product.STOCK_QTY || 0);
+      prodForm.elements.badge_label.value = product.BADGE_LABEL || '';
+      prodForm.elements.is_featured.checked = product.IS_FEATURED === 1;
+      prodForm.elements.short_desc.value = product.SHORT_DESC || '';
+      prodForm.elements.how_to_use.value = product.HOW_TO_USE || '';
+      prodForm.elements.image_alt.value = product.IMAGE_ALT || '';
+      setDrawerPreview(product.IMAGE_PATH || '');
+    } else {
+      prodState.editingId = null;
+      prodState.slugTouched = false;
+      if (ey) ey.textContent = 'New Catalogue Entry';
+      if (ti) ti.textContent = 'Add New Product';
+      if (prodDrawerSave) prodDrawerSave.textContent = 'Save Product';
+      prodForm.elements.stock_qty.value = 25;
+      prodForm.elements.product_id.value = '';
+      prodForm.elements.cloudinary_id.value = '';
+      setDrawerPreview('');
+    }
+
+    prodDrawer.hidden = false;
+    setTimeout(() => prodForm.elements.title?.focus(), 60);
+  }
+
+  function closeProductDrawer() {
+    if (prodDrawer) prodDrawer.hidden = true;
+  }
+
+  function openDeleteProductModal(prod) {
+    openModal(
+      `Remove Piece #${prod.PRODUCT_ID}`,
+      'Delete from catalogue?',
+      `
+        <div class="prod-cell-piece" style="margin-bottom:14px;">
+          <img class="prod-thumb" src="${esc(prod.IMAGE_PATH || '')}" alt="${esc(prod.TITLE)}">
+          <div class="prod-piece-meta">
+            <strong>${esc(prod.TITLE)}</strong>
+            <span class="prod-piece-sub">${esc(prod.CATEGORY_NAME)} &middot; ${money(prod.PRICE_BDT)} &middot; ${Number(prod.STOCK_QTY || 0)} in stock</span>
+          </div>
+        </div>
+        <p style="margin:0; font-size:0.9rem; color:var(--muted);">This permanently deletes the piece from Oracle. It will disappear from the storefront catalogue immediately.</p>
+        <div class="modal-confirm-actions">
+          <button type="button" class="pill-btn" data-confirm-cancel>Cancel</button>
+          <button type="button" class="danger-btn" data-confirm-delete="${prod.PRODUCT_ID}">Delete Permanently</button>
+        </div>
+      `
+    );
+
+    modalBody?.querySelector('[data-confirm-cancel]')?.addEventListener('click', closeModal);
+    modalBody?.querySelector('[data-confirm-delete]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = 'Deleting…';
+      try {
+        const res = await fetch(`/api/admin/products/${prod.PRODUCT_ID}`, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          closeModal();
+          await loadAdminProducts();
+          loadOverviewSilently();
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Delete Permanently';
+        }
+      } catch (_) {
+        btn.disabled = false;
+        btn.textContent = 'Delete Permanently';
+      }
+    });
+  }
+
+  // Bind Products & Stock events
+  document.querySelector('[data-open-add-product]')?.addEventListener('click', () => openProductDrawer(null));
+  document.querySelectorAll('[data-drawer-close]').forEach((btn) => btn.addEventListener('click', closeProductDrawer));
+  prodDrawer?.addEventListener('click', (e) => {
+    if (e.target === prodDrawer) closeProductDrawer();
+  });
+
+  document.querySelectorAll('[data-prod-kpi-filter]').forEach((card) => {
+    card.addEventListener('click', () => {
+      prodState.status = card.dataset.prodKpiFilter || 'all';
+      prodState.page = 1;
+      syncProdFilterUI();
+      loadAdminProducts();
+    });
+  });
+
+  document.querySelectorAll('[data-prod-pill]').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      prodState.status = pill.dataset.prodPill || 'all';
+      prodState.page = 1;
+      syncProdFilterUI();
+      loadAdminProducts();
+    });
+  });
+
+  let prodSearchTimer = null;
+  prodSearchInput?.addEventListener('input', () => {
+    clearTimeout(prodSearchTimer);
+    prodSearchTimer = setTimeout(() => {
+      prodState.search = prodSearchInput.value.trim();
+      prodState.page = 1;
+      loadAdminProducts();
+    }, 220);
+  });
+
+  prodCatSelect?.addEventListener('change', () => {
+    prodState.cat = prodCatSelect.value || 'all';
+    prodState.page = 1;
+    loadAdminProducts();
+  });
+
+  prodSortSelect?.addEventListener('change', () => {
+    prodState.sort = prodSortSelect.value || 'newest';
+    prodState.page = 1;
+    loadAdminProducts();
+  });
+
+  document.querySelector('[data-prod-reset]')?.addEventListener('click', () => {
+    prodState.search = '';
+    prodState.cat = 'all';
+    prodState.status = 'all';
+    prodState.sort = 'newest';
+    prodState.page = 1;
+    if (prodSearchInput) prodSearchInput.value = '';
+    if (prodCatSelect) prodCatSelect.value = 'all';
+    if (prodSortSelect) prodSortSelect.value = 'newest';
+    syncProdFilterUI();
+    loadAdminProducts();
+  });
+
+  prodForm?.elements.title?.addEventListener('input', () => {
+    if (!prodState.editingId && !prodState.slugTouched && prodForm.elements.slug) {
+      prodForm.elements.slug.value = slugifyLocal(prodForm.elements.title.value);
+    }
+  });
+
+  prodForm?.elements.slug?.addEventListener('input', () => {
+    prodState.slugTouched = true;
+  });
+
+  prodDrawerImgUrl?.addEventListener('input', () => {
+    setDrawerPreview(prodDrawerImgUrl.value);
+  });
+
+  prodDrawerFile?.addEventListener('change', () => {
+    const file = prodDrawerFile.files && prodDrawerFile.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setUploadStatus('Select an image file', 'err');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = String(reader.result || '');
+      setDrawerPreview(dataUrl);
+      setUploadStatus('Uploading to Cloudinary…', '');
+      if (prodDrawerSave) prodDrawerSave.disabled = true;
+      try {
+        const res = await fetch('/api/admin/upload-image', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: file.name, dataUrl }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setUploadStatus(data.message || 'Upload failed', 'err');
+          return;
+        }
+        if (prodDrawerImgUrl) prodDrawerImgUrl.value = data.url;
+        if (prodForm?.elements.cloudinary_id) prodForm.elements.cloudinary_id.value = data.public_id || '';
+        setDrawerPreview(data.url);
+        setUploadStatus('Uploaded to Cloudinary', 'ok');
+      } catch (_) {
+        setUploadStatus('Upload failed — paste URL instead', 'err');
+      } finally {
+        if (prodDrawerSave) prodDrawerSave.disabled = false;
+        prodDrawerFile.value = '';
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  prodForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showDrawerAlert('');
+
+    const title = prodForm.elements.title.value.trim();
+    const categoryId = Number(prodForm.elements.category_id.value);
+    const priceBdt = Number(prodForm.elements.price_bdt.value);
+    const stockQty = Number(prodForm.elements.stock_qty.value);
+    const imagePath = prodForm.elements.image_path.value.trim();
+
+    if (!title || !categoryId || !Number.isFinite(priceBdt) || priceBdt < 0 || !imagePath) {
+      showDrawerAlert('Please fill in Title, Collection, valid Price, and an Image URL (or upload a photo).');
+      return;
+    }
+
+    const payload = {
+      title,
+      slug: prodForm.elements.slug.value.trim(),
+      category_id: categoryId,
+      skill_level: prodForm.elements.skill_level.value,
+      price_bdt: priceBdt,
+      stock_qty: Number.isFinite(stockQty) && stockQty >= 0 ? Math.round(stockQty) : 0,
+      badge_label: prodForm.elements.badge_label.value,
+      is_featured: prodForm.elements.is_featured.checked,
+      short_desc: prodForm.elements.short_desc.value.trim(),
+      how_to_use: prodForm.elements.how_to_use.value.trim(),
+      image_path: imagePath,
+      cloudinary_id: prodForm.elements.cloudinary_id.value.trim(),
+      image_alt: prodForm.elements.image_alt.value.trim() || title,
+    };
+
+    const isEdit = Boolean(prodState.editingId);
+    const url = isEdit ? `/api/admin/products/${prodState.editingId}` : '/api/admin/products';
+    const method = isEdit ? 'PUT' : 'POST';
+
+    if (prodDrawerSave) {
+      prodDrawerSave.disabled = true;
+      prodDrawerSave.textContent = isEdit ? 'Saving…' : 'Adding…';
+    }
+
+    try {
+      const res = await fetch(url, {
+        method,
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showDrawerAlert(data.message || 'Could not save product.');
+        return;
+      }
+      closeProductDrawer();
+      if (!isEdit) prodState.page = 1;
+      await loadAdminProducts();
+      loadOverviewSilently();
+    } catch (_) {
+      showDrawerAlert('Network error while saving product.');
+    } finally {
+      if (prodDrawerSave) {
+        prodDrawerSave.disabled = false;
+        prodDrawerSave.textContent = isEdit ? 'Save Changes' : 'Save Product';
+      }
+    }
+  });
 
   // ---------- Logout ----------
   async function handleLogout(button) {

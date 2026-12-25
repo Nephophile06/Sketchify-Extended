@@ -2,3 +2,5 @@ admin-service/node_modules/
 *.log
 draft.txt
 build/
+.env
+admin-service/.env
