@@ -1,13 +1,13 @@
-﻿<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Journal â€” Sketchify</title>
+  <title>The Journal — Sketchify</title>
   <meta name="description"
-    content="The Sketchify Studio Almanac â€” material origins, paper &amp; ink decoders, always-open drawing drills, studio glossary, and essays on steady craft.">
+    content="The Sketchify Studio Almanac — material origins, paper &amp; ink decoders, always-open drawing drills, studio glossary, and essays on steady craft.">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,12 +100,12 @@
             </div>
           </article>
 
-          <!-- Open Editorial Lead (Right Top â€” Borderless Broadsheet Copy) -->
+          <!-- Open Editorial Lead (Right Top — Borderless Broadsheet Copy) -->
           <article class="jn-hero-lead">
             <span class="jn-index-label">Almanac Lead &middot; Fibre &amp; Sizing</span>
-            <p class="jn-lead-pull">â€œBefore you blame your paints, check the fibres beneath the brush.â€</p>
+            <p class="jn-lead-pull">“Before you blame your paints, check the fibres beneath the brush.”</p>
             <p class="jn-lead-prose">Short wood-pulp fibres swell unevenly and pill into lint after two wet passes.
-              Mould-made <strong>100% cotton rag</strong>â€”sized with plant gelatineâ€”drinks water deeply, stays flat
+              Mould-made <strong>100% cotton rag</strong>—sized with plant gelatine—drinks water deeply, stays flat
               across six glazes, and ages cleanly with zero lignin yellowing.</p>
             <dl class="jn-lead-ledger" aria-label="Cotton rag versus wood pulp">
               <div>
@@ -119,7 +119,7 @@
             </dl>
           </article>
 
-          <!-- Compact Dispatch Index (Right Bottom â€” Single-Line Rows) -->
+          <!-- Compact Dispatch Index (Right Bottom — Single-Line Rows) -->
           <aside class="jn-dispatch-slip" aria-label="Seasonal studio notes">
             <header class="jn-slip-head">
               <span>Winter Edition &middot; Studio Notes</span>
@@ -201,7 +201,7 @@
                 <span class="jn-atlas-no">01</span>
               </div>
               <p class="jn-atlas-copy">Born from traditional sumi ink-stick making and Nihonga mineral pigments, Gansai
-                pans dissolve immediately on wet contact and dry with a velvety satin glowâ€”even over toned or dark
+                pans dissolve immediately on wet contact and dry with a velvety satin glow—even over toned or dark
                 paper. Oversized trays let wide brushes load in a single sweep.</p>
               <dl class="jn-atlas-specs">
                 <div>
@@ -346,11 +346,11 @@
             <div class="jn-gsm-meters" data-gsm-meters></div>
 
             <div class="jn-dec-readout">
-              <strong data-gsm-title>300 gsm â€” Cold-Pressed Cotton Watercolour Rag</strong>
+              <strong data-gsm-title>300 gsm — Cold-Pressed Cotton Watercolour Rag</strong>
               <p data-gsm-desc>The gold standard for wet media. Thick enough to absorb multiple washes without curling
                 into waves, with subtle valleys ('tooth') that trap pigment granulation beautifully.</p>
               <p class="jn-dec-tip"><strong>Studio check:</strong> <span data-gsm-tip>Look for 'acid-free' and '100%
-                  cotton' on the belly bandâ€”wood-pulp 300 gsm stays stiff, but dries faster and lifts unevenly.</span>
+                  cotton' on the belly band—wood-pulp 300 gsm stays stiff, but dries faster and lifts unevenly.</span>
               </p>
             </div>
           </article>
@@ -402,9 +402,9 @@
             </div>
 
             <div class="jn-dec-readout">
-              <strong data-nib-title>0.05 mm â€” Needle Tip</strong>
+              <strong data-nib-title>0.05 mm — Needle Tip</strong>
               <p data-nib-note>Hold almost upright with feather pressure. Ideal for eyelashes, distant rooftops, and
-                delicate botanical veinsâ€”pressing hard bends the ultra-fine nylon tip.</p>
+                delicate botanical veins—pressing hard bends the ultra-fine nylon tip.</p>
               <p class="jn-dec-pair" data-nib-pair>Best paper: Hot-pressed smooth Bristol or 120 gsm satin journal</p>
             </div>
           </article>
@@ -435,12 +435,12 @@
             </div>
 
             <div class="jn-dec-readout jn-dec-readout--graphite">
-              <strong data-grade-title>2B â€” The Studio Workhorse</strong>
+              <strong data-grade-title>2B — The Studio Workhorse</strong>
               <p data-grade-desc>Soft enough to glide smoothly without denting paper grain, yet crisp enough to hold a
                 point for five minutes of sketching. If you carry only one pencil in your pocket, make it a 2B.</p>
               <div class="jn-grade-pair-box">
                 <span>Recommended Pairing</span>
-                <p data-grade-pair>120â€“160 gsm medium-tooth sketch paper + soft Japanese PVC block eraser for clean
+                <p data-grade-pair>120–160 gsm medium-tooth sketch paper + soft Japanese PVC block eraser for clean
                   lifting.</p>
               </div>
             </div>
@@ -520,17 +520,539 @@
             <div class="jn-drill-intro">
               <h3>Three-Value Thumbnails</h3>
               <p class="jn-drill-aim">See light vs. shadow before picking colour.</p>
-              <p class="jn-drill-watch"><strong>Watch out:</strong> Push darks bolder than instinct tells youâ€”value
+              <p class="jn-drill-watch"><strong>Watch out:</strong> Push darks bolder than instinct tells you—value
                 carries 80% of form.</p>
             </div>
             <ol class="jn-drill-steps">
               <li>Rule a tiny 6 &times; 4 cm box to block premature detail.</li>
               <li>Squint until colour groups into white, grey, and dark.</li>
               <li>Leave highlights white, mid-tones 2B, darkest 20% 6B.</li>
-              <li>Check at armâ€™s length: strong values read two metres away.</li>
+              <li>Check at arm’s length: strong values read two metres away.</li>
             </ol>
             <label class="jn-practice-check">
               <input type="checkbox" data-drill-check="three-value-thumb">
               <span>Practised</span>
             </label>
           </article>
+
+          <!-- Drill 4 -->
+          <article class="jn-drill-card" data-drill-id="blind-contour">
+            <div class="jn-drill-rail">
+              <span class="jn-drill-num" aria-hidden="true">04</span>
+              <span class="jn-drill-meta">5 min <br> Any Pen</span>
+            </div>
+            <div class="jn-drill-intro">
+              <h3>Blind Contour Warm-Up</h3>
+              <p class="jn-drill-aim">Honest observation over symbol-drawing.</p>
+              <p class="jn-drill-watch"><strong>Watch out:</strong> Zero peeks at the page—slow down to feel every tiny
+                direction shift.</p>
+            </div>
+            <ol class="jn-drill-steps">
+              <li>Set scissors, a leaf, or your hand before you; angle pad.</li>
+              <li>Set a 3-minute timer and lock eyes onto one outer edge.</li>
+              <li>Move the nib at eye speed along every curve without lifting.</li>
+              <li>Sketch normally beside it; notice your sharper angles.</li>
+            </ol>
+            <label class="jn-practice-check">
+              <input type="checkbox" data-drill-check="blind-contour">
+              <span>Practised</span>
+            </label>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. STUDIO GLOSSARY (INTERACTIVE SPECIMEN LEXICON) ==================== -->
+    <section class="jn-band jn-band--plum" id="glossary">
+      <div class="wrap">
+        <div class="jn-band-head jn-band-head--plain reveal">
+          <h2>Eight craft terms worth knowing by heart.</h2>
+        </div>
+
+        <div class="jn-shelf reveal" data-lex-shelf>
+          <article class="jn-book is-active" data-book-id="sizing">
+            <button type="button" class="jn-book-spine" aria-expanded="true" data-book-trigger>
+              <span class="jn-book-no">01</span>
+              <span class="jn-book-label">Sizing</span>
+              <span class="jn-book-dot" aria-hidden="true"></span>
+            </button>
+            <div class="jn-book-page">
+              <div class="jn-book-page-top">
+                <span class="jn-book-cat">Paper Chemistry</span>
+                <span class="jn-book-folio">Vol. 01 / 08</span>
+              </div>
+              <h3>Sizing</h3>
+              <p class="jn-book-sub">Internal &amp; surface fibre barrier</p>
+              <p class="jn-book-def">Plant starch or vegan gelatine mixed inside cotton sheets and brushed on top to
+                slow water absorption into the fibres.</p>
+              <div class="jn-book-practice">
+                <span>In practice</span>
+                <p>Stops crisp ink from feathering and buys extra minutes to blend washes cleanly.</p>
+              </div>
+              <p class="jn-book-where"><strong>Look for it on:</strong> 300 gsm cotton watercolour pads &amp;
+                fountain-friendly journals</p>
+            </div>
+          </article>
+
+          <article class="jn-book" data-book-id="tooth">
+            <button type="button" class="jn-book-spine" aria-expanded="false" data-book-trigger>
+              <span class="jn-book-no">02</span>
+              <span class="jn-book-label">Tooth</span>
+              <span class="jn-book-dot" aria-hidden="true"></span>
+            </button>
+            <div class="jn-book-page">
+              <div class="jn-book-page-top">
+                <span class="jn-book-cat">Surface Texture</span>
+                <span class="jn-book-folio">Vol. 02 / 08</span>
+              </div>
+              <h3>Tooth</h3>
+              <p class="jn-book-sub">Microscopic paper surface grain</p>
+              <p class="jn-book-def">The microscopic hills and valleys across a sheet of paper. Hot-pressed has almost
+                none; cold-pressed and rough have pronounced grain.</p>
+              <div class="jn-book-practice">
+                <span>In practice</span>
+                <p>Graphite, charcoal, and soft pastels need tooth to grip pigment onto the page.</p>
+              </div>
+              <p class="jn-book-where"><strong>Look for it on:</strong> Cold-pressed pads, pastel sheets &amp; charcoal
+                sketchbooks</p>
+            </div>
+          </article>
+
+          <article class="jn-book" data-book-id="granulation">
+            <button type="button" class="jn-book-spine" aria-expanded="false" data-book-trigger>
+              <span class="jn-book-no">03</span>
+              <span class="jn-book-label">Granulation</span>
+              <span class="jn-book-dot" aria-hidden="true"></span>
+            </button>
+            <div class="jn-book-page">
+              <div class="jn-book-page-top">
+                <span class="jn-book-cat">Watercolour</span>
+                <span class="jn-book-folio">Vol. 03 / 08</span>
+              </div>
+              <h3>Granulation</h3>
+              <p class="jn-book-sub">Natural mineral pigment settling</p>
+              <p class="jn-book-def">The speckled, mineral separation that happens when heavy pigment particles settle
+                naturally into paper valleys as a wash dries.</p>
+              <div class="jn-book-practice">
+                <span>In practice</span>
+                <p>Creates effortless stone, mist, and foliage textures on cold-pressed cotton rag.</p>
+              </div>
+              <p class="jn-book-where"><strong>Look for it on:</strong> Mineral watercolours &amp; textured cold-pressed
+                cotton rag</p>
+            </div>
+          </article>
+
+          <article class="jn-book" data-book-id="lightfastness">
+            <button type="button" class="jn-book-spine" aria-expanded="false" data-book-trigger>
+              <span class="jn-book-no">04</span>
+              <span class="jn-book-label">Lightfastness</span>
+              <span class="jn-book-dot" aria-hidden="true"></span>
+            </button>
+            <div class="jn-book-page">
+              <div class="jn-book-page-top">
+                <span class="jn-book-cat">Longevity</span>
+                <span class="jn-book-folio">Vol. 04 / 08</span>
+              </div>
+              <h3>Lightfastness</h3>
+              <p class="jn-book-sub">Archival UV fade-resistance rating</p>
+              <p class="jn-book-def">A laboratory rating measuring how strongly a pigment resists fading when exposed to
+                everyday sunlight and room UV over years.</p>
+              <div class="jn-book-practice">
+                <span>In practice</span>
+                <p>Choose lightfast I/II paints and archival inks before framing wall art.</p>
+              </div>
+              <p class="jn-book-where"><strong>Look for it on:</strong> Artist-grade watercolour pans, coloured pencils
+                &amp; pigment inks</p>
+            </div>
+          </article>
+
+          <article class="jn-book" data-book-id="wax-bloom">
+            <button type="button" class="jn-book-spine" aria-expanded="false" data-book-trigger>
+              <span class="jn-book-no">05</span>
+              <span class="jn-book-label">Wax Bloom</span>
+              <span class="jn-book-dot" aria-hidden="true"></span>
+            </button>
+            <div class="jn-book-page">
+              <div class="jn-book-page-top">
+                <span class="jn-book-cat">Coloured Pencil</span>
+                <span class="jn-book-folio">Vol. 05 / 08</span>
+              </div>
+              <h3>Wax Bloom</h3>
+              <p class="jn-book-sub">Surface haze on wax-bound cores</p>
+              <p class="jn-book-def">A cloudy, whitish haze that slowly rises to the surface of heavily layered wax-core
+                pencil drawings days or months later.</p>
+              <div class="jn-book-practice">
+                <span>In practice</span>
+                <p>Buff gently with a soft tissue—or use oil-core pencils like Polychromos.</p>
+              </div>
+              <p class="jn-book-where"><strong>Look for it on:</strong> Heavily burnished wax pencils — avoided with
+                oil-core Polychromos</p>
+            </div>
+          </article>
+
+          <article class="jn-book" data-book-id="deckle-edge">
+            <button type="button" class="jn-book-spine" aria-expanded="false" data-book-trigger>
+              <span class="jn-book-no">06</span>
+              <span class="jn-book-label">Deckle Edge</span>
+              <span class="jn-book-dot" aria-hidden="true"></span>
+            </button>
+            <div class="jn-book-page">
+              <div class="jn-book-page-top">
+                <span class="jn-book-cat">Paper Making</span>
+                <span class="jn-book-folio">Vol. 06 / 08</span>
+              </div>
+              <h3>Deckle Edge</h3>
+              <p class="jn-book-sub">Feathered handmade mould border</p>
+              <p class="jn-book-def">The naturally feathered, uneven border formed when wet cotton pulp slips gently
+                beneath the wooden frame of a hand mould.</p>
+              <div class="jn-book-practice">
+                <span>In practice</span>
+                <p>Float deckled sheets in a shadow frame to showcase the handmade fibre edge.</p>
+              </div>
+              <p class="jn-book-where"><strong>Look for it on:</strong> Uncut cotton rag folio sheets &amp; archival
+                stationery cards</p>
+            </div>
+          </article>
+
+          <article class="jn-book" data-book-id="lifting">
+            <button type="button" class="jn-book-spine" aria-expanded="false" data-book-trigger>
+              <span class="jn-book-no">07</span>
+              <span class="jn-book-label">Lifting</span>
+              <span class="jn-book-dot" aria-hidden="true"></span>
+            </button>
+            <div class="jn-book-page">
+              <div class="jn-book-page-top">
+                <span class="jn-book-cat">Watercolour</span>
+                <span class="jn-book-folio">Vol. 07 / 08</span>
+              </div>
+              <h3>Lifting</h3>
+              <p class="jn-book-sub">Recovering paper white from dry paint</p>
+              <p class="jn-book-def">Re-wetting a dried area of paint with clean water and blotting it up with a damp
+                brush or tissue to recover soft paper light.</p>
+              <div class="jn-book-practice">
+                <span>In practice</span>
+                <p>Softens overly dark cloud edges and pulls crisp window reflections out cleanly.</p>
+              </div>
+              <p class="jn-book-where"><strong>Look for it on:</strong> Non-staining watercolours on well-sized 100%
+                cotton sheets</p>
+            </div>
+          </article>
+
+          <article class="jn-book" data-book-id="value">
+            <button type="button" class="jn-book-spine" aria-expanded="false" data-book-trigger>
+              <span class="jn-book-no">08</span>
+              <span class="jn-book-label">Value</span>
+              <span class="jn-book-dot" aria-hidden="true"></span>
+            </button>
+            <div class="jn-book-page">
+              <div class="jn-book-page-top">
+                <span class="jn-book-cat">Composition</span>
+                <span class="jn-book-folio">Vol. 08 / 08</span>
+              </div>
+              <h3>Value</h3>
+              <p class="jn-book-sub">Light-to-dark tonal structure</p>
+              <p class="jn-book-def">How light or dark any tone appears on a scale from pure white to deep black,
+                completely separate from its colour hue.</p>
+              <div class="jn-book-practice">
+                <span>In practice</span>
+                <p>Strong light-against-dark value contrast makes even two-colour sketches read sharply.</p>
+              </div>
+              <p class="jn-book-where"><strong>Look for it on:</strong> 2B–8B graphite thumbnails &amp; monochrome ink
+                washes</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. FRESH DISPATCHES (HORIZONTAL MAGAZINE RACK) ==================== -->
+    <section class="jn-band jn-band--paper" id="dispatches">
+      <div class="wrap">
+        <div class="jn-archive-head jn-gazette-head reveal">
+          <h2>Six more stories &amp; notes.</h2>
+          <div class="jn-rack-controls">
+            <div class="jn-filter-bar" role="tablist" aria-label="Filter journal dispatches" data-topic-filters>
+              <button type="button" class="jn-filter-btn is-active" data-topic="all" role="tab" aria-selected="true">All
+                (6)</button>
+              <button type="button" class="jn-filter-btn" data-topic="materials" role="tab"
+                aria-selected="false">Materials</button>
+              <button type="button" class="jn-filter-btn" data-topic="tutorial" role="tab"
+                aria-selected="false">Tutorials</button>
+            </div>
+            <div class="jn-rack-arrows">
+              <button type="button" class="jn-rack-btn" data-rack-prev
+                aria-label="Scroll dispatches left">&larr;</button>
+              <button type="button" class="jn-rack-btn" data-rack-next
+                aria-label="Scroll dispatches right">&rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="jn-dispatch-grid reveal" data-archive-grid>
+          <!-- Story 1 -->
+          <article class="jn-story" data-story-topic="materials">
+            <img class="jn-story-bg" src="assets/img/products/stone-mineral-crayons.jpg" width="736" height="736"
+              loading="lazy"
+              alt="Pebble-shaped handmade mineral wax crayons from Jeju Island nestled in a white gift tray.">
+            <div class="jn-story-scrim">
+              <div class="jn-story-top">
+                <span class="jn-story-tag"><em>01</em> Materials &middot; 6 min</span>
+                <button type="button" class="jn-mini-save" data-bookmark="jeju-mineral-crayons" aria-pressed="false"
+                  aria-label="Save article">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6.5 4.5h11a1 1 0 0 1 1 1V20l-6.5-4-6.5 4V5.5a1 1 0 0 1 1-1z" fill="none"
+                      stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="jn-story-copy">
+                <h3>Jeju’s volcanic pebble mineral crayons.</h3>
+                <p>Faceted basalt blocks draw crisp widths with zero-crumb pigments.</p>
+                <div class="jn-story-foot">
+                  <span>Jeju Island Craft</span>
+                  <button type="button" class="jn-read-zine" data-open-article="jeju-mineral-crayons">Read
+                    &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Story 2 -->
+          <article class="jn-story" data-story-topic="materials">
+            <img class="jn-story-bg" src="assets/img/products/pastel-highlighters.jpg" width="736" height="981"
+              loading="lazy"
+              alt="Muted grey-mood pastel highlighters arranged beside soft ink swatches on cream paper.">
+            <div class="jn-story-scrim">
+              <div class="jn-story-top">
+                <span class="jn-story-tag"><em>02</em> Materials &middot; 5 min</span>
+                <button type="button" class="jn-mini-save" data-bookmark="zebra-mildliner-calm" aria-pressed="false"
+                  aria-label="Save article">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6.5 4.5h11a1 1 0 0 1 1 1V20l-6.5-4-6.5 4V5.5a1 1 0 0 1 1-1z" fill="none"
+                      stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="jn-story-copy">
+                <h3>Why Tokyo muted the neon highlighter.</h3>
+                <p>Grey-toned water inks soften harsh glare across dense study pages.</p>
+                <div class="jn-story-foot">
+                  <span>Tokyo Lab</span>
+                  <button type="button" class="jn-read-zine" data-open-article="zebra-mildliner-calm">Read
+                    &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Story 3 -->
+          <article class="jn-story" data-story-topic="tutorial">
+            <img class="jn-story-bg" src="assets/img/products/mechanical-pencils.jpg" width="736" height="736"
+              loading="lazy" alt="Pair of Tombow MONO Zero precision 2.3 mm round and rectangular elastomer erasers.">
+            <div class="jn-story-scrim">
+              <div class="jn-story-top">
+                <span class="jn-story-tag"><em>03</em> Tutorial &middot; 6 min</span>
+                <button type="button" class="jn-mini-save" data-bookmark="subtractive-eraser-light" aria-pressed="false"
+                  aria-label="Save article">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6.5 4.5h11a1 1 0 0 1 1 1V20l-6.5-4-6.5 4V5.5a1 1 0 0 1 1-1z" fill="none"
+                      stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="jn-story-copy">
+                <h3>Carving light with a 2.3 mm eraser.</h3>
+                <p>Tone paper mid-grey and pull crisp highlights back out in seconds.</p>
+                <div class="jn-story-foot">
+                  <span>Graphite</span>
+                  <button type="button" class="jn-read-zine" data-open-article="subtractive-eraser-light">Read
+                    &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Story 4 -->
+          <article class="jn-story" data-story-topic="tutorial">
+            <img class="jn-story-bg" src="assets/img/products/kraft-tape.jpg" width="736" height="981" loading="lazy"
+              alt="Three rolls of natural brown water-activated gummed kraft framing and stretching tape on wood.">
+            <div class="jn-story-scrim">
+              <div class="jn-story-top">
+                <span class="jn-story-tag"><em>04</em> Tutorial &middot; 5 min</span>
+                <button type="button" class="jn-mini-save" data-bookmark="stretching-kraft-tape" aria-pressed="false"
+                  aria-label="Save article">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6.5 4.5h11a1 1 0 0 1 1 1V20l-6.5-4-6.5 4V5.5a1 1 0 0 1 1-1z" fill="none"
+                      stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="jn-story-copy">
+                <h3>Drum-tight wet washes with kraft tape.</h3>
+                <p>Water-activated kraft tape shrinks taut as heavy wet paper dries.</p>
+                <div class="jn-story-foot">
+                  <span>Wet-Media Prep</span>
+                  <button type="button" class="jn-read-zine" data-open-article="stretching-kraft-tape">Read
+                    &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Story 5 -->
+          <article class="jn-story" data-story-topic="materials">
+            <img class="jn-story-bg" src="assets/img/products/kasimir-graphite-14.jpg" width="736" height="736"
+              loading="lazy"
+              alt="Close-up row of matte black graded artist graphite pencils stamped from 2H through 12B.">
+            <div class="jn-story-scrim">
+              <div class="jn-story-top">
+                <span class="jn-story-tag"><em>05</em> Materials &middot; 6 min</span>
+                <button type="button" class="jn-mini-save" data-bookmark="graphite-kiln-ratios" aria-pressed="false"
+                  aria-label="Save article">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6.5 4.5h11a1 1 0 0 1 1 1V20l-6.5-4-6.5 4V5.5a1 1 0 0 1 1-1z" fill="none"
+                      stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="jn-story-copy">
+                <h3>Inside the Conté kiln grade formula.</h3>
+                <p>How kiln clay ratios prevent shiny glare and keep shadows matte.</p>
+                <div class="jn-story-foot">
+                  <span>Core Chemistry</span>
+                  <button type="button" class="jn-read-zine" data-open-article="graphite-kiln-ratios">Read
+                    &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Story 6 -->
+          <article class="jn-story" data-story-topic="tutorial">
+            <img class="jn-story-bg" src="assets/img/products/blush-366-dotted-journal.jpg" width="736" height="1008"
+              loading="lazy" alt="Blush pink A5 366-page 100 gsm dotted daily studio journal with elastic closure.">
+            <div class="jn-story-scrim">
+              <div class="jn-story-top">
+                <span class="jn-story-tag"><em>06</em> Tutorial &middot; 5 min</span>
+                <button type="button" class="jn-mini-save" data-bookmark="twenty-min-habit" aria-pressed="false"
+                  aria-label="Save article">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6.5 4.5h11a1 1 0 0 1 1 1V20l-6.5-4-6.5 4V5.5a1 1 0 0 1 1-1z" fill="none"
+                      stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div class="jn-story-copy">
+                <h3>The twenty-minute evening journal page.</h3>
+                <p>Beat first-page perfectionism with a calm three-zone daily layout.</p>
+                <div class="jn-story-foot">
+                  <span>Creative Habit</span>
+                  <button type="button" class="jn-read-zine" data-open-article="twenty-min-habit">Read &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. EDITORIAL STUDIO COLOPHON ==================== -->
+    <section class="jn-colophon">
+      <div class="wrap jn-colophon-folio reveal">
+        <div class="jn-colophon-statement">
+          <span class="jn-colophon-mark">Closing Note</span>
+          <blockquote>“Every quiet page teaches your hand something new. The right paper and pigment simply make you
+            want
+            to come back tomorrow.”</blockquote>
+          <p class="jn-colophon-sign">&mdash; The Sketchify Desk</p>
+        </div>
+
+        <div class="jn-postcard">
+          <div class="jn-postcard-letter">
+            <div>
+              <span class="jn-postcard-kicker">Reader Desk &middot; Upcoming</span>
+              <h3>What should our studio unpack next?</h3>
+              <p>Drop a paper, pigment, or sketching technique you want us to test and share in the next edition.</p>
+            </div>
+            <a class="jn-desk-link" href="collection.jsp">Browse the supply shelf &rarr;</a>
+          </div>
+
+          <div class="jn-postcard-compose">
+            <div class="jn-postcard-top">
+              <label class="jn-field-label" for="jn-topic-input">Your topic or question</label>
+              <span class="jn-stamp" aria-hidden="true"><strong>Up</strong><span>Next</span></span>
+            </div>
+
+            <form class="jn-postcard-form" data-topic-form novalidate>
+              <input type="text" id="jn-topic-input" name="topic" placeholder="e.g., Keeping synthetic brushes pointed…"
+                maxlength="140" required>
+              <div class="jn-prompt-line">
+                <span>Try:</span>
+                <button type="button" class="jn-prompt-link" data-topic-chip="Gouache vs. acrylic">Gouache vs.
+                  acrylic</button>
+                <span aria-hidden="true">&middot;</span>
+                <button type="button" class="jn-prompt-link" data-topic-chip="Fountain ink care">Fountain ink
+                  care</button>
+                <span aria-hidden="true">&middot;</span>
+                <button type="button" class="jn-prompt-link" data-topic-chip="Brush maintenance">Brush care</button>
+              </div>
+              <div class="jn-postcard-foot">
+                <p class="jn-request-status" data-topic-status role="status" aria-live="polite" hidden></p>
+                <button type="submit" class="jn-request-submit">Send note &rarr;</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SLIDE-OVER EDITORIAL READING SHEET ==================== -->
+  <div class="jn-reader-backdrop" data-reader-backdrop hidden>
+    <article class="jn-reader-sheet" role="dialog" aria-modal="true" aria-labelledby="jn-reader-title"
+      data-reader-sheet>
+      <div class="jn-reader-progress" aria-hidden="true">
+        <span data-reader-progress-bar></span>
+      </div>
+      <header class="jn-reader-bar">
+        <span class="jn-reader-kicker" data-reader-kicker>Sketchify Journal</span>
+        <div class="jn-reader-controls">
+          <button type="button" class="jn-bookmark-btn" data-reader-bookmark aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6.5 4.5h11a1 1 0 0 1 1 1V20l-6.5-4-6.5 4V5.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor"
+                stroke-width="1.5" stroke-linejoin="round" />
+            </svg>
+            <span>Save</span>
+          </button>
+          <button type="button" class="jn-reader-close" data-reader-close aria-label="Close article">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#i-close"></use>
+            </svg>
+          </button>
+        </div>
+      </header>
+      <div class="jn-reader-scroll" data-reader-scroll>
+        <div class="jn-reader-body" data-reader-body></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ==================== SAVED READING LIST DRAWER ==================== -->
+  <div class="jn-reader-backdrop" data-saved-backdrop hidden>
+    <aside class="jn-saved-sheet" role="dialog" aria-modal="true" aria-labelledby="jn-saved-title">
+      <header class="jn-reader-bar">
+        <span id="jn-saved-title" class="jn-reader-kicker">Your Reading List</span>
+        <button type="button" class="jn-reader-close" data-saved-close aria-label="Close reading list">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#i-close"></use>
+          </svg>
+        </button>
+      </header>
+      <div class="jn-saved-body" data-saved-list></div>
+    </aside>
+  </div>
+
+  <div data-site-footer></div>
+</body>
+
+</html>
