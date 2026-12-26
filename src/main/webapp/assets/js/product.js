@@ -1,0 +1,377 @@
+(function () {
+  "use strict";
+
+  var body = document.body;
+  var PRODUCT = {
+    id: Number(body.dataset.productId) || 7,
+    slug: body.dataset.productSlug || "enmy-acrylic-marker-studio-case-48-shades",
+    title: body.dataset.productTitle || "ENMY Acrylic Marker Studio Case — 48 Shades",
+    price: Number(body.dataset.productPrice) || 2850,
+    stock: Number(body.dataset.productStock) || 0,
+    img: body.dataset.productImg || "",
+    cat: body.dataset.productCat || "Pens & Markers",
+    rating: Number(body.dataset.productRating) || 4.9
+  };
+
+  var API_BASE = window.location.port === "4100" ? "" : "http://127.0.0.1:4100";
+  var REV_STORE_KEY = "sketchify.reviews." + PRODUCT.slug;
+  var QA_STORE_KEY = "sketchify.qa." + PRODUCT.slug;
+  var WISH_KEY = "sketchify.wish";
+
+  function esc(val) {
+    return String(val == null ? "" : val).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function money(n) {
+    return "Tk. " + Number(n || 0).toLocaleString("en-US");
+  }
+
+  function starsSvg(count) {
+    var html = "";
+    var n = Math.max(1, Math.min(5, Math.round(Number(count) || 5)));
+    for (var i = 0; i < n; i++) {
+      html += '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"></use></svg>';
+    }
+    return html;
+  }
+
+  /* -------------------------------------------------------
+     1. Image Thumb Switcher
+     ------------------------------------------------------- */
+  var mainImg = document.querySelector("[data-pd-main-img]");
+  var figLabel = document.querySelector("[data-pd-fig-label]");
+  var plateBtns = Array.from(document.querySelectorAll("[data-plate-src]"));
+
+  plateBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      plateBtns.forEach(function (b) { b.classList.remove("is-active"); });
+      btn.classList.add("is-active");
+      if (figLabel && btn.getAttribute("data-plate-fig")) {
+        figLabel.textContent = btn.getAttribute("data-plate-fig");
+      }
+      if (mainImg) {
+        mainImg.classList.add("is-swapping");
+        setTimeout(function () {
+          mainImg.src = btn.getAttribute("data-plate-src");
+          mainImg.alt = btn.getAttribute("data-plate-alt") || PRODUCT.title;
+          mainImg.classList.remove("is-swapping");
+        }, 110);
+      }
+    });
+  });
+
+  /* -------------------------------------------------------
+     2. Inline 48-Shade Swatch Bar
+     ------------------------------------------------------- */
+  var SWATCH_FAMILIES = {
+    botanicals: [
+      { id: "#01", name: "Olive Moss", hex: "#6F7D56", note: "Two-coat 98% opacity · Velvet matte botanical base" },
+      { id: "#02", name: "Matcha Leaf", hex: "#93A876", note: "Vivid pastel green even on black kraft card" },
+      { id: "#03", name: "Eucalyptus Mist", hex: "#9DB5A3", note: "Muted sage for foliage & journal headers" },
+      { id: "#04", name: "Pine Needle", hex: "#354A3E", note: "Single-pass opaque forest shade for outlines" },
+      { id: "#05", name: "Celadon Wash", hex: "#BED0BF", note: "Airy mint-grey ideal for soft highlights" },
+      { id: "#06", name: "Seafoam Glass", hex: "#76A89E", note: "Coastal teal with quick 45s dry time" },
+      { id: "#07", name: "Lichen Tint", hex: "#A8AC87", note: "Soft olive-oat for dried botanical sketches" },
+      { id: "#08", name: "Fern Shadow", hex: "#4B634C", note: "Flat dark green without glossy streaks" },
+      { id: "#09", name: "Pistachio Cream", hex: "#CFE0AC", note: "Bright highlight over dark acrylic layers" },
+      { id: "#10", name: "Bay Teal", hex: "#3E6D70", note: "Mid-dark accent for ceramics & vases" },
+      { id: "#11", name: "Pistachio Sage", hex: "#8FA68B", note: "Smooth laydown on 160–300 gsm cotton paper" },
+      { id: "#12", name: "Cedar Bark", hex: "#595E47", note: "Grounded olive-charcoal for stems & frames" }
+    ],
+    ochre: [
+      { id: "#13", name: "Buttercream", hex: "#F2DFAC", note: "Opaque pale yellow that pops over deep plum" },
+      { id: "#14", name: "Honey Ochre", hex: "#D6A154", note: "Warm golden coat with zero alcohol bleed" },
+      { id: "#15", name: "Terracotta Clay", hex: "#BD6B51", note: "Earthy favourite for pottery & warm spreads" },
+      { id: "#16", name: "Raw Linen", hex: "#DBC6A4", note: "Neutral parchment tone for flat backgrounds" },
+      { id: "#17", name: "Burnt Sienna", hex: "#9E523B", note: "Rich rust pigment, waterproof once cured" },
+      { id: "#18", name: "Cinnamon Toast", hex: "#A67252", note: "Warm brown for coffee cups & wood grain" },
+      { id: "#19", name: "Apricot Glaze", hex: "#E6A984", note: "Soft peach-clay for skies & warm portraits" },
+      { id: "#20", name: "Marigold Spark", hex: "#E39B3B", note: "Bright citrus in two quick matte coats" },
+      { id: "#21", name: "Warm Sand", hex: "#E8D7BD", note: "Clean matte oat for minimal borders" },
+      { id: "#22", name: "Cocoa Bean", hex: "#5C4033", note: "Velvet dark brown alternative to pure black" },
+      { id: "#23", name: "Spiced Fig", hex: "#854C42", note: "Earthy mauve-brown for shaded petals" },
+      { id: "#24", name: "Chai Latte", hex: "#C2A184", note: "Soft neutral mid-tone with even coverage" }
+    ],
+    blush: [
+      { id: "#25", name: "Dusty Rose", hex: "#C77D83", note: "Soft signature rose with matte velvet finish" },
+      { id: "#26", name: "Petal Blush", hex: "#EAC4C3", note: "High-opacity pastel pink for dark cardstock" },
+      { id: "#27", name: "Peony Coral", hex: "#D97F78", note: "Muted coral with crisp bullet edges" },
+      { id: "#28", name: "Studio Plum", hex: "#68465F", note: "Deep velvety plum—single-pass solid fill" },
+      { id: "#29", name: "Wisteria Mist", hex: "#B9A4C4", note: "Dusty lavender for soft twilight accents" },
+      { id: "#30", name: "Powder Sky", hex: "#A8C3D4", note: "Opaque pale blue that stays clean on black" },
+      { id: "#31", name: "Mauve Velvet", hex: "#9E788E", note: "Vintage berry for florals & ribbon studies" },
+      { id: "#32", name: "Cherry Clay", hex: "#9E4752", note: "Warm crimson without feathering on paper" },
+      { id: "#33", name: "Shell Pink", hex: "#F4DBD8", note: "Delicate blush tint for card highlights" },
+      { id: "#34", name: "Dusk Periwinkle", hex: "#7E8BB3", note: "Soft slate-blue for night illustrations" },
+      { id: "#35", name: "Plum Wine", hex: "#523449", note: "Deep editorial ink for bold headlines" },
+      { id: "#36", name: "Cloud Lilac", hex: "#D7C9DE", note: "Light pastel purple for sticker outlines" }
+    ],
+    graphite: [
+      { id: "4H", name: "4H Crisp Sketch", hex: "#CFCBC7", note: "Light architectural underdrawing · Holds a sharp point" },
+      { id: "2H", name: "2H Layout Line", hex: "#BEB8B3", note: "Clean pale guideline that erases cleanly" },
+      { id: "H", name: "H Fine Contour", hex: "#ABA49E", note: "Firm everyday contour for delicate shading" },
+      { id: "HB", name: "HB Balanced Core", hex: "#948D88", note: "All-round writing & preliminary sketchbook notes" },
+      { id: "B", name: "B Soft Graphite", hex: "#7F7773", note: "Smooth tonal mid-grey with gentle tooth" },
+      { id: "2B", name: "2B Everyday Shade", hex: "#6B635F", note: "Rich mid-dark tone for portrait & botanical studies" },
+      { id: "3B", name: "3B Velvet Mid", hex: "#5C5451", note: "Effortless blending without pressing hard" },
+      { id: "4B", name: "4B Deep Shadow", hex: "#4D4644", note: "Dense matte graphite for expressive contrast" },
+      { id: "5B", name: "5B Soft Core", hex: "#3F3937", note: "Broad velvety strokes on textured cotton paper" },
+      { id: "6B", name: "6B Rich Dark", hex: "#322C2B", note: "Deep charcoal-like tone with low glare" },
+      { id: "7B", name: "7B Charcoal Depth", hex: "#262121", note: "Ultra-soft core for dramatic dark accents" },
+      { id: "8B", name: "8B Jet Graphite", hex: "#1B1717", note: "Deepest velvety black for final shadow passes" }
+    ],
+    ink: [
+      { id: "#37", name: "Chalk White", hex: "#FFF9F4", note: "High-pigment matte white for highlights" },
+      { id: "#38", name: "Titanium Snow", hex: "#FFFFFF", note: "Pure bright white—best in two quick passes" },
+      { id: "#39", name: "Stone Grey", hex: "#B9B2AD", note: "Warm neutral grey for soft drop shadows" },
+      { id: "#40", name: "Dove Slate", hex: "#8B8A91", note: "Cool architectural grey for shading" },
+      { id: "#41", name: "Graphite Ink", hex: "#4D464A", note: "Soft dark charcoal like a thick 6B pencil" },
+      { id: "#42", name: "Lamp Black", hex: "#1F1A1D", note: "Crisp opaque matte black with zero glare" },
+      { id: "#43", name: "Midnight Navy", hex: "#2A3652", note: "Deep indigo base for night spreads" },
+      { id: "#44", name: "Slate Cobalt", hex: "#455F87", note: "Balanced mid-blue for denim & water studies" },
+      { id: "#45", name: "Antique Gold", hex: "#B89B5E", note: "Subtle metallic sheen for card accents" },
+      { id: "#46", name: "Brushed Silver", hex: "#C2C5C8", note: "Soft silver visible on dark covers" },
+      { id: "#47", name: "Pebble Taupe", hex: "#9E9187", note: "Muted grey-brown for calm journaling" },
+      { id: "#48", name: "Espresso Ink", hex: "#38292B", note: "Warm near-black for fine line details" }
+    ]
+  };
+
+  var swatchLab = document.querySelector("[data-swatch-lab]");
+  var swatchGrid = document.querySelector("[data-swatch-grid]");
+  var readoutChip = document.querySelector("[data-readout-chip]");
+  var readoutStroke = document.querySelector("[data-readout-stroke]");
+  var readoutName = document.querySelector("[data-readout-name]");
+  var readoutNote = document.querySelector("[data-readout-note]");
+
+  function setSwatchReadout(item) {
+    if (!item) return;
+    if (readoutChip) readoutChip.style.background = item.hex;
+    if (readoutStroke) readoutStroke.style.color = item.hex;
+    if (readoutName) readoutName.textContent = item.id + " " + item.name;
+    if (readoutNote) readoutNote.textContent = item.note;
+  }
+
+  function renderSwatchFamily(key) {
+    var list = SWATCH_FAMILIES[key] || SWATCH_FAMILIES.botanicals;
+    if (!swatchGrid) return;
+    swatchGrid.innerHTML = list.map(function (s, idx) {
+      return '<button type="button" class="pd-dot-btn' + (idx === 0 ? " is-active" : "") + '"' +
+        ' data-swatch-idx="' + idx + '"' +
+        ' aria-label="' + esc(s.id + " " + s.name) + '" title="' + esc(s.id + " " + s.name) + '">' +
+        '<span class="pd-dot-fill" style="background:' + s.hex + '"></span>' +
+        '<span class="pd-dot-code">' + esc(s.id) + '</span>' +
+        '</button>';
+    }).join("");
+    setSwatchReadout(list[0]);
+
+    swatchGrid.querySelectorAll("[data-swatch-idx]").forEach(function (btn) {
+      var activate = function () {
+        swatchGrid.querySelectorAll(".pd-dot-btn").forEach(function (b) { b.classList.remove("is-active"); });
+        btn.classList.add("is-active");
+        setSwatchReadout(list[Number(btn.getAttribute("data-swatch-idx"))]);
+      };
+      btn.addEventListener("click", activate);
+      btn.addEventListener("mouseenter", activate);
+    });
+  }
+
+  document.querySelectorAll("[data-paper-tone]").forEach(function (btn) {
+    if (btn.tagName !== "BUTTON") return;
+    btn.addEventListener("click", function () {
+      var tone = btn.getAttribute("data-paper-tone");
+      if (swatchLab) swatchLab.setAttribute("data-paper-tone", tone);
+      document.querySelectorAll("button[data-paper-tone]").forEach(function (b) {
+        b.classList.toggle("is-active", b === btn);
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-family]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-family");
+      document.querySelectorAll("[data-family]").forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      renderSwatchFamily(key);
+    });
+  });
+  var initialFamilyBtn = document.querySelector("[data-family].is-active");
+  renderSwatchFamily(initialFamilyBtn ? initialFamilyBtn.getAttribute("data-family") : "botanicals");
+
+  /* -------------------------------------------------------
+     3. Quantity Stepper, Add to Bag & Wishlist
+     ------------------------------------------------------- */
+  var qty = 1;
+  var qtyMax = Math.max(1, PRODUCT.stock || 25);
+  var qtyOut = document.querySelector("[data-pd-qty-val]");
+  var qtyDec = document.querySelector("[data-pd-qty-dec]");
+  var qtyInc = document.querySelector("[data-pd-qty-inc]");
+  var addBagBtn = document.querySelector("[data-pd-add-bag]");
+  var addLabel = document.querySelector("[data-pd-add-label]");
+
+  function syncQtyUI() {
+    if (qtyOut) qtyOut.textContent = String(qty);
+    if (qtyDec) qtyDec.disabled = qty <= 1;
+    if (qtyInc) qtyInc.disabled = qty >= qtyMax;
+    if (addLabel && PRODUCT.stock > 0) {
+      addLabel.textContent = qty > 1 ? ("Add to Bag · " + money(PRODUCT.price * qty)) : "Add to Bag";
+    }
+  }
+
+  if (qtyDec) qtyDec.addEventListener("click", function () { if (qty > 1) { qty -= 1; syncQtyUI(); } });
+  if (qtyInc) qtyInc.addEventListener("click", function () { if (qty < qtyMax) { qty += 1; syncQtyUI(); } });
+  syncQtyUI();
+
+  if (addBagBtn) {
+    addBagBtn.addEventListener("click", function () {
+      if (window.SketchifyBag) {
+        window.SketchifyBag.add({
+          id: PRODUCT.id,
+          slug: PRODUCT.slug,
+          name: PRODUCT.title,
+          title: PRODUCT.title,
+          numPrice: PRODUCT.price,
+          price: money(PRODUCT.price),
+          label: PRODUCT.cat,
+          img: PRODUCT.img,
+          alt: PRODUCT.title
+        }, qty);
+      }
+      if (window.SketchifyToast) {
+        window.SketchifyToast(qty + " × " + PRODUCT.title + " added to your bag.", {
+          actionLabel: "View bag",
+          actionHref: "cart.jsp"
+        });
+      }
+    });
+  }
+
+  var wishBtn = document.querySelector("[data-pd-wish]");
+  var wishLabel = document.querySelector("[data-pd-wish-label]");
+
+  function readWish() {
+    try {
+      var list = JSON.parse(localStorage.getItem(WISH_KEY) || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch (_) { return []; }
+  }
+
+  function syncWishUI() {
+    var saved = readWish().some(function (it) { return it && it.name === PRODUCT.title; });
+    if (wishBtn) {
+      var label = saved ? "Remove from wishlist" : "Save to wishlist";
+      wishBtn.setAttribute("aria-pressed", String(saved));
+      wishBtn.setAttribute("aria-label", label);
+      wishBtn.title = label;
+    }
+    if (wishLabel) wishLabel.textContent = saved ? "Saved" : "Save";
+  }
+
+  if (wishBtn) {
+    wishBtn.addEventListener("click", function () {
+      var list = readWish();
+      var idx = list.findIndex(function (it) { return it && it.name === PRODUCT.title; });
+      if (idx > -1) {
+        list.splice(idx, 1);
+        if (window.SketchifyToast) window.SketchifyToast("Removed from wishlist.");
+      } else {
+        list.unshift({
+          name: PRODUCT.title,
+          title: PRODUCT.title,
+          price: money(PRODUCT.price),
+          numPrice: PRODUCT.price,
+          label: PRODUCT.cat,
+          img: PRODUCT.img,
+          alt: PRODUCT.title
+        });
+        if (window.SketchifyToast) {
+          window.SketchifyToast("Saved to wishlist.", { actionLabel: "View wishlist", actionHref: "wishlist.jsp" });
+        }
+      }
+      try { localStorage.setItem(WISH_KEY, JSON.stringify(list)); } catch (_) {}
+      syncWishUI();
+    });
+  }
+  syncWishUI();
+
+  var ratingJump = document.querySelector("[data-pd-rating-jump]");
+  if (ratingJump) {
+    ratingJump.addEventListener("click", function () {
+      var sec = document.getElementById("reviews");
+      if (sec) sec.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  /* -------------------------------------------------------
+     4. Matched Combo Selector
+     ------------------------------------------------------- */
+  var comboChecks = Array.from(document.querySelectorAll("[data-combo-check]"));
+  var comboCountEl = document.querySelector("[data-combo-count]");
+  var comboTotalEl = document.querySelector("[data-combo-total]");
+  var comboAddBtn = document.querySelector("[data-combo-add]");
+
+  function syncComboUI() {
+    var count = 1;
+    var total = PRODUCT.price;
+    comboChecks.forEach(function (chk) {
+      if (chk.checked) {
+        count += 1;
+        total += Number(chk.getAttribute("data-price")) || 0;
+      }
+    });
+    if (comboCountEl) comboCountEl.textContent = count + (count === 1 ? " piece selected" : " pieces selected");
+    if (comboTotalEl) comboTotalEl.textContent = money(total);
+  }
+
+  comboChecks.forEach(function (chk) {
+    chk.addEventListener("change", syncComboUI);
+  });
+  syncComboUI();
+
+  if (comboAddBtn) {
+    comboAddBtn.addEventListener("click", function () {
+      var items = [{
+        id: PRODUCT.id,
+        slug: PRODUCT.slug,
+        name: PRODUCT.title,
+        title: PRODUCT.title,
+        numPrice: PRODUCT.price,
+        price: money(PRODUCT.price),
+        label: PRODUCT.cat,
+        img: PRODUCT.img,
+        qty: 1
+      }];
+      comboChecks.forEach(function (chk) {
+        if (!chk.checked) return;
+        var price = Number(chk.getAttribute("data-price")) || 0;
+        var title = chk.getAttribute("data-title") || "";
+        items.push({
+          id: Number(chk.getAttribute("data-id")) || null,
+          slug: chk.getAttribute("data-slug") || "",
+          name: title,
+          title: title,
+          numPrice: price,
+          price: money(price),
+          label: chk.getAttribute("data-cat") || "Combo pick",
+          img: chk.getAttribute("data-img") || "",
+          qty: 1
+        });
+      });
+      if (window.SketchifyBag) window.SketchifyBag.addMany(items);
+      if (window.SketchifyToast) {
+        window.SketchifyToast(items.length + " matched pieces added to your bag.", {
+          actionLabel: "View bag",
+          actionHref: "cart.jsp"
+        });
+      }
+    });
+  }
+
+  /* -------------------------------------------------------
+     5. Compact Relevant Product Cards Add Buttons
+     ------------------------------------------------------- */
+  document.querySelectorAll("[data-mini-add]").forEach(function (btn) {
