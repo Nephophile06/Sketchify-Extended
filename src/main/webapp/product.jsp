@@ -412,3 +412,418 @@
       </div>
     </section>
 
+    <!-- ==================== 01 · HOW IT WORKS (Mechanism & Surface Behaviour) ==================== -->
+    <section class="pd-sec pd-works">
+      <div class="wrap">
+        <% if (isEnmy) { %>
+        <div class="pd-sec-head">
+          <span class="pd-sec-num">01 &middot; How It Works</span>
+          <h2>Opaque paint flow, minus the valve-pumping mess.</h2>
+        </div>
+
+        <div class="pd-works-grid">
+          <div class="pd-mech-list">
+            <div class="pd-mech-item">
+              <h3>Direct capillary ink core</h3>
+              <p>Pigment sits ready at the fibre tip the moment you uncap. Unlike spring-valve paint pens, there is no shaking or pressing down—and no sudden ink blobs ruining finished pages.</p>
+            </div>
+            <div class="pd-mech-item">
+              <h3>Surface-sitting acrylic binder</h3>
+              <p>Alcohol markers soak <em>through</em> paper fibres. Water-based acrylic binds <em>on top</em> of the sheet in an opaque film, letting pastels cover dark colours while keeping 160 gsm+ backs clean.</p>
+            </div>
+            <div class="pd-mech-item">
+              <h3>45-second waterproof cure</h3>
+              <p>Ink stays workable for a few seconds to soften edges, then dries into a flat velvet-matte coat that won&rsquo;t lift or turn muddy when you layer lighter tones over it.</p>
+            </div>
+          </div>
+
+          <div class="pd-surface-col">
+            <p class="pd-sub-label">Surface &amp; bleed behaviour</p>
+            <ul class="pd-score-rows">
+              <li>
+                <div class="pd-score-head">
+                  <strong>160&ndash;300 gsm Sketchbooks</strong>
+                  <span>5 / 5 &middot; Zero bleed</span>
+                </div>
+                <div class="pd-meter" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></div>
+              </li>
+              <li>
+                <div class="pd-score-head">
+                  <strong>Black &amp; Kraft Cardstock</strong>
+                  <span>5 / 5 &middot; Bright pop</span>
+                </div>
+                <div class="pd-meter" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></div>
+              </li>
+              <li>
+                <div class="pd-score-head">
+                  <strong>Primed Canvas &amp; Wood</strong>
+                  <span>5 / 5 &middot; Opaque coat</span>
+                </div>
+                <div class="pd-meter" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></div>
+              </li>
+              <li>
+                <div class="pd-score-head">
+                  <strong>Ceramic, Glass &amp; Terracotta</strong>
+                  <span>4 / 5 &middot; Seal to wash</span>
+                </div>
+                <div class="pd-meter" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i></i></div>
+              </li>
+              <li>
+                <div class="pd-score-head">
+                  <strong>Thin 80 gsm Notebook Paper</strong>
+                  <span>3 / 5 &middot; Light passes</span>
+                </div>
+                <div class="pd-meter" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i></i><i></i></div>
+              </li>
+            </ul>
+
+            <div class="pd-accordions">
+              <details class="pd-details">
+                <summary>What&rsquo;s inside the case</summary>
+                <p>48 markers grouped in 4 removable snap trays (botanicals, ochres, pastels, deep inks &amp; metallics) plus 1 thick blank swatch reference card.</p>
+              </details>
+              <details class="pd-details">
+                <summary>Pigment &amp; safety specs</summary>
+                <p>Water-based, acid-free, xylene-free, and alcohol-free. Conforms to EN71-3 and ASTM D-4236 non-toxic safety standards.</p>
+              </details>
+            </div>
+          </div>
+        </div>
+        <% } else { %>
+        <div class="pd-sec-head">
+          <span class="pd-sec-num">01 &middot; How It Works</span>
+          <h2><%= "colour".equals(archetype) ? "Consistent pigment flow &amp; clean surface control." : ("paper".equals(archetype) ? "Balanced paper tooth built for everyday layering." : ("tools".equals(archetype) ? "Reliable studio ergonomics for daily making." : "Thoughtful everyday finish for your desk &amp; carry.")) %></h2>
+        </div>
+
+        <div class="pd-works-grid">
+          <div class="pd-mech-list">
+            <div class="pd-mech-item">
+              <h3><%= "colour".equals(archetype) ? "Controlled mark delivery" : ("paper".equals(archetype) ? "Even fibre sizing" : "Built for steady handling") %></h3>
+              <p><%= esc(prodShortDesc) %></p>
+            </div>
+            <div class="pd-mech-item">
+              <h3><%= "colour".equals(archetype) ? "Layer-friendly drying" : ("paper".equals(archetype) ? "Minimal ghosting &amp; feathering" : "Clean desk integration") %></h3>
+              <p><%= "colour".equals(archetype) ? "Formulated to sit cleanly on sketchbook sheets without chewing up paper fibres or muddying adjacent tones." : ("paper".equals(archetype) ? "Sized to keep ink edges crisp on the surface while resisting bleed-through across everyday pen and brush work." : "Designed to stay tidy on your desk or inside a studio pouch alongside your daily sketchbook.") %></p>
+            </div>
+            <div class="pd-mech-item">
+              <h3>Studio-checked quality</h3>
+              <p>Each piece in <%= esc(prodCat) %> is inspected before dispatch so you get consistent texture, hardware, and finish out of the box.</p>
+            </div>
+          </div>
+
+          <div class="pd-surface-col">
+            <p class="pd-sub-label">Studio performance profile</p>
+            <ul class="pd-score-rows">
+              <li>
+                <div class="pd-score-head">
+                  <strong>Everyday Sketching &amp; Notes</strong>
+                  <span>5 / 5 &middot; Reliable</span>
+                </div>
+                <div class="pd-meter" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></div>
+              </li>
+              <li>
+                <div class="pd-score-head">
+                  <strong>Beginner Friendliness</strong>
+                  <span>5 / 5 &middot; Easy start</span>
+                </div>
+                <div class="pd-meter" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i></div>
+              </li>
+              <li>
+                <div class="pd-score-head">
+                  <strong>Durability &amp; Storage</strong>
+                  <span>4 / 5 &middot; Long-lasting</span>
+                </div>
+                <div class="pd-meter" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i class="is-on"></i><i></i></div>
+              </li>
+            </ul>
+
+            <div class="pd-accordions">
+              <details class="pd-details">
+                <summary>Product summary</summary>
+                <p><%= esc(prodTitle) %> &mdash; <%= esc(prodShortDesc) %></p>
+              </details>
+              <details class="pd-details">
+                <summary>Care &amp; storage</summary>
+                <p><%= esc(prodHowToUse) %></p>
+              </details>
+            </div>
+          </div>
+        </div>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- ==================== 02 · HOW TO USE (Practical Step-by-Step Routine) ==================== -->
+    <section class="pd-sec pd-usage">
+      <div class="wrap">
+        <div class="pd-sec-head">
+          <span class="pd-sec-num">02 &middot; How to Use</span>
+          <h2><%= isEnmy ? "Four simple habits from uncapping to storage." : "How to get the best out of it." %></h2>
+        </div>
+
+        <div class="pd-usage-grid">
+          <% if (isEnmy) { %>
+          <article class="pd-usage-step">
+            <span class="pd-step-idx">01</span>
+            <h3>Swatch the tray card</h3>
+            <p>Acrylic dries slightly deeper than its cap colour. Fill the included card once so you always grab the exact matte shade you want.</p>
+          </article>
+          <article class="pd-usage-step">
+            <span class="pd-step-idx">02</span>
+            <h3>Glide, don&rsquo;t scrub</h3>
+            <p>Move in slow, light strokes. The direct-feed nib lays smooth colour on contact without roughing up softer sketchbook paper.</p>
+          </article>
+          <article class="pd-usage-step">
+            <span class="pd-step-idx">03</span>
+            <h3>Wait 45s before layering</h3>
+            <p>Let the wet sheen turn completely matte before adding white highlights, blush petals, or lettering straight over dark fills.</p>
+          </article>
+          <article class="pd-usage-step">
+            <span class="pd-step-idx">04</span>
+            <h3>Snap shut &amp; store flat</h3>
+            <p>Press each cap until it clicks and keep the case horizontal away from harsh sun so pigment stays balanced at the tip.</p>
+          </article>
+          <% } else { %>
+          <article class="pd-usage-step">
+            <span class="pd-step-idx">01</span>
+            <h3>Studio note</h3>
+            <p><%= esc(prodHowToUse) %></p>
+          </article>
+          <article class="pd-usage-step">
+            <span class="pd-step-idx">02</span>
+            <h3>Start light</h3>
+            <p>Test on a corner scrap or margin first to feel the pressure, flow, or surface texture before working on a finished spread.</p>
+          </article>
+          <article class="pd-usage-step">
+            <span class="pd-step-idx">03</span>
+            <h3>Pair thoughtfully</h3>
+            <p>Combine with compatible tools from <%= esc(prodCat) %> or our matched pairings below for cleaner, more consistent results.</p>
+          </article>
+          <article class="pd-usage-step">
+            <span class="pd-step-idx">04</span>
+            <h3>Put away clean</h3>
+            <p>Wipe dust or excess pigment and store flat away from dampness or direct midday sun so it stays ready for your next session.</p>
+          </article>
+          <% } %>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 03 · MATCHED COMBO SUGGESTIONS ==================== -->
+    <section class="pd-sec pd-combo">
+      <div class="wrap">
+        <div class="pd-combo-layout">
+          <div class="pd-combo-intro">
+            <span class="pd-sec-num">03 &middot; Matched Combo</span>
+            <h2><%= isEnmy ? "Pair it with the right surface &amp; liner." : "Complete the desk pairing." %></h2>
+            <p><%= isEnmy ? "Acrylic markers shine brightest on toned or thicker paper paired with a waterproof black outline pen. Uncheck anything you already own." : "Hand-picked studio companions that pair naturally with this piece. Uncheck anything you already own." %></p>
+          </div>
+
+          <div class="pd-combo-panel" data-pd-combo>
+            <ul class="pd-combo-list">
+              <li class="pd-combo-row is-base">
+                <span class="pd-combo-pin" aria-hidden="true">&#10003;</span>
+                <img src="<%= esc(mainImg) %>" alt="<%= esc(prodTitle) %>" loading="lazy">
+                <div class="pd-combo-meta">
+                  <strong><%= esc(prodTitle) %></strong>
+                  <span>Base set &middot; Included in this combo</span>
+                </div>
+                <strong class="pd-combo-price">Tk. <%= nf.format(roundedPrice) %></strong>
+              </li>
+              <%
+                for (int i = 0; i < comboItems.size(); i++) {
+                  Product cp = comboItems.get(i);
+                  long cpPrice = Math.round(cp.getPriceBdt());
+              %>
+              <li class="pd-combo-row">
+                <label class="pd-combo-check-wrap">
+                  <input type="checkbox" checked
+                         data-combo-check
+                         data-id="<%= cp.getProductId() %>"
+                         data-slug="<%= esc(cp.getSlug()) %>"
+                         data-title="<%= esc(cp.getTitle()) %>"
+                         data-price="<%= cpPrice %>"
+                         data-img="<%= esc(cp.getImagePath()) %>"
+                         data-cat="<%= esc(cp.getCategoryName()) %>">
+                </label>
+                <img src="<%= esc(cp.getImagePath()) %>" alt="<%= esc(cp.getTitle()) %>" loading="lazy">
+                <div class="pd-combo-meta">
+                  <strong><%= esc(cp.getTitle()) %></strong>
+                  <span><%= esc(comboReasons.get(i)) %></span>
+                </div>
+                <strong class="pd-combo-price">Tk. <%= nf.format(cpPrice) %></strong>
+              </li>
+              <% } %>
+            </ul>
+
+            <div class="pd-combo-foot">
+              <div class="pd-combo-total">
+                <span data-combo-count><%= 1 + comboItems.size() %> pieces selected</span>
+                <strong data-combo-total>Tk. <%= nf.format(initialComboTotal) %></strong>
+              </div>
+              <button type="button" class="btn btn-dark btn-small pd-combo-btn" data-combo-add>
+                Add Combo to Bag
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04 · REVIEWS & Q&A ==================== -->
+    <section class="pd-sec pd-community" id="reviews">
+      <div class="wrap">
+        <div class="pd-comm-grid">
+          <div class="pd-score-col">
+            <span class="pd-sec-num">04 &middot; Reviews &amp; Q&amp;A</span>
+            <div class="pd-score-big-row">
+              <strong class="pd-score-big" data-pd-avg-big><%= String.format(Locale.US, "%.1f", ratingVal) %></strong>
+              <div>
+                <div class="pd-stars pd-stars--lg" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><use href="#i-star"></use></svg>
+                  <svg viewBox="0 0 24 24"><use href="#i-star"></use></svg>
+                  <svg viewBox="0 0 24 24"><use href="#i-star"></use></svg>
+                  <svg viewBox="0 0 24 24"><use href="#i-star"></use></svg>
+                  <svg viewBox="0 0 24 24"><use href="#i-star"></use></svg>
+                </div>
+                <span class="pd-score-sub" data-pd-count-sub>Based on 18 artist notes</span>
+              </div>
+            </div>
+
+            <div class="pd-bars" data-pd-bars></div>
+
+            <p class="pd-stat-line"><%= isEnmy ? "94% report zero bleed on 160 gsm+ paper" : "Verified studio ratings &amp; notes" %></p>
+
+            <button type="button" class="btn btn-ghost btn-small pd-write-toggle" data-toggle-review-form aria-expanded="false">
+              + Write a review
+            </button>
+
+            <form class="pd-review-form" data-pd-review-form hidden novalidate>
+              <div class="pd-field">
+                <span>Rating</span>
+                <div class="pd-star-picker" role="radiogroup" aria-label="Select rating" data-star-picker>
+                  <button type="button" data-star-pick="1" aria-label="1 star" class="is-on"><svg viewBox="0 0 24 24"><use href="#i-star"></use></svg></button>
+                  <button type="button" data-star-pick="2" aria-label="2 stars" class="is-on"><svg viewBox="0 0 24 24"><use href="#i-star"></use></svg></button>
+                  <button type="button" data-star-pick="3" aria-label="3 stars" class="is-on"><svg viewBox="0 0 24 24"><use href="#i-star"></use></svg></button>
+                  <button type="button" data-star-pick="4" aria-label="4 stars" class="is-on"><svg viewBox="0 0 24 24"><use href="#i-star"></use></svg></button>
+                  <button type="button" data-star-pick="5" aria-label="5 stars" class="is-on"><svg viewBox="0 0 24 24"><use href="#i-star"></use></svg></button>
+                </div>
+              </div>
+              <div class="pd-field-row">
+                <label class="pd-field">
+                  <span>Name</span>
+                  <input type="text" name="author" maxlength="60" placeholder="Farhana R." required>
+                </label>
+                <label class="pd-field">
+                  <span>Surface</span>
+                  <select name="surface">
+                    <option value="Sketchbook">Sketchbook</option>
+                    <option value="Black Card">Black Card</option>
+                    <option value="Canvas">Canvas</option>
+                    <option value="Journaling">Journaling</option>
+                  </select>
+                </label>
+              </div>
+              <label class="pd-field">
+                <span>Notes</span>
+                <textarea name="body" rows="3" maxlength="500" placeholder="Opacity, drying time, favourite shades…" required></textarea>
+                <span class="pd-char-count" data-pd-char-count>0 / 500</span>
+              </label>
+              <button type="submit" class="btn btn-dark btn-small pd-submit-btn">Post Review</button>
+            </form>
+          </div>
+
+          <div class="pd-feed-col">
+            <div class="pd-feed-head">
+              <div class="pd-comm-tabs" role="tablist" aria-label="Reviews and questions">
+                <button type="button" role="tab" class="pd-comm-tab is-active" data-comm-mode="reviews" aria-selected="true">
+                  Reviews <span data-comm-rev-cnt>4</span>
+                </button>
+                <button type="button" role="tab" class="pd-comm-tab" data-comm-mode="qa" aria-selected="false">
+                  Q&amp;A <span data-comm-qa-cnt>4</span>
+                </button>
+              </div>
+
+              <div class="pd-surface-filters" data-surface-filters role="group" aria-label="Filter by surface">
+                <button type="button" class="pd-filter-chip is-active" data-surface="all">All</button>
+                <button type="button" class="pd-filter-chip" data-surface="Sketchbook">Sketchbook</button>
+                <button type="button" class="pd-filter-chip" data-surface="Black Card">Black Card</button>
+                <button type="button" class="pd-filter-chip" data-surface="Canvas">Canvas</button>
+              </div>
+            </div>
+
+            <div class="pd-reviews-list" data-pd-reviews-list></div>
+
+            <div class="pd-qa-panel" data-pd-qa-panel hidden>
+              <div class="pd-qa-list" data-pd-qa-list></div>
+
+              <form class="pd-qa-form" data-pd-qa-form novalidate>
+                <h4>Ask a quick question</h4>
+                <div class="pd-field-row">
+                  <label class="pd-field">
+                    <span>Name</span>
+                    <input type="text" name="name" maxlength="60" placeholder="Your name" required>
+                  </label>
+                  <label class="pd-field">
+                    <span>Email</span>
+                    <input type="email" name="email" maxlength="120" placeholder="you@example.com" required>
+                  </label>
+                </div>
+                <label class="pd-field">
+                  <span>Question</span>
+                  <textarea name="question" rows="2" maxlength="400" placeholder="Will these bleed on a 120 gsm journal?" required></textarea>
+                </label>
+                <button type="submit" class="btn btn-dark btn-small">Send Question</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05 · COMPACT RELEVANT PRODUCTS ==================== -->
+    <section class="pd-sec pd-relevant">
+      <div class="wrap">
+        <div class="pd-rel-head">
+          <h2>Also worth a look</h2>
+        </div>
+
+        <div class="pd-mini-shelf">
+          <%
+            for (Product rp : relevant) {
+              long rPrice = Math.round(rp.getPriceBdt());
+          %>
+          <article class="pd-mini-card">
+            <a class="pd-mini-media" href="product.jsp?slug=<%= esc(rp.getSlug()) %>">
+              <img src="<%= esc(rp.getImagePath()) %>" alt="<%= esc(rp.getTitle()) %>" loading="lazy">
+            </a>
+            <div class="pd-mini-body">
+              <span class="pd-mini-cat"><%= esc(rp.getCategoryName()) %></span>
+              <h3><a href="product.jsp?slug=<%= esc(rp.getSlug()) %>"><%= esc(rp.getTitle()) %></a></h3>
+              <div class="pd-mini-foot">
+                <strong>Tk. <%= nf.format(rPrice) %></strong>
+                <button type="button" class="pd-mini-add"
+                        data-mini-add
+                        data-id="<%= rp.getProductId() %>"
+                        data-slug="<%= esc(rp.getSlug()) %>"
+                        data-title="<%= esc(rp.getTitle()) %>"
+                        data-price="<%= rPrice %>"
+                        data-img="<%= esc(rp.getImagePath()) %>"
+                        data-cat="<%= esc(rp.getCategoryName()) %>">Add +</button>
+              </div>
+            </div>
+          </article>
+          <% } %>
+
+          <a class="link-arrow pd-mini-more" href="collection.jsp?cat=<%= esc(prodCatSlug) %>">
+            See more
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-site-footer></div>
+</body>
+</html>
