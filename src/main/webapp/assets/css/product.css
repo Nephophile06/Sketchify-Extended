@@ -457,3 +457,462 @@
   height: 15px;
   border-radius: 4px;
   border: 1px solid rgba(46, 34, 43, 0.22);
+  flex-shrink: 0;
+}
+
+.pd-swatch-stage {
+  padding: 14px 16px;
+  background: #faf3ea;
+}
+
+.pd-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pd-dot-btn {
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(82, 52, 73, 0.16);
+  background: var(--paper);
+  transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+
+.pd-dot-fill {
+  height: 36px;
+  width: 100%;
+  display: block;
+}
+
+.pd-dot-code {
+  padding: 3px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--muted);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+
+.pd-dot-btn:hover,
+.pd-dot-btn.is-active {
+  transform: translateY(-3px);
+  border-color: var(--plum);
+  box-shadow: 0 8px 18px -10px rgba(82, 52, 73, 0.45);
+}
+
+.pd-strip-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--plum);
+}
+
+.pd-strip-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pd-highlight-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #faf3ea;
+}
+
+.pd-highlight-grid > div {
+  padding: 15px 18px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pd-highlight-grid > div:last-child {
+  border-right: 0;
+}
+
+.pd-highlight-grid dt {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-light);
+}
+
+.pd-highlight-grid dd {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--plum-deep);
+  line-height: 1.35;
+}
+
+/* ---------- 01 · How It Works (open 2-col editorial) ---------- */
+.pd-works-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 4.5vw, 64px);
+  align-items: start;
+}
+
+.pd-mech-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.pd-mech-item {
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pd-mech-item:first-child {
+  padding-top: 0;
+}
+
+.pd-mech-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.pd-mech-item h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--plum-deep);
+  margin-bottom: 4px;
+}
+
+.pd-mech-item p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.pd-score-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.pd-score-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14.5px;
+  margin-bottom: 6px;
+}
+
+.pd-score-head strong {
+  color: var(--plum-deep);
+  font-weight: 600;
+}
+
+.pd-score-head span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pd-meter {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.pd-meter i {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(104, 70, 95, 0.12);
+}
+
+.pd-meter i.is-on {
+  background: var(--plum);
+}
+
+.pd-accordions {
+  border-top: 1px solid var(--line);
+}
+
+.pd-details {
+  border-bottom: 1px solid var(--line);
+}
+
+.pd-details summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 24px 12px 0;
+  position: relative;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--plum-deep);
+}
+
+.pd-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.pd-details summary::after {
+  content: "+";
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--rose-deep);
+  font-size: 17px;
+}
+
+.pd-details[open] summary::after {
+  content: "−";
+}
+
+.pd-details p {
+  padding-bottom: 14px;
+  font-size: 15.5px;
+  line-height: 1.68;
+  color: var(--muted);
+}
+
+/* ---------- 02 · How to Use (soft band, borderless hairline grid) ---------- */
+.pd-usage {
+  background: var(--cream-deep);
+}
+
+.pd-usage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.pd-usage-step {
+  padding: 22px 22px 4px 0;
+  margin-right: 22px;
+  border-right: 1px solid var(--line);
+}
+
+.pd-usage-step:last-child {
+  border-right: 0;
+  margin-right: 0;
+  padding-right: 0;
+}
+
+.pd-step-idx {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--rose-deep);
+  margin-bottom: 10px;
+}
+
+.pd-usage-step h3 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--plum-deep);
+  margin-bottom: 6px;
+}
+
+.pd-usage-step p {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ---------- 03 · Matched Combo Suggestions ---------- */
+.pd-combo-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: clamp(24px, 4vw, 52px);
+  align-items: center;
+}
+
+.pd-combo-intro p {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.pd-combo-list {
+  border-top: 1px solid var(--line);
+}
+
+.pd-combo-row {
+  display: grid;
+  grid-template-columns: 24px 52px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pd-combo-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--plum);
+  color: var(--cream);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pd-combo-check-wrap input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--plum);
+  cursor: pointer;
+}
+
+.pd-combo-row img {
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
+
+.pd-combo-meta {
+  min-width: 0;
+}
+
+.pd-combo-meta strong {
+  display: block;
+  font-size: 15.5px;
+  color: var(--plum-deep);
+}
+
+.pd-combo-meta span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.pd-combo-price {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--plum-deep);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pd-combo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 16px;
+}
+
+.pd-combo-total span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pd-combo-total strong {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.05;
+  color: var(--plum-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.pd-combo-btn {
+  border-radius: 6px;
+  padding: 12px 22px;
+}
+
+/* ---------- 04 · Reviews & Q&A ---------- */
+.pd-comm-grid {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: clamp(28px, 4.5vw, 56px);
+  align-items: start;
+}
+
+.pd-score-big-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 16px;
+}
+
+.pd-score-big {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 0.92;
+  color: var(--plum-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.pd-score-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.pd-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.pd-bar-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pd-bar-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(104, 70, 95, 0.1);
+  overflow: hidden;
+}
+
+.pd-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--plum);
+}
+
+.pd-stat-line {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #285742;
+  margin-bottom: 14px;
+}
+
+.pd-write-toggle {
+  border-radius: 6px;
+}
+
+.pd-review-form {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.pd-field {
+  display: flex;
