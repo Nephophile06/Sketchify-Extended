@@ -5,6 +5,7 @@ const oracledb = require('oracledb');
 const db = require('./db');
 const { TOKEN_SECRET, hashPassword } = require('./config');
 const { verifyPassword } = require('./auth');
+const { normalizeCouponCode, evaluateCoupon } = require('./coupons-util');
 
 const CUST_COOKIE = 'sk_cust_sid';
 const CUST_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -552,7 +553,33 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
         const deliveryFee = Number.isFinite(passedFee) && passedFee >= 0
           ? passedFee
           : (subtotal >= 2500 ? 0 : (zone === 'outside' ? 130 : 80));
-        const totalBdt = Number((subtotal + deliveryFee).toFixed(2));
+
+        const rawCoupon = normalizeCouponCode(body.coupon_code);
+        let appliedCoupon = null;
+        let discountBdt = 0;
+        let appliedCouponId = null;
+
+        if (rawCoupon) {
+          const cRes = await conn.execute(
+            'SELECT * FROM coupons WHERE UPPER(code) = :code FOR UPDATE',
+            { code: rawCoupon }
+          );
+          const evalRes = evaluateCoupon(cRes.rows[0] || null, subtotal, deliveryFee);
+          if (!evalRes.ok) {
+            await conn.rollback();
+            sendJson(res, 409, { ok: false, message: evalRes.message });
+            return true;
+          }
+          appliedCoupon = evalRes.code;
+          discountBdt = Number(evalRes.discount_bdt || 0);
+          appliedCouponId = evalRes.coupon_id;
+          await conn.execute(
+            'UPDATE coupons SET used_count = used_count + 1 WHERE coupon_id = :cid',
+            { cid: appliedCouponId }
+          );
+        }
+
+        const totalBdt = Math.max(0, Number((subtotal + deliveryFee - discountBdt).toFixed(2)));
 
         let orderRef = `SK-2026-${Math.floor(1000 + Math.random() * 9000)}`;
         const dupRef = await conn.execute('SELECT order_id FROM orders WHERE order_ref = :ref', { ref: orderRef });
@@ -564,11 +591,13 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
           `INSERT INTO orders (
              order_ref, user_id, recipient_name, recipient_phone, recipient_email,
              delivery_zone, street_address, area_city, postcode, gift_note,
-             payment_method, wallet_sender_phone, subtotal_bdt, delivery_fee_bdt, total_bdt
+             payment_method, wallet_sender_phone, subtotal_bdt, delivery_fee_bdt,
+             coupon_code, discount_bdt, total_bdt
            ) VALUES (
              :orderRef, :userId, :rName, :rPhone, :rEmail,
              :zone, :street, :areaCity, :postcode, :giftNote,
-             :payMethod, :walletPhone, :subtotal, :deliveryFee, :totalBdt
+             :payMethod, :walletPhone, :subtotal, :deliveryFee,
+             :couponCode, :discountBdt, :totalBdt
            ) RETURNING order_id INTO :oid`,
           {
             orderRef,
@@ -585,6 +614,8 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
             walletPhone,
             subtotal,
             deliveryFee,
+            couponCode: appliedCoupon,
+            discountBdt,
             totalBdt,
             oid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
           }
@@ -613,7 +644,18 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
         }
 
         await conn.commit();
-        sendJson(res, 201, { ok: true, order: { order_id: orderId, order_ref: orderRef, subtotal_bdt: subtotal, delivery_fee_bdt: deliveryFee, total_bdt: totalBdt } });
+        sendJson(res, 201, {
+          ok: true,
+          order: {
+            order_id: orderId,
+            order_ref: orderRef,
+            subtotal_bdt: subtotal,
+            delivery_fee_bdt: deliveryFee,
+            coupon_code: appliedCoupon || '',
+            discount_bdt: discountBdt,
+            total_bdt: totalBdt,
+          },
+        });
       } catch (err) {
         try { await conn.rollback(); } catch (_) {}
         sendJson(res, 500, { ok: false, message: 'Order creation failed.' });

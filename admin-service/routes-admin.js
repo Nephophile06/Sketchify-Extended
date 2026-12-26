@@ -6,6 +6,7 @@ const path = require('path');
 const oracledb = require('oracledb');
 const db = require('./db');
 const { hashPassword } = require('./config');
+const { normalizeCouponCode, computeCouponState, formatCouponBenefit } = require('./coupons-util');
 
 const PROD_SORT_SQL = {
   newest: 'p.product_id DESC',
@@ -178,7 +179,7 @@ function buildRangeStats(orders, users, days) {
 }
 
 async function buildLiveOverview() {
-  const [catRes, prodRes, bundleRes, userRes, ordRes, soldRes, revRes, fbRes, subRes] = await Promise.all([
+  const [catRes, prodRes, bundleRes, userRes, ordRes, soldRes, revRes, fbRes, subRes, cpnRes] = await Promise.all([
     db.query(`
       SELECT c.slug, c.display_name AS label, c.group_name,
              COUNT(p.product_id) AS cnt,
@@ -209,6 +210,7 @@ async function buildLiveOverview() {
     db.query('SELECT COUNT(*) AS cnt FROM product_reviews WHERE is_approved = 0'),
     db.query("SELECT COUNT(*) AS cnt FROM contact_feedback WHERE status = 'OPEN'"),
     db.query('SELECT COUNT(*) AS cnt FROM newsletter_subscribers'),
+    db.query('SELECT COUNT(*) AS cnt FROM coupons WHERE is_active = 1 AND (expires_at IS NULL OR expires_at >= CURRENT_TIMESTAMP)'),
   ]);
 
   const products = prodRes.rows.map((p) => ({
@@ -327,6 +329,7 @@ async function buildLiveOverview() {
       pendingModerationCount: Number(revRes.rows[0]?.CNT || 0),
       openFeedbackCount: Number(fbRes.rows[0]?.CNT || 0),
       newsletterCount: Number(subRes.rows[0]?.CNT || 0),
+      activeCouponsCount: Number(cpnRes.rows[0]?.CNT || 0),
     },
     channels: { payments, zones },
     ranges: {
@@ -365,7 +368,8 @@ async function fetchAdminOrdersPayload() {
       SELECT o.order_id, o.order_ref, o.user_id, o.recipient_name, o.recipient_phone,
              o.recipient_email, o.delivery_zone, o.street_address, o.area_city,
              o.postcode, o.gift_note, o.payment_method, o.wallet_sender_phone,
-             o.subtotal_bdt, o.delivery_fee_bdt, o.total_bdt, o.order_status, o.created_at,
+             o.subtotal_bdt, o.delivery_fee_bdt, o.coupon_code, o.discount_bdt,
+             o.total_bdt, o.order_status, o.created_at,
              u.full_name AS account_name, u.email AS account_email
       FROM orders o
       LEFT JOIN users u ON u.user_id = o.user_id
@@ -449,6 +453,8 @@ async function fetchAdminOrdersPayload() {
       wallet_sender_phone: o.WALLET_SENDER_PHONE || '',
       subtotal_bdt: Number(o.SUBTOTAL_BDT || 0),
       delivery_fee_bdt: Number(o.DELIVERY_FEE_BDT || 0),
+      coupon_code: o.COUPON_CODE || '',
+      discount_bdt: Number(o.DISCOUNT_BDT || 0),
       total_bdt: totalBdt,
       order_status: status,
       created_at: o.CREATED_AT ? new Date(o.CREATED_AT).toISOString() : '',
@@ -470,6 +476,95 @@ async function fetchAdminOrdersPayload() {
     },
     items,
   };
+}
+
+async function fetchAdminCouponsPayload() {
+  const [cpnRes, ordRes] = await Promise.all([
+    db.query('SELECT * FROM coupons ORDER BY is_active DESC, coupon_id DESC'),
+    db.query(`
+      SELECT order_id, order_ref, recipient_name, coupon_code, discount_bdt, total_bdt, order_status, created_at
+      FROM orders
+      WHERE coupon_code IS NOT NULL AND order_status <> 'CANCELLED'
+      ORDER BY created_at DESC, order_id DESC
+    `),
+  ]);
+
+  const byCode = new Map();
+  for (const o of ordRes.rows) {
+    const key = String(o.COUPON_CODE || '').trim().toUpperCase();
+    if (!key) continue;
+    if (!byCode.has(key)) byCode.set(key, { count: 0, savings: 0, orders: [] });
+    const entry = byCode.get(key);
+    entry.count += 1;
+    entry.savings += Number(o.DISCOUNT_BDT || 0);
+    if (entry.orders.length < 8) {
+      entry.orders.push({
+        order_id: o.ORDER_ID,
+        order_ref: o.ORDER_REF,
+        recipient_name: o.RECIPIENT_NAME || '',
+        discount_bdt: Number(o.DISCOUNT_BDT || 0),
+        total_bdt: Number(o.TOTAL_BDT || 0),
+        order_status: String(o.ORDER_STATUS || 'PROCESSING').toUpperCase(),
+        created_at: o.CREATED_AT ? new Date(o.CREATED_AT).toISOString() : '',
+      });
+    }
+  }
+
+  let active = 0;
+  let pausedOrExpired = 0;
+  let totalRedemptions = 0;
+  let totalSavingsBdt = 0;
+
+  const items = cpnRes.rows.map((row) => {
+    const state = computeCouponState(row);
+    const key = String(row.CODE || '').trim().toUpperCase();
+    const stat = byCode.get(key) || { count: 0, savings: 0, orders: [] };
+    const usedCount = Math.max(Number(row.USED_COUNT || 0), stat.count);
+
+    if (state === 'ACTIVE') active += 1;
+    else pausedOrExpired += 1;
+    totalRedemptions += usedCount;
+    totalSavingsBdt += stat.savings;
+
+    return {
+      coupon_id: row.COUPON_ID,
+      code: row.CODE,
+      title: row.TITLE || row.CODE,
+      description: row.DESCRIPTION || '',
+      discount_type: String(row.DISCOUNT_TYPE || 'FIXED').toUpperCase(),
+      discount_value: Number(row.DISCOUNT_VALUE || 0),
+      min_order_bdt: Number(row.MIN_ORDER_BDT || 0),
+      max_discount_bdt: row.MAX_DISCOUNT_BDT != null ? Number(row.MAX_DISCOUNT_BDT) : null,
+      usage_limit: row.USAGE_LIMIT != null ? Number(row.USAGE_LIMIT) : null,
+      used_count: usedCount,
+      starts_at: row.STARTS_AT ? new Date(row.STARTS_AT).toISOString() : '',
+      expires_at: row.EXPIRES_AT ? new Date(row.EXPIRES_AT).toISOString() : '',
+      is_active: Number(row.IS_ACTIVE) === 1 ? 1 : 0,
+      created_at: row.CREATED_AT ? new Date(row.CREATED_AT).toISOString() : '',
+      computed_state: state,
+      benefit_label: formatCouponBenefit(row.DISCOUNT_TYPE, row.DISCOUNT_VALUE, row.MAX_DISCOUNT_BDT),
+      total_discounted_bdt: Number(stat.savings.toFixed(2)),
+      recent_orders: stat.orders,
+    };
+  });
+
+  return {
+    summary: {
+      total: items.length,
+      active,
+      pausedOrExpired,
+      totalRedemptions,
+      totalSavingsBdt: Number(totalSavingsBdt.toFixed(2)),
+    },
+    items,
+  };
+}
+
+function parseOptionalDate(val) {
+  const s = String(val || '').trim();
+  if (!s) return null;
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? null : d;
 }
 
 async function fetchAdminUsersPayload() {
@@ -1061,7 +1156,7 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
     const conn = await db.getConnection();
     try {
       const curRes = await conn.execute(
-        'SELECT order_id, order_status FROM orders WHERE order_id = :oid FOR UPDATE',
+        'SELECT order_id, order_status, coupon_code FROM orders WHERE order_id = :oid FOR UPDATE',
         { oid }
       );
       const cur = curRes.rows[0];
@@ -1072,6 +1167,7 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
       }
 
       const prevStatus = String(cur.ORDER_STATUS || '').toUpperCase();
+      const ordCoupon = cur.COUPON_CODE ? String(cur.COUPON_CODE).trim().toUpperCase() : null;
 
       if (prevStatus !== 'CANCELLED' && status === 'CANCELLED') {
         const oiRes = await conn.execute(
@@ -1089,6 +1185,12 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
               { qty, pid: item.PRODUCT_ID }
             );
           }
+        }
+        if (ordCoupon) {
+          await conn.execute(
+            'UPDATE coupons SET used_count = GREATEST(0, used_count - 1) WHERE UPPER(code) = :code',
+            { code: ordCoupon }
+          );
         }
       } else if (prevStatus === 'CANCELLED' && status !== 'CANCELLED') {
         const oiRes = await conn.execute(
@@ -1121,6 +1223,12 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
               { qty, pid: item.PRODUCT_ID }
             );
           }
+        }
+        if (ordCoupon) {
+          await conn.execute(
+            'UPDATE coupons SET used_count = used_count + 1 WHERE UPPER(code) = :code',
+            { code: ordCoupon }
+          );
         }
       }
 
@@ -1393,6 +1501,199 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
       sendJson(res, 500, { ok: false, message: 'Failed to remove subscriber.' });
     }
     return true;
+  }
+
+  // 4b. Admin Coupons & Promos (/api/admin/coupons)
+  if (pathname === '/api/admin/coupons') {
+    if (method === 'GET') {
+      try {
+        const payload = await fetchAdminCouponsPayload();
+        sendJson(res, 200, { ok: true, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to load coupons.' });
+      }
+      return true;
+    }
+
+    if (method === 'POST') {
+      let body;
+      try { body = await readJsonBody(req, 16384); } catch (_) {
+        sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+        return true;
+      }
+      const code = normalizeCouponCode(body.code);
+      const title = String(body.title || '').trim().slice(0, 140);
+      const description = String(body.description || '').trim().slice(0, 300) || null;
+      const dtype = ['PERCENT', 'FIXED', 'FREE_DELIVERY'].includes(String(body.discount_type || '').toUpperCase())
+        ? String(body.discount_type).toUpperCase()
+        : 'PERCENT';
+      const dval = dtype === 'FREE_DELIVERY' ? 0 : Number(body.discount_value);
+      const minOrd = Math.max(0, Number(body.min_order_bdt) || 0);
+      const rawMax = body.max_discount_bdt;
+      const maxDisc = dtype === 'PERCENT' && rawMax !== '' && rawMax != null && Number.isFinite(Number(rawMax))
+        ? Math.max(0, Number(rawMax))
+        : null;
+      const rawLimit = body.usage_limit;
+      const usageLimit = rawLimit !== '' && rawLimit != null && Number.isFinite(Number(rawLimit))
+        ? Math.max(1, Math.floor(Number(rawLimit)))
+        : null;
+      const startsAt = parseOptionalDate(body.starts_at);
+      const expiresAt = parseOptionalDate(body.expires_at);
+      const isActive = body.is_active === 0 || body.is_active === false || String(body.is_active) === '0' ? 0 : 1;
+
+      if (code.length < 2 || !title) {
+        sendJson(res, 400, { ok: false, message: 'Promo code (2+ chars) and title are required.' });
+        return true;
+      }
+      if (dtype === 'PERCENT' && (!Number.isFinite(dval) || dval <= 0 || dval > 95)) {
+        sendJson(res, 400, { ok: false, message: 'Percentage discount must be between 1 and 95.' });
+        return true;
+      }
+      if (dtype === 'FIXED' && (!Number.isFinite(dval) || dval <= 0)) {
+        sendJson(res, 400, { ok: false, message: 'Fixed discount amount must be greater than 0.' });
+        return true;
+      }
+      if (startsAt && expiresAt && expiresAt.getTime() < startsAt.getTime()) {
+        sendJson(res, 400, { ok: false, message: 'Expiry date cannot be before start date.' });
+        return true;
+      }
+
+      try {
+        const dup = await db.query('SELECT coupon_id FROM coupons WHERE UPPER(code) = :code', { code });
+        if (dup.rows.length) {
+          sendJson(res, 409, { ok: false, message: `Promo code ${code} already exists.` });
+          return true;
+        }
+        const ins = await db.query(
+          `INSERT INTO coupons (
+             code, title, description, discount_type, discount_value,
+             min_order_bdt, max_discount_bdt, usage_limit, starts_at, expires_at, is_active
+           ) VALUES (
+             :code, :title, :description, :dtype, :dval,
+             :minOrd, :maxDisc, :usageLimit, :startsAt, :expiresAt, :isActive
+           ) RETURNING coupon_id INTO :cid`,
+          {
+            code, title, description, dtype, dval,
+            minOrd, maxDisc, usageLimit, startsAt, expiresAt, isActive,
+            cid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+          },
+          { autoCommit: true }
+        );
+        const payload = await fetchAdminCouponsPayload();
+        sendJson(res, 201, { ok: true, coupon_id: ins.outBinds.cid[0], ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to create promo code.' });
+      }
+      return true;
+    }
+  }
+
+  const cpnStatusMatch = pathname.match(/^\/api\/admin\/coupons\/(\d+)\/status$/);
+  if (method === 'PATCH' && cpnStatusMatch) {
+    const cid = Number(cpnStatusMatch[1]);
+    let body;
+    try { body = await readJsonBody(req); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    const nextActive = body.is_active === 1 || body.is_active === true || String(body.is_active) === '1' ? 1 : 0;
+    try {
+      await db.query('UPDATE coupons SET is_active = :nextActive WHERE coupon_id = :cid', { nextActive, cid }, { autoCommit: true });
+      const payload = await fetchAdminCouponsPayload();
+      sendJson(res, 200, { ok: true, coupon_id: cid, is_active: nextActive, ...payload });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to toggle coupon status.' });
+    }
+    return true;
+  }
+
+  const cpnIdMatch = pathname.match(/^\/api\/admin\/coupons\/(\d+)$/);
+  if (cpnIdMatch) {
+    const cid = Number(cpnIdMatch[1]);
+    if (method === 'PUT') {
+      let body;
+      try { body = await readJsonBody(req, 16384); } catch (_) {
+        sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+        return true;
+      }
+      try {
+        const ex = await db.query('SELECT coupon_id, code FROM coupons WHERE coupon_id = :cid', { cid });
+        if (!ex.rows.length) {
+          sendJson(res, 404, { ok: false, message: 'Coupon not found.' });
+          return true;
+        }
+        const code = normalizeCouponCode(body.code || ex.rows[0].CODE);
+        const title = String(body.title || '').trim().slice(0, 140);
+        const description = String(body.description || '').trim().slice(0, 300) || null;
+        const dtype = ['PERCENT', 'FIXED', 'FREE_DELIVERY'].includes(String(body.discount_type || '').toUpperCase())
+          ? String(body.discount_type).toUpperCase()
+          : 'PERCENT';
+        const dval = dtype === 'FREE_DELIVERY' ? 0 : Number(body.discount_value);
+        const minOrd = Math.max(0, Number(body.min_order_bdt) || 0);
+        const rawMax = body.max_discount_bdt;
+        const maxDisc = dtype === 'PERCENT' && rawMax !== '' && rawMax != null && Number.isFinite(Number(rawMax))
+          ? Math.max(0, Number(rawMax))
+          : null;
+        const rawLimit = body.usage_limit;
+        const usageLimit = rawLimit !== '' && rawLimit != null && Number.isFinite(Number(rawLimit))
+          ? Math.max(1, Math.floor(Number(rawLimit)))
+          : null;
+        const startsAt = parseOptionalDate(body.starts_at);
+        const expiresAt = parseOptionalDate(body.expires_at);
+        const isActive = body.is_active === 0 || body.is_active === false || String(body.is_active) === '0' ? 0 : 1;
+
+        if (code.length < 2 || !title) {
+          sendJson(res, 400, { ok: false, message: 'Promo code (2+ chars) and title are required.' });
+          return true;
+        }
+        if (dtype === 'PERCENT' && (!Number.isFinite(dval) || dval <= 0 || dval > 95)) {
+          sendJson(res, 400, { ok: false, message: 'Percentage discount must be between 1 and 95.' });
+          return true;
+        }
+        if (dtype === 'FIXED' && (!Number.isFinite(dval) || dval <= 0)) {
+          sendJson(res, 400, { ok: false, message: 'Fixed discount amount must be greater than 0.' });
+          return true;
+        }
+        if (startsAt && expiresAt && expiresAt.getTime() < startsAt.getTime()) {
+          sendJson(res, 400, { ok: false, message: 'Expiry date cannot be before start date.' });
+          return true;
+        }
+        if (code !== String(ex.rows[0].CODE || '').toUpperCase()) {
+          const dup = await db.query('SELECT coupon_id FROM coupons WHERE UPPER(code) = :code AND coupon_id <> :cid', { code, cid });
+          if (dup.rows.length) {
+            sendJson(res, 409, { ok: false, message: `Promo code ${code} is already in use.` });
+            return true;
+          }
+        }
+
+        await db.query(
+          `UPDATE coupons
+           SET code = :code, title = :title, description = :description,
+               discount_type = :dtype, discount_value = :dval, min_order_bdt = :minOrd,
+               max_discount_bdt = :maxDisc, usage_limit = :usageLimit,
+               starts_at = :startsAt, expires_at = :expiresAt, is_active = :isActive
+           WHERE coupon_id = :cid`,
+          { code, title, description, dtype, dval, minOrd, maxDisc, usageLimit, startsAt, expiresAt, isActive, cid },
+          { autoCommit: true }
+        );
+        const payload = await fetchAdminCouponsPayload();
+        sendJson(res, 200, { ok: true, coupon_id: cid, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to update promo code.' });
+      }
+      return true;
+    }
+
+    if (method === 'DELETE') {
+      try {
+        await db.query('DELETE FROM coupons WHERE coupon_id = :cid', { cid }, { autoCommit: true });
+        const payload = await fetchAdminCouponsPayload();
+        sendJson(res, 200, { ok: true, deleted_id: cid, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to delete promo code.' });
+      }
+      return true;
+    }
   }
 
   // 5. Admin Contact Feedback (/api/admin/feedback)

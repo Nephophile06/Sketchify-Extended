@@ -1,6 +1,7 @@
 'use strict';
 
 const db = require('./db');
+const { normalizeCouponCode, computeCouponState, formatCouponBenefit, evaluateCoupon } = require('./coupons-util');
 
 const SORT_SQL = {
   price_asc: 'p.price_bdt ASC, p.product_id ASC',
@@ -70,7 +71,58 @@ async function handlePublicApi(req, res, parsedUrl, sendJson, readJsonBody) {
     return true;
   }
 
+  // POST /api/coupons/validate
+  if (method === 'POST' && pathname === '/api/coupons/validate') {
+    let body;
+    try { body = await readJsonBody(req); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    const code = normalizeCouponCode(body.code);
+    if (!code) {
+      sendJson(res, 400, { ok: false, message: 'Enter a promo code first.' });
+      return true;
+    }
+    const subtotal = Math.max(0, Number(body.subtotal_bdt ?? body.subtotal) || 0);
+    const deliveryFee = Math.max(0, Number(body.delivery_fee_bdt ?? body.deliveryFee) || 0);
+    try {
+      const r = await db.query('SELECT * FROM coupons WHERE UPPER(code) = :code', { code });
+      const result = evaluateCoupon(r.rows[0] || null, subtotal, deliveryFee);
+      if (!result.ok) {
+        sendJson(res, result.reason === 'NOT_FOUND' ? 404 : 400, result);
+        return true;
+      }
+      sendJson(res, 200, result);
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Could not verify promo code.' });
+    }
+    return true;
+  }
+
   if (method !== 'GET') return false;
+
+  // GET /api/coupons/active
+  if (pathname === '/api/coupons/active') {
+    try {
+      const r = await db.query('SELECT * FROM coupons WHERE is_active = 1 ORDER BY min_order_bdt ASC, coupon_id ASC');
+      const items = r.rows
+        .filter((row) => computeCouponState(row) === 'ACTIVE')
+        .slice(0, 4)
+        .map((row) => ({
+          code: row.CODE,
+          title: row.TITLE,
+          discount_type: row.DISCOUNT_TYPE,
+          discount_value: Number(row.DISCOUNT_VALUE || 0),
+          min_order_bdt: Number(row.MIN_ORDER_BDT || 0),
+          max_discount_bdt: row.MAX_DISCOUNT_BDT != null ? Number(row.MAX_DISCOUNT_BDT) : null,
+          summary_label: formatCouponBenefit(row.DISCOUNT_TYPE, row.DISCOUNT_VALUE, row.MAX_DISCOUNT_BDT),
+        }));
+      sendJson(res, 200, { ok: true, items });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, items: [] });
+    }
+    return true;
+  }
 
   // 1. GET /api/categories
   if (pathname === '/api/categories') {
