@@ -64,7 +64,7 @@
                 stroke-linejoin="round" />
             </svg>
             <span>Products &amp; Stock</span>
-            <span class="sb-badge" data-sb-products>360</span>
+            <span class="sb-badge" data-sb-products>0</span>
           </button>
           <button type="button" class="sb-link" data-nav="bundles">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -74,7 +74,7 @@
                 stroke-width="1.6" />
             </svg>
             <span>Starter Bundles</span>
-            <span class="sb-badge" data-sb-bundles>3</span>
+            <span class="sb-badge" data-sb-bundles>0</span>
           </button>
         </div>
 
@@ -88,7 +88,7 @@
                 stroke-linecap="round" />
             </svg>
             <span>Orders &amp; Dispatch</span>
-            <span class="sb-badge is-accent" data-sb-orders>14</span>
+            <span class="sb-badge is-accent" data-sb-orders>0</span>
           </button>
           <button type="button" class="sb-link" data-nav="customers">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -99,7 +99,7 @@
                 stroke-width="1.6" stroke-linecap="round" />
             </svg>
             <span>Customers</span>
-            <span class="sb-badge" data-sb-users>418</span>
+            <span class="sb-badge" data-sb-users>0</span>
           </button>
           <button type="button" class="sb-link" data-nav="coupons">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -129,7 +129,7 @@
                 stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
             </svg>
             <span>Reviews &amp; Q&amp;A</span>
-            <span class="sb-badge" data-sb-reviews>5</span>
+            <span class="sb-badge" data-sb-reviews>0</span>
           </button>
           <button type="button" class="sb-link" data-nav="feedback">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -137,7 +137,7 @@
                 stroke-linejoin="round" />
             </svg>
             <span>Feedback Inbox</span>
-            <span class="sb-badge" data-sb-feedback>3</span>
+            <span class="sb-badge" data-sb-feedback>0</span>
           </button>
         </div>
       </nav>
@@ -201,6 +201,13 @@
             </svg>
             <span>Refresh Desk</span>
           </button>
+
+          <button type="button" class="prod-primary-btn" data-open-add-customer hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>Add Member</span>
+          </button>
         </div>
 
         <!-- ==================== MAIN OVERVIEW PANEL ==================== -->
@@ -217,8 +224,8 @@
                   </svg>
                 </span>
               </div>
-              <strong class="kpi-value" data-kpi-products>360</strong>
-              <p class="kpi-sub" data-kpi-products-sub>Across 14 collections &middot; Live catalogue</p>
+              <strong class="kpi-value" data-kpi-products>0</strong>
+              <p class="kpi-sub" data-kpi-products-sub>Connecting to Oracle…</p>
             </article>
 
             <article class="dash-card kpi-card">
@@ -231,8 +238,8 @@
                   </svg>
                 </span>
               </div>
-              <strong class="kpi-value" data-kpi-orders>72</strong>
-              <p class="kpi-sub" data-kpi-orders-sub>14 processing &middot; 11 on the way</p>
+              <strong class="kpi-value" data-kpi-orders>0</strong>
+              <p class="kpi-sub" data-kpi-orders-sub>0 processing &middot; 0 on the way</p>
             </article>
 
             <article class="dash-card kpi-card">
@@ -246,8 +253,8 @@
                   </svg>
                 </span>
               </div>
-              <strong class="kpi-value" data-kpi-users>418</strong>
-              <p class="kpi-sub" data-kpi-users-sub>+34 new accounts &middot; 196 subscribers</p>
+              <strong class="kpi-value" data-kpi-users>0</strong>
+              <p class="kpi-sub" data-kpi-users-sub>0 customers &middot; 0 staff</p>
             </article>
 
             <article class="dash-card kpi-card">
@@ -260,8 +267,8 @@
                   </svg>
                 </span>
               </div>
-              <strong class="kpi-value" data-kpi-revenue>Tk. 1,24,680</strong>
-              <p class="kpi-sub" data-kpi-revenue-sub>Avg. Tk. 1,732 &middot; +14.8% vs prior period</p>
+              <strong class="kpi-value" data-kpi-revenue>Tk. 0</strong>
+              <p class="kpi-sub" data-kpi-revenue-sub>Avg. Tk. 0</p>
             </article>
           </section>
 
@@ -274,7 +281,7 @@
                   <h2 class="panel-title">Order &amp; Revenue Activity</h2>
                 </div>
                 <div class="chart-readout" data-chart-readout>
-                  <strong data-readout-val>Tk. 1,24,680</strong>
+                  <strong data-readout-val>Tk. 0</strong>
                   <span data-readout-sub>Last 30 days</span>
                 </div>
               </div>
@@ -284,7 +291,7 @@
               <div class="pipeline-box">
                 <div class="pipeline-head">
                   <span>Fulfilment Pipeline</span>
-                  <span data-pipeline-total>72 orders</span>
+                  <span data-pipeline-total>0 orders</span>
                 </div>
                 <div class="pipeline-bar" data-pipeline-bar></div>
                 <div class="pipeline-legend" data-pipeline-legend></div>
@@ -738,6 +745,210 @@
           </div>
         </section>
 
+        <!-- ==================== CUSTOMERS & COMMUNITY DIRECTORY ==================== -->
+        <section class="customers-stack" data-view-panel="customers" hidden>
+          <!-- A. Studio Community Pulse & Skill Composition Card -->
+          <div class="dash-card cust-pulse-card">
+            <div class="cust-metrics-strip">
+              <div class="cust-metric">
+                <span class="cust-metric-label">Total Accounts</span>
+                <strong class="cust-metric-val" data-cust-stat="total">0</strong>
+                <span class="cust-metric-sub" data-cust-stat="split">0 customers &middot; 0 team</span>
+              </div>
+              <div class="cust-metric">
+                <span class="cust-metric-label">Active Accounts</span>
+                <strong class="cust-metric-val" data-cust-stat="active">0</strong>
+                <span class="cust-metric-sub" data-cust-stat="suspended">0 suspended</span>
+              </div>
+              <div class="cust-metric">
+                <span class="cust-metric-label">Joined (30 Days)</span>
+                <strong class="cust-metric-val" data-cust-stat="joined30d">0</strong>
+                <span class="cust-metric-sub" data-cust-stat="spend">Tk. 0 member spend</span>
+              </div>
+              <button type="button" class="cust-metric cust-metric--btn" data-cust-jump-subs>
+                <span class="cust-metric-label">Newsletter Desk</span>
+                <strong class="cust-metric-val" data-cust-stat="subscribers">0</strong>
+                <span class="cust-metric-sub">Email subscribers &rarr;</span>
+              </button>
+            </div>
+
+            <div class="cust-skill-box">
+              <div class="cust-skill-head">
+                <span class="cust-metric-label">Member Skill Mix</span>
+                <span class="cust-skill-note" data-cust-skill-total>0 profiles</span>
+              </div>
+              <div class="cust-skill-bar" data-cust-skill-bar aria-label="Skill level distribution"></div>
+              <div class="cust-skill-legend" data-cust-skill-legend></div>
+            </div>
+          </div>
+
+          <!-- B. Unified Single-Line Ledger + Click-to-Open Right Full Overview -->
+          <div class="cust-workspace" data-cust-workspace>
+            <div class="dash-card prod-ledger-card cust-ledger-card">
+              <div class="prod-toolbar cust-toolbar">
+                <div class="prod-search-wrap cust-search-wrap">
+                  <svg class="prod-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.8" fill="none" stroke="currentColor" stroke-width="1.7" />
+                    <path d="M16.2 16.2L20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" />
+                  </svg>
+                  <input type="search" class="prod-search-input" data-cust-search
+                    placeholder="Search name, email, or phone…" aria-label="Search community directory">
+                </div>
+
+                <div class="filter-pills" role="tablist" aria-label="Community directory view">
+                  <button type="button" role="tab" class="pill-btn cust-seg-btn is-active" data-cust-tab="members"
+                    aria-selected="true">
+                    <span>Members</span>
+                    <span class="cust-tab-cnt" data-cust-tab-members>0</span>
+                  </button>
+                  <button type="button" role="tab" class="pill-btn cust-seg-btn" data-cust-tab="subscribers"
+                    aria-selected="false">
+                    <span>Subscribers</span>
+                    <span class="cust-tab-cnt" data-cust-tab-subs>0</span>
+                  </button>
+                </div>
+
+                <div class="prod-select-group" data-cust-member-filters>
+                  <select class="prod-select cust-select" data-cust-role aria-label="Filter by role">
+                    <option value="all">All Roles</option>
+                    <option value="CUSTOMER">Customers</option>
+                    <option value="STAFF">Staff</option>
+                    <option value="ADMIN">Admins</option>
+                  </select>
+                  <select class="prod-select cust-select" data-cust-status aria-label="Filter by status">
+                    <option value="all">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="suspended">Suspended</option>
+                  </select>
+                  <select class="prod-select cust-select" data-cust-sort aria-label="Sort members">
+                    <option value="newest">Sort: Newest</option>
+                    <option value="spend_desc">Highest Spend</option>
+                    <option value="orders_desc">Most Orders</option>
+                    <option value="name_asc">Name: A &rarr; Z</option>
+                  </select>
+                </div>
+
+                <form class="cust-sub-form" data-cust-sub-form hidden>
+                  <input type="email" class="drawer-input cust-sub-input" data-cust-sub-email
+                    placeholder="Add subscriber email…" aria-label="Subscriber email" required>
+                  <button type="submit" class="prod-primary-btn cust-sub-btn">Add Email</button>
+                </form>
+              </div>
+
+              <!-- Members Single-Line Table -->
+              <div data-cust-members-view>
+                <div class="prod-table-wrap" data-cust-table-wrap>
+                  <table class="prod-table cust-table">
+                    <thead>
+                      <tr>
+                        <th>Member</th>
+                        <th>Role &amp; Level</th>
+                        <th>Orders</th>
+                        <th>Total Spend</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody data-cust-tbody></tbody>
+                  </table>
+                </div>
+
+                <div class="prod-empty" data-cust-empty hidden>
+                  <h3>No matching members found</h3>
+                  <p>Try clearing your search or switching role or status filters.</p>
+                  <button type="button" class="pill-btn is-active" data-cust-reset>Reset filters</button>
+                </div>
+
+                <div class="prod-foot cust-foot">
+                  <span class="prod-range-label" data-cust-range-label>0 members</span>
+                  <span class="ord-foot-hint">Click any row to view full overview &rarr;</span>
+                </div>
+              </div>
+
+              <!-- Newsletter Subscribers Single-Line Table -->
+              <div data-cust-subs-view hidden>
+                <div class="prod-table-wrap" data-cust-subs-wrap>
+                  <table class="prod-table cust-subs-table">
+                    <thead>
+                      <tr>
+                        <th>Subscriber Email</th>
+                        <th>Subscribed Date</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody data-cust-subs-tbody></tbody>
+                  </table>
+                </div>
+                <div class="prod-empty" data-cust-subs-empty hidden>
+                  <h3>No newsletter subscribers yet</h3>
+                  <p>Emails submitted from the storefront or added above appear here automatically.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right-Side Sticky Member Full Overview Panel -->
+            <aside class="dash-card cust-overview-card" data-cust-overview hidden aria-label="Member full overview">
+              <div class="cust-ov-head">
+                <div class="cust-ov-identity">
+                  <span class="cust-monogram" data-ov-monogram aria-hidden="true">S</span>
+                  <div class="cust-ov-title-block">
+                    <h3 class="cust-ov-name" data-ov-name>Member</h3>
+                    <div class="cust-ov-sub" data-ov-badges></div>
+                  </div>
+                </div>
+                <button type="button" class="modal-close-btn" data-cust-overview-close aria-label="Close member overview">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="cust-ov-actions" data-ov-actions></div>
+
+              <div class="cust-ov-stats">
+                <div class="cust-dos-box">
+                  <span>Orders</span>
+                  <strong data-ov-orders>0</strong>
+                </div>
+                <div class="cust-dos-box">
+                  <span>Total Spend</span>
+                  <strong data-ov-spend>Tk. 0</strong>
+                </div>
+                <div class="cust-dos-box">
+                  <span>Addresses</span>
+                  <strong data-ov-addrs>0</strong>
+                </div>
+                <div class="cust-dos-box">
+                  <span>Wishlist</span>
+                  <strong data-ov-wish>0</strong>
+                </div>
+              </div>
+
+              <div class="cust-ov-meta" data-ov-meta></div>
+
+              <div class="cust-ov-creative">
+                <div class="cust-pref-row">
+                  <span>Skill: <strong data-ov-skill>beginner</strong></span>
+                  <span>Budget: <strong data-ov-budget>Not set</strong></span>
+                </div>
+                <div class="cust-interests" data-ov-interests></div>
+              </div>
+
+              <div class="cust-ov-sec">
+                <h4>Saved Addresses</h4>
+                <ul class="cust-dossier-list" data-ov-addresses></ul>
+              </div>
+
+              <div class="cust-ov-sec">
+                <h4>Order History</h4>
+                <ul class="cust-dossier-list" data-ov-order-list></ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
         <!-- ==================== SIDEBAR MODULE PREVIEW PANEL ==================== -->
         <section class="dash-card module-preview" data-view-panel="module-preview" hidden>
           <p class="panel-eyebrow" data-preview-eyebrow>Studio Module</p>
@@ -893,6 +1104,107 @@
       <div class="prod-drawer-foot">
         <button type="button" class="pill-btn" data-drawer-close>Cancel</button>
         <button type="submit" form="prod-form" class="prod-primary-btn" data-drawer-save>Save Product</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== CUSTOMER DOSSIER & ADD/EDIT DRAWER ==================== -->
+  <div class="prod-drawer-backdrop" data-cust-drawer hidden>
+    <aside class="prod-drawer-panel cust-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cust-drawer-title">
+      <div class="prod-drawer-head">
+        <div>
+          <p class="panel-eyebrow" data-cust-drawer-eyebrow>Community Member</p>
+          <h2 id="cust-drawer-title" data-cust-drawer-title>Add Member</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-cust-drawer-close aria-label="Close member drawer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="cust-drawer-scroll">
+        <form id="cust-form" class="prod-form cust-form" data-cust-form novalidate>
+          <input type="hidden" name="user_id" value="">
+
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Full Name *</span>
+              <input type="text" class="drawer-input" name="full_name" maxlength="120" placeholder="e.g., Farhana Islam" required>
+            </label>
+            <label class="drawer-field">
+              <span>Phone</span>
+              <input type="tel" class="drawer-input" name="phone" maxlength="30" placeholder="017XX-XXXXXX">
+            </label>
+          </div>
+
+          <label class="drawer-field">
+            <span>Email Address *</span>
+            <input type="email" class="drawer-input" name="email" maxlength="160" placeholder="member@sketchify.local" required>
+          </label>
+
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Account Role</span>
+              <select class="drawer-input" name="role">
+                <option value="CUSTOMER">Customer</option>
+                <option value="STAFF">Staff</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+            </label>
+            <label class="drawer-field">
+              <span>Account Status</span>
+              <select class="drawer-input" name="is_active">
+                <option value="1">Active</option>
+                <option value="0">Suspended</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Skill Level</span>
+              <select class="drawer-input" name="skill_level">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </label>
+            <label class="drawer-field">
+              <span>Budget Range</span>
+              <select class="drawer-input" name="budget_range">
+                <option value="">Not set</option>
+                <option value="under">Under Tk. 1,000</option>
+                <option value="mid">Tk. 1,000 – 2,500</option>
+                <option value="high">Tk. 2,500 – 5,000</option>
+                <option value="over">Over Tk. 5,000</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="drawer-field">
+            <span>Creative Interests</span>
+            <input type="text" class="drawer-input" name="interests" maxlength="255"
+              placeholder="sketching, watercolour, journaling">
+          </label>
+
+          <label class="drawer-field">
+            <span data-cust-pw-label>Password *</span>
+            <input type="password" class="drawer-input" name="password" minlength="6" autocomplete="new-password"
+              placeholder="Minimum 6 characters">
+          </label>
+
+          <p class="drawer-alert" data-cust-alert role="alert" hidden></p>
+        </form>
+      </div>
+
+      <div class="prod-drawer-foot cust-drawer-foot">
+        <button type="button" class="row-act-btn row-act-btn--danger" data-cust-delete hidden>Delete Member</button>
+        <div class="cust-drawer-foot-right">
+          <button type="button" class="pill-btn" data-cust-drawer-close>Cancel</button>
+          <button type="submit" form="cust-form" class="prod-primary-btn" data-cust-save>Save Member</button>
+        </div>
       </div>
     </aside>
   </div>

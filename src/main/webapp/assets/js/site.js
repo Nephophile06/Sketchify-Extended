@@ -1599,10 +1599,99 @@ document.documentElement.classList.add("js");
     });
 
     $$("[data-auth-form]").forEach((form) => {
-      form.addEventListener("submit", (e) => {
+      form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!form.reportValidity()) return;
-        toast("Front-end prototype — accounts will connect to the Java backend.");
+
+        const pane = form.closest("[data-pane]");
+        const isRegister = Boolean(pane && pane.dataset.pane === "register");
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const origHtml = submitBtn ? submitBtn.innerHTML : "";
+        const apiBase = window.location.port === "4100" ? "" : "http://127.0.0.1:4100";
+
+        const email = (form.elements.email?.value || "").trim();
+        const password = form.elements.password?.value || "";
+
+        if (isRegister) {
+          const confirmPw = form.elements.confirm?.value || "";
+          if (password.length < 6) {
+            toast("Password must be at least 6 characters.");
+            return;
+          }
+          if (password !== confirmPw) {
+            toast("Passwords do not match.");
+            return;
+          }
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = isRegister ? "Creating account…" : "Signing in…";
+        }
+
+        try {
+          const endpoint = isRegister ? "/api/customer/register" : "/api/customer/login";
+          const payload = isRegister
+            ? {
+                full_name: (form.elements.name?.value || "").trim(),
+                email,
+                password,
+                skill_level: form.elements.level?.value || "beginner",
+                budget_range: form.elements.budget?.value || "mid",
+                interests: Array.from(form.querySelectorAll('input[name="interests"]:checked')).map((c) => c.value),
+              }
+            : { email, password };
+
+          const resp = await fetch(apiBase + endpoint, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await resp.json().catch(() => null);
+          if (!resp.ok || !data || !data.ok || !data.user) {
+            toast((data && data.message) || "Could not complete request. Please try again.");
+            return;
+          }
+
+          try {
+            const prev = JSON.parse(localStorage.getItem("sketchify.profile") || "{}") || {};
+            const u = data.user;
+            const handleSlug = String(u.email || "studio").split("@")[0].replace(/[^a-z0-9._]/gi, "");
+            localStorage.setItem(
+              "sketchify.profile",
+              JSON.stringify({
+                ...prev,
+                name: u.fullName || prev.name || "",
+                email: u.email || prev.email || "",
+                phone: u.phone || prev.phone || "",
+                handle: "@" + (handleSlug || "studio"),
+                prefs: {
+                  ...(prev.prefs || {}),
+                  level: u.skillLevel || prev.prefs?.level || "beginner",
+                  budget: u.budgetRange || prev.prefs?.budget || "mid",
+                  mediums: u.interests
+                    ? String(u.interests).split(",").map((s) => s.trim()).filter(Boolean)
+                    : prev.prefs?.mediums || ["sketching"],
+                },
+              })
+            );
+          } catch (_) {
+            /* ignore local storage errors */
+          }
+
+          toast(isRegister ? "Welcome to Sketchify! Redirecting…" : "Signed in. Welcome back!");
+          setTimeout(() => {
+            window.location.href = "profile.jsp";
+          }, 450);
+        } catch (_) {
+          toast("Account service is unavailable right now.");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origHtml;
+          }
+        }
       });
     });
   }

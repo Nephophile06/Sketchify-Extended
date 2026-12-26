@@ -27,11 +27,63 @@
   const productsPanel = document.querySelector('[data-view-panel="products"]');
   const bundlesPanel = document.querySelector('[data-view-panel="bundles"]');
   const ordersPanel = document.querySelector('[data-view-panel="orders"]');
+  const customersPanel = document.querySelector('[data-view-panel="customers"]');
   const previewPanel = document.querySelector('[data-view-panel="module-preview"]');
   const backOverviewBtn = document.querySelector('[data-back-overview]');
   const addProductBtn = document.querySelector('[data-open-add-product]');
   const addBundleBtn = document.querySelector('[data-open-add-bundle]');
   const refreshOrdersBtn = document.querySelector('[data-refresh-orders]');
+  const addCustomerBtn = document.querySelector('[data-open-add-customer]');
+
+  const custWorkspace = document.querySelector('[data-cust-workspace]');
+  const custSearchInput = document.querySelector('[data-cust-search]');
+  const custRoleSelect = document.querySelector('[data-cust-role]');
+  const custStatusSelect = document.querySelector('[data-cust-status]');
+  const custSortSelect = document.querySelector('[data-cust-sort]');
+  const custMemberFilters = document.querySelector('[data-cust-member-filters]');
+  const custSubForm = document.querySelector('[data-cust-sub-form]');
+  const custSubEmailInput = document.querySelector('[data-cust-sub-email]');
+  const custMembersView = document.querySelector('[data-cust-members-view]');
+  const custSubsView = document.querySelector('[data-cust-subs-view]');
+  const custTableWrap = document.querySelector('[data-cust-table-wrap]');
+  const custTbody = document.querySelector('[data-cust-tbody]');
+  const custRangeLabel = document.querySelector('[data-cust-range-label]');
+  const custEmpty = document.querySelector('[data-cust-empty]');
+  const custResetBtn = document.querySelector('[data-cust-reset]');
+  const custOverviewCard = document.querySelector('[data-cust-overview]');
+  const custOverviewClose = document.querySelector('[data-cust-overview-close]');
+  const custSubsWrap = document.querySelector('[data-cust-subs-wrap]');
+  const custSubsTbody = document.querySelector('[data-cust-subs-tbody]');
+  const custSubsEmpty = document.querySelector('[data-cust-subs-empty]');
+  const custDrawer = document.querySelector('[data-cust-drawer]');
+  const custForm = document.querySelector('[data-cust-form]');
+  const custAlert = document.querySelector('[data-cust-alert]');
+  const custPwLabel = document.querySelector('[data-cust-pw-label]');
+  const custDeleteBtn = document.querySelector('[data-cust-delete]');
+  const custSaveBtn = document.querySelector('[data-cust-save]');
+
+  const custState = {
+    items: [],
+    subscribers: [],
+    summary: {
+      total: 0,
+      customers: 0,
+      team: 0,
+      active: 0,
+      suspended: 0,
+      joined30d: 0,
+      subscribers: 0,
+      skills: { beginner: 0, intermediate: 0, advanced: 0 },
+      totalSpendBdt: 0,
+    },
+    activeTab: 'members',
+    search: '',
+    role: 'all',
+    status: 'all',
+    sort: 'newest',
+    selectedId: null,
+    editingId: null,
+  };
 
   const ordSearchInput = document.querySelector('[data-ord-search]');
   const ordZoneSelect = document.querySelector('[data-ord-zone]');
@@ -206,13 +258,15 @@
         credentials: 'same-origin',
         cache: 'no-store',
       });
-      if (!res.ok) {
+      if (res.status === 401) {
         window.location.replace('/login?reason=restricted');
+        return;
+      }
+      if (!res.ok) {
         return;
       }
       const data = await res.json();
       if (!data || !data.ok || !data.overview) {
-        window.location.replace('/login?reason=restricted');
         return;
       }
 
@@ -224,7 +278,7 @@
       renderOrdersTable();
       renderCollectionsGrid('');
     } catch (_) {
-      window.location.replace('/login?reason=restricted');
+      // Keep page open instead of looping redirects when backend/DB is temporarily unavailable
     }
   }
 
@@ -564,8 +618,17 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      const anyOverlay =
+        (modalBackdrop && !modalBackdrop.hidden) ||
+        (prodDrawer && !prodDrawer.hidden) ||
+        (custDrawer && !custDrawer.hidden);
       closeModal();
       closeProductDrawer();
+      closeCustomerDrawer();
+      if (!anyOverlay && custState.selectedId && state.activeNav === 'customers') {
+        custState.selectedId = null;
+        renderCustomersView();
+      }
       if (lookupPopover) lookupPopover.hidden = true;
     }
     if (e.key === '/' && document.activeElement !== globalSearchInput && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
@@ -851,9 +914,9 @@
       title: 'Customers',
       desc: 'View registered customer profiles, creative skill levels, saved addresses, and order history.',
       stats: (ov) => [
-        { val: ov.ranges.all.usersTotal, label: 'Registered accounts' },
-        { val: '+34', label: 'Joined last 30 days' },
-        { val: '196', label: 'Newsletter subscribers' },
+        { val: Number(ov.ranges?.all?.usersTotal || 0), label: 'Registered accounts' },
+        { val: Number(ov.ranges?.['30d']?.usersNew || 0), label: 'Joined last 30 days' },
+        { val: Number(ov.pulse?.newsletterCount || 0), label: 'Newsletter subscribers' },
       ],
     },
     coupons: {
@@ -903,9 +966,11 @@
     if (productsPanel) productsPanel.hidden = key !== 'products';
     if (bundlesPanel) bundlesPanel.hidden = key !== 'bundles';
     if (ordersPanel) ordersPanel.hidden = key !== 'orders';
+    if (customersPanel) customersPanel.hidden = key !== 'customers';
     if (addProductBtn) addProductBtn.hidden = key !== 'products';
     if (addBundleBtn) addBundleBtn.hidden = key !== 'bundles';
     if (refreshOrdersBtn) refreshOrdersBtn.hidden = key !== 'orders';
+    if (addCustomerBtn) addCustomerBtn.hidden = key !== 'customers';
 
     if (key === 'overview') {
       if (previewPanel) previewPanel.hidden = true;
@@ -935,6 +1000,14 @@
       if (rangeGroup) rangeGroup.hidden = true;
       if (pageHeading) pageHeading.textContent = 'Orders & Dispatch';
       loadAdminOrders();
+      return;
+    }
+
+    if (key === 'customers') {
+      if (previewPanel) previewPanel.hidden = true;
+      if (rangeGroup) rangeGroup.hidden = true;
+      if (pageHeading) pageHeading.textContent = 'Customers';
+      loadAdminCustomers();
       return;
     }
 
@@ -2601,6 +2674,729 @@
   ordSlipPrintBtn?.addEventListener('click', () => {
     const active = ordState.orders.find((o) => o.order_id === ordState.selectedId);
     if (active) printPackingSlip(active);
+  });
+
+  // ---------- Customers & Community Directory Controller ----------
+  const BUDGET_LABELS = {
+    under: 'Under Tk. 1,000',
+    mid: 'Tk. 1,000 – 2,500',
+    high: 'Tk. 2,500 – 5,000',
+    over: 'Over Tk. 5,000',
+  };
+
+  function showCustAlert(msg) {
+    if (!custAlert) return;
+    if (!msg) {
+      custAlert.hidden = true;
+      custAlert.textContent = '';
+      return;
+    }
+    custAlert.textContent = msg;
+    custAlert.hidden = false;
+  }
+
+  function isSelfAdmin(email) {
+    return Boolean(
+      state.admin?.email &&
+      email &&
+      String(email).trim().toLowerCase() === String(state.admin.email).trim().toLowerCase()
+    );
+  }
+
+  function applyCustomersSummary(summary) {
+    const s = summary || {};
+    custState.summary = {
+      total: Number(s.total || 0),
+      customers: Number(s.customers || 0),
+      team: Number(s.team || 0),
+      active: Number(s.active || 0),
+      suspended: Number(s.suspended || 0),
+      joined30d: Number(s.joined30d || 0),
+      subscribers: Number(s.subscribers || 0),
+      skills: {
+        beginner: Number(s.skills?.beginner || 0),
+        intermediate: Number(s.skills?.intermediate || 0),
+        advanced: Number(s.skills?.advanced || 0),
+      },
+      totalSpendBdt: Number(s.totalSpendBdt || 0),
+    };
+
+    const set = (sel, v) => {
+      const el = document.querySelector(sel);
+      if (el) el.textContent = v;
+    };
+
+    set('[data-cust-stat="total"]', custState.summary.total);
+    set(
+      '[data-cust-stat="split"]',
+      `${custState.summary.customers} ${custState.summary.customers === 1 ? 'customer' : 'customers'} · ${custState.summary.team} team`
+    );
+    set('[data-cust-stat="active"]', custState.summary.active);
+    set('[data-cust-stat="suspended"]', `${custState.summary.suspended} suspended`);
+    set('[data-cust-stat="joined30d"]', custState.summary.joined30d);
+    set('[data-cust-stat="spend"]', `${money(custState.summary.totalSpendBdt)} member spend`);
+    set('[data-cust-stat="subscribers"]', custState.summary.subscribers);
+    set('[data-cust-tab-members]', custState.summary.total);
+    set('[data-cust-tab-subs]', custState.summary.subscribers);
+    set('[data-sb-users]', custState.summary.total);
+
+    const sk = custState.summary.skills;
+    const skTotal = sk.beginner + sk.intermediate + sk.advanced;
+    const denom = Math.max(1, skTotal);
+    set('[data-cust-skill-total]', `${skTotal} ${skTotal === 1 ? 'profile' : 'profiles'}`);
+
+    const barEl = document.querySelector('[data-cust-skill-bar]');
+    if (barEl) {
+      barEl.innerHTML = `
+        <span class="cust-skill-seg--beginner" style="width:${(sk.beginner / denom) * 100}%"></span>
+        <span class="cust-skill-seg--intermediate" style="width:${(sk.intermediate / denom) * 100}%"></span>
+        <span class="cust-skill-seg--advanced" style="width:${(sk.advanced / denom) * 100}%"></span>`;
+    }
+    const legEl = document.querySelector('[data-cust-skill-legend]');
+    if (legEl) {
+      legEl.innerHTML = [
+        { cls: 'cust-skill-seg--beginner', label: 'Beginner', count: sk.beginner },
+        { cls: 'cust-skill-seg--intermediate', label: 'Intermediate', count: sk.intermediate },
+        { cls: 'cust-skill-seg--advanced', label: 'Advanced', count: sk.advanced },
+      ]
+        .map(
+          (item) => `
+          <span class="pipe-key">
+            <i class="pipe-dot ${item.cls}"></i>
+            <span>${item.label}: <strong>${item.count}</strong></span>
+          </span>`
+        )
+        .join('');
+    }
+  }
+
+  function applyCustomersPayload(data) {
+    if (!data) return;
+    if (Array.isArray(data.items)) custState.items = data.items;
+    if (Array.isArray(data.subscribers)) custState.subscribers = data.subscribers;
+    if (data.summary) applyCustomersSummary(data.summary);
+  }
+
+  async function loadAdminCustomers() {
+    if (!customersPanel) return;
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        window.location.replace('/login?reason=restricted');
+        return;
+      }
+      const data = await res.json();
+      if (!data || !data.ok) return;
+      applyCustomersPayload(data);
+      renderCustomersView();
+    } catch (_) {
+      // Keep existing cards visible on transient error
+    }
+  }
+
+  function getFilteredMembers() {
+    const q = (custState.search || '').trim().toLowerCase();
+    const list = custState.items.filter((u) => {
+      if (custState.role !== 'all' && u.role !== custState.role) return false;
+      if (custState.status === 'active' && u.is_active !== 1) return false;
+      if (custState.status === 'suspended' && u.is_active !== 0) return false;
+      if (q) {
+        const hay = [u.full_name, u.email, u.phone, u.interests, u.role, u.skill_level]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (custState.sort === 'spend_desc') {
+      list.sort((a, b) => Number(b.total_spent_bdt || 0) - Number(a.total_spent_bdt || 0));
+    } else if (custState.sort === 'orders_desc') {
+      list.sort((a, b) => Number(b.order_count || 0) - Number(a.order_count || 0));
+    } else if (custState.sort === 'name_asc') {
+      list.sort((a, b) => String(a.full_name || '').localeCompare(String(b.full_name || '')));
+    } else {
+      list.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+    }
+    return list;
+  }
+
+  function renderCustomersView() {
+    const isMembers = custState.activeTab === 'members';
+    document.querySelectorAll('[data-cust-tab]').forEach((btn) => {
+      const active = btn.dataset.custTab === custState.activeTab;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+
+    if (custMemberFilters) custMemberFilters.hidden = !isMembers;
+    if (custSubForm) custSubForm.hidden = isMembers;
+    if (custMembersView) custMembersView.hidden = !isMembers;
+    if (custSubsView) custSubsView.hidden = isMembers;
+
+    if (isMembers) {
+      renderMembersTable();
+    } else {
+      if (custWorkspace) custWorkspace.classList.remove('has-selection');
+      if (custOverviewCard) custOverviewCard.hidden = true;
+      renderSubscribersTable();
+    }
+  }
+
+  function renderMembersTable() {
+    if (!custTbody) return;
+    const members = getFilteredMembers();
+    const totalAll = custState.summary.total;
+
+    if (!members.length) {
+      custTbody.innerHTML = '';
+      if (custTableWrap) custTableWrap.hidden = true;
+      if (custEmpty) custEmpty.hidden = false;
+      if (custRangeLabel) custRangeLabel.textContent = `0 of ${totalAll} members`;
+      renderCustomerOverview(null);
+      return;
+    }
+
+    if (custTableWrap) custTableWrap.hidden = false;
+    if (custEmpty) custEmpty.hidden = true;
+    if (custRangeLabel) {
+      custRangeLabel.textContent =
+        members.length === totalAll
+          ? `${totalAll} ${totalAll === 1 ? 'member' : 'members'}`
+          : `Showing ${members.length} of ${totalAll} members`;
+    }
+
+    if (custState.selectedId && !members.some((u) => u.user_id === custState.selectedId)) {
+      custState.selectedId = null;
+    }
+
+    custTbody.innerHTML = members
+      .map((u) => {
+        const initial = String(u.full_name || u.email || 'S').trim().charAt(0).toUpperCase() || 'S';
+        const roleCls =
+          u.role === 'ADMIN' ? 'cust-avatar-sm--admin' : u.role === 'STAFF' ? 'cust-avatar-sm--staff' : '';
+        const isSuspended = u.is_active !== 1;
+        const selected = u.user_id === custState.selectedId;
+        const self = isSelfAdmin(u.email);
+
+        return `
+          <tr class="cust-row ${isSuspended ? 'is-suspended' : ''} ${selected ? 'is-selected' : ''}" data-cust-row="${u.user_id}" tabindex="0" aria-selected="${selected}">
+            <td>
+              <div class="cust-cell-member">
+                <span class="cust-avatar-sm ${roleCls}" aria-hidden="true">${esc(initial)}</span>
+                <div class="cust-member-meta">
+                  <span class="cust-member-name">${esc(u.full_name)}${self ? ' <span class="cust-level-text">(You)</span>' : ''}</span>
+                  <span class="cust-member-email">${esc(u.email)}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="cust-role-level">
+                <span class="cust-tag cust-tag--${esc(u.role)}">${esc(u.role)}</span>
+                <span class="cust-level-text">${esc(u.skill_level)}</span>
+              </div>
+            </td>
+            <td class="cust-num-cell">${Number(u.order_count || 0)}</td>
+            <td class="cust-num-cell"><strong>${money(u.total_spent_bdt || 0)}</strong></td>
+            <td class="cust-date-cell">${esc(formatOrderDate(u.created_at, false))}</td>
+            <td>
+              <span class="cust-tag ${isSuspended ? 'cust-tag--suspended' : 'cust-tag--active'}">${isSuspended ? 'Suspended' : 'Active'}</span>
+            </td>
+          </tr>`;
+      })
+      .join('');
+
+    custTbody.querySelectorAll('[data-cust-row]').forEach((row) => {
+      const toggleSelect = () => {
+        const uid = Number(row.dataset.custRow);
+        custState.selectedId = custState.selectedId === uid ? null : uid;
+        custTbody.querySelectorAll('[data-cust-row]').forEach((tr) => {
+          const on = Number(tr.dataset.custRow) === custState.selectedId;
+          tr.classList.toggle('is-selected', on);
+          tr.setAttribute('aria-selected', String(on));
+        });
+        const sel = custState.items.find((x) => x.user_id === custState.selectedId) || null;
+        renderCustomerOverview(sel);
+      };
+      row.addEventListener('click', toggleSelect);
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleSelect();
+        }
+      });
+    });
+
+    const activeMember = members.find((x) => x.user_id === custState.selectedId) || null;
+    renderCustomerOverview(activeMember);
+  }
+
+  function renderCustomerOverview(u) {
+    if (!custOverviewCard || !custWorkspace) return;
+    if (!u) {
+      custOverviewCard.hidden = true;
+      custWorkspace.classList.remove('has-selection');
+      return;
+    }
+
+    custOverviewCard.hidden = false;
+    custWorkspace.classList.add('has-selection');
+
+    const initial = String(u.full_name || u.email || 'S').trim().charAt(0).toUpperCase() || 'S';
+    const isSuspended = u.is_active !== 1;
+    const self = isSelfAdmin(u.email);
+
+    const mono = custOverviewCard.querySelector('[data-ov-monogram]');
+    if (mono) {
+      mono.textContent = initial;
+      mono.className = `cust-monogram ${u.role === 'ADMIN' ? 'cust-monogram--admin' : u.role === 'STAFF' ? 'cust-monogram--staff' : ''}`;
+    }
+    const setOv = (sel, v) => {
+      const el = custOverviewCard.querySelector(sel);
+      if (el) el.textContent = v;
+    };
+    setOv('[data-ov-name]', u.full_name || 'Member');
+    setOv('[data-ov-orders]', Number(u.order_count || 0));
+    setOv('[data-ov-spend]', money(u.total_spent_bdt || 0));
+    setOv('[data-ov-addrs]', Number(u.address_count || 0));
+    setOv('[data-ov-wish]', Number(u.wishlist_count || 0));
+    setOv('[data-ov-skill]', u.skill_level || 'beginner');
+    setOv('[data-ov-budget]', BUDGET_LABELS[u.budget_range] || 'Not set');
+
+    const badgesEl = custOverviewCard.querySelector('[data-ov-badges]');
+    if (badgesEl) {
+      badgesEl.innerHTML = `
+        <span class="cust-tag cust-tag--${esc(u.role)}">${esc(u.role)}</span>
+        <span class="cust-tag ${isSuspended ? 'cust-tag--suspended' : 'cust-tag--active'}">${isSuspended ? 'Suspended' : 'Active'}</span>
+        <span class="cust-card-meta-id">#${u.user_id}${self ? ' · You' : ''}</span>`;
+    }
+
+    const actionsEl = custOverviewCard.querySelector('[data-ov-actions]');
+    if (actionsEl) {
+      actionsEl.innerHTML = `
+        <button type="button" class="ord-act-btn ord-act-btn--primary" data-ov-edit>Edit Details</button>
+        ${
+          self
+            ? ''
+            : `<button type="button" class="ord-act-btn ord-act-btn--ghost" data-ov-toggle>${isSuspended ? 'Activate' : 'Suspend'}</button>
+               <button type="button" class="ord-act-btn ord-act-btn--danger" data-ov-delete>Delete</button>`
+        }`;
+      actionsEl.querySelector('[data-ov-edit]')?.addEventListener('click', () => openCustomerDrawer(u));
+      actionsEl.querySelector('[data-ov-toggle]')?.addEventListener('click', (e) => {
+        toggleCustomerStatus(u.user_id, isSuspended ? 1 : 0, e.currentTarget);
+      });
+      actionsEl.querySelector('[data-ov-delete]')?.addEventListener('click', () => openDeleteCustomerModal(u));
+    }
+
+    const metaEl = custOverviewCard.querySelector('[data-ov-meta]');
+    if (metaEl) {
+      metaEl.innerHTML = `
+        <div class="cust-ov-meta-item cust-ov-meta-item--full">
+          <span>Email</span>
+          <strong>${esc(u.email)}</strong>
+        </div>
+        <div class="cust-ov-meta-item">
+          <span>Phone</span>
+          <strong>${esc(u.phone || 'Not provided')}</strong>
+        </div>
+        <div class="cust-ov-meta-item">
+          <span>Joined</span>
+          <strong>${esc(formatOrderDate(u.created_at, false))}</strong>
+        </div>
+        <div class="cust-ov-meta-item">
+          <span>Reviews Posted</span>
+          <strong>${Number(u.review_count || 0)}</strong>
+        </div>
+        <div class="cust-ov-meta-item">
+          <span>Last Order</span>
+          <strong>${u.last_order_at ? esc(formatOrderDate(u.last_order_at, false)) : 'None yet'}</strong>
+        </div>`;
+    }
+
+    const intEl = custOverviewCard.querySelector('[data-ov-interests]');
+    if (intEl) {
+      intEl.innerHTML =
+        Array.isArray(u.interest_list) && u.interest_list.length
+          ? u.interest_list.map((tag) => `<span class="cust-interest-chip">${esc(tag)}</span>`).join('')
+          : '<span class="cust-dos-empty">No creative interests selected</span>';
+    }
+
+    const addrEl = custOverviewCard.querySelector('[data-ov-addresses]');
+    if (addrEl) {
+      const addrs = Array.isArray(u.addresses) ? u.addresses : [];
+      addrEl.innerHTML = addrs.length
+        ? addrs
+            .map(
+              (a) => `
+              <li class="cust-dos-item">
+                <div>
+                  <strong>${esc(a.label)}${a.is_default ? ' · Default' : ''}</strong><br>
+                  <span style="color:var(--muted)">${esc([a.street_address, a.area_city, a.postcode].filter(Boolean).join(', '))}</span>
+                </div>
+                <span class="cust-tag cust-tag--CUSTOMER">${a.delivery_zone === 'outside' ? 'Outside' : 'Dhaka'}</span>
+              </li>`
+            )
+            .join('')
+        : '<li class="cust-dos-empty">No saved addresses yet.</li>';
+    }
+
+    const ordEl = custOverviewCard.querySelector('[data-ov-order-list]');
+    if (ordEl) {
+      const ords = Array.isArray(u.recent_orders) ? u.recent_orders : [];
+      ordEl.innerHTML = ords.length
+        ? ords
+            .map(
+              (o) => `
+              <li>
+                <button type="button" class="cust-dos-item cust-dos-item--btn" data-ov-open-order="${esc(o.order_ref)}">
+                  <div>
+                    <strong>#${esc(o.order_ref)}</strong><br>
+                    <span style="color:var(--muted)">${esc(formatOrderDate(o.created_at, false))} · ${esc(o.payment_method)}</span>
+                  </div>
+                  <div style="text-align:right">
+                    <strong style="display:block">${money(o.total_bdt)}</strong>
+                    <span class="status-pill status-pill--${esc(o.order_status)}">${esc(formatStatusLabel(o.order_status))}</span>
+                  </div>
+                </button>
+              </li>`
+            )
+            .join('')
+        : '<li class="cust-dos-empty">No orders placed yet.</li>';
+
+      ordEl.querySelectorAll('[data-ov-open-order]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ordState.selectedRef = btn.dataset.ovOpenOrder;
+          switchNav('orders');
+        });
+      });
+    }
+  }
+
+  function renderSubscribersTable() {
+    if (!custSubsTbody) return;
+    const q = (custState.search || '').trim().toLowerCase();
+    const list = custState.subscribers.filter((s) => !q || String(s.email || '').toLowerCase().includes(q));
+    if (!list.length) {
+      custSubsTbody.innerHTML = '';
+      if (custSubsWrap) custSubsWrap.hidden = true;
+      if (custSubsEmpty) custSubsEmpty.hidden = false;
+      return;
+    }
+    if (custSubsWrap) custSubsWrap.hidden = false;
+    if (custSubsEmpty) custSubsEmpty.hidden = true;
+
+    custSubsTbody.innerHTML = list
+      .map(
+        (s) => `
+        <tr>
+          <td><strong>${esc(s.email)}</strong></td>
+          <td class="ord-pay-cell">${esc(formatOrderDate(s.subscribed_at, true))}</td>
+          <td>
+            <button type="button" class="row-act-btn row-act-btn--danger" data-sub-del="${s.subscriber_id}">Remove</button>
+          </td>
+        </tr>`
+      )
+      .join('');
+
+    custSubsTbody.querySelectorAll('[data-sub-del]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const sid = Number(btn.dataset.subDel);
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/admin/subscribers/${sid}`, {
+            method: 'DELETE',
+            credentials: 'same-origin',
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            applyCustomersPayload(data);
+            renderCustomersView();
+            loadOverviewSilently();
+          } else {
+            btn.disabled = false;
+          }
+        } catch (_) {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  async function toggleCustomerStatus(userId, nextActive, btn) {
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch(`/api/admin/users/${userId}/status`, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_active: nextActive }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        applyCustomersPayload(data);
+        renderCustomersView();
+        loadOverviewSilently();
+      } else if (btn) {
+        btn.disabled = false;
+      }
+    } catch (_) {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function openCustomerDrawer(member) {
+    if (!custDrawer || !custForm) return;
+    custForm.reset();
+    showCustAlert('');
+
+    const ey = document.querySelector('[data-cust-drawer-eyebrow]');
+    const ti = document.querySelector('[data-cust-drawer-title]');
+
+    if (member) {
+      custState.editingId = member.user_id;
+      const self = isSelfAdmin(member.email);
+      if (ey) ey.textContent = `Member #${member.user_id} · ${member.role}`;
+      if (ti) ti.textContent = member.full_name || 'Edit Member';
+      if (custPwLabel) custPwLabel.textContent = 'New Password (optional — leave blank to keep current)';
+      if (custSaveBtn) custSaveBtn.textContent = 'Save Changes';
+
+      custForm.elements.user_id.value = member.user_id;
+      custForm.elements.full_name.value = member.full_name || '';
+      custForm.elements.phone.value = member.phone || '';
+      custForm.elements.email.value = member.email || '';
+      custForm.elements.role.value = member.role || 'CUSTOMER';
+      custForm.elements.is_active.value = String(member.is_active === 1 ? 1 : 0);
+      custForm.elements.skill_level.value = member.skill_level || 'beginner';
+      custForm.elements.budget_range.value = member.budget_range || '';
+      custForm.elements.interests.value = member.interests || '';
+      custForm.elements.password.value = '';
+      custForm.elements.password.required = false;
+
+      if (custDeleteBtn) {
+        custDeleteBtn.hidden = false;
+        custDeleteBtn.disabled = self;
+        custDeleteBtn.title = self ? 'Cannot delete your currently signed-in account' : '';
+      }
+    } else {
+      custState.editingId = null;
+      if (ey) ey.textContent = 'New Account';
+      if (ti) ti.textContent = 'Add Member';
+      if (custPwLabel) custPwLabel.textContent = 'Password *';
+      if (custSaveBtn) custSaveBtn.textContent = 'Create Member';
+      custForm.elements.user_id.value = '';
+      custForm.elements.role.value = 'CUSTOMER';
+      custForm.elements.is_active.value = '1';
+      custForm.elements.skill_level.value = 'beginner';
+      custForm.elements.password.required = true;
+      if (custDeleteBtn) custDeleteBtn.hidden = true;
+    }
+
+    custDrawer.hidden = false;
+    setTimeout(() => custForm.elements.full_name?.focus(), 60);
+  }
+
+  function closeCustomerDrawer() {
+    if (custDrawer) custDrawer.hidden = true;
+  }
+
+  function openDeleteCustomerModal(member) {
+    openModal(
+      `Remove Member #${member.user_id}`,
+      'Delete account from Oracle?',
+      `
+        <p style="margin:0 0 12px; font-size:0.93rem;"><strong>${esc(member.full_name)}</strong> (${esc(member.email)})</p>
+        <p style="margin:0; font-size:0.88rem; color:var(--muted);">Deleting this account permanently removes their saved addresses, cart, wishlist, and reviews. Past orders remain safely preserved for studio bookkeeping.</p>
+        <div class="modal-confirm-actions">
+          <button type="button" class="pill-btn" data-confirm-cancel>Cancel</button>
+          <button type="button" class="danger-btn" data-confirm-cust-del="${member.user_id}">Delete Account</button>
+        </div>
+      `
+    );
+    modalBody?.querySelector('[data-confirm-cancel]')?.addEventListener('click', closeModal);
+    modalBody?.querySelector('[data-confirm-cust-del]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = 'Deleting…';
+      try {
+        const res = await fetch(`/api/admin/users/${member.user_id}`, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          closeModal();
+          closeCustomerDrawer();
+          if (custState.selectedId === member.user_id) custState.selectedId = null;
+          applyCustomersPayload(data);
+          renderCustomersView();
+          loadOverviewSilently();
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Delete Account';
+          showCustAlert(data.message || 'Could not delete member.');
+          closeModal();
+        }
+      } catch (_) {
+        btn.disabled = false;
+        btn.textContent = 'Delete Account';
+      }
+    });
+  }
+
+  addCustomerBtn?.addEventListener('click', () => openCustomerDrawer(null));
+  document.querySelectorAll('[data-cust-drawer-close]').forEach((btn) => btn.addEventListener('click', closeCustomerDrawer));
+  custDrawer?.addEventListener('click', (e) => {
+    if (e.target === custDrawer) closeCustomerDrawer();
+  });
+
+  document.querySelectorAll('[data-cust-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      custState.activeTab = btn.dataset.custTab || 'members';
+      renderCustomersView();
+    });
+  });
+
+  document.querySelector('[data-cust-jump-subs]')?.addEventListener('click', () => {
+    custState.activeTab = 'subscribers';
+    renderCustomersView();
+  });
+
+  custOverviewClose?.addEventListener('click', () => {
+    custState.selectedId = null;
+    renderCustomersView();
+  });
+
+  custSearchInput?.addEventListener('input', () => {
+    custState.search = custSearchInput.value;
+    renderCustomersView();
+  });
+  custRoleSelect?.addEventListener('change', () => {
+    custState.role = custRoleSelect.value || 'all';
+    renderCustomersView();
+  });
+  custStatusSelect?.addEventListener('change', () => {
+    custState.status = custStatusSelect.value || 'all';
+    renderCustomersView();
+  });
+  custSortSelect?.addEventListener('change', () => {
+    custState.sort = custSortSelect.value || 'newest';
+    renderCustomersView();
+  });
+  custResetBtn?.addEventListener('click', () => {
+    custState.search = '';
+    custState.role = 'all';
+    custState.status = 'all';
+    custState.sort = 'newest';
+    if (custSearchInput) custSearchInput.value = '';
+    if (custRoleSelect) custRoleSelect.value = 'all';
+    if (custStatusSelect) custStatusSelect.value = 'all';
+    if (custSortSelect) custSortSelect.value = 'newest';
+    renderCustomersView();
+  });
+
+  custSubForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = (custSubEmailInput?.value || '').trim();
+    if (!email) return;
+    try {
+      const res = await fetch('/api/admin/subscribers', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        if (custSubEmailInput) custSubEmailInput.value = '';
+        applyCustomersPayload(data);
+        renderCustomersView();
+        loadOverviewSilently();
+      }
+    } catch (_) {
+      // Ignore transient failure
+    }
+  });
+
+  custDeleteBtn?.addEventListener('click', () => {
+    if (!custState.editingId) return;
+    const member = custState.items.find((x) => x.user_id === custState.editingId);
+    if (member) openDeleteCustomerModal(member);
+  });
+
+  custForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showCustAlert('');
+
+    const isEdit = Boolean(custState.editingId);
+    const fullName = custForm.elements.full_name.value.trim();
+    const email = custForm.elements.email.value.trim();
+    const phone = custForm.elements.phone.value.trim();
+    const role = custForm.elements.role.value;
+    const isActive = Number(custForm.elements.is_active.value);
+    const skillLevel = custForm.elements.skill_level.value;
+    const budgetRange = custForm.elements.budget_range.value;
+    const interests = custForm.elements.interests.value.trim();
+    const password = custForm.elements.password.value;
+
+    if (fullName.length < 2 || !email) {
+      showCustAlert('Full name and a valid email address are required.');
+      return;
+    }
+    if (!isEdit && password.length < 6) {
+      showCustAlert('Password must be at least 6 characters for new accounts.');
+      return;
+    }
+    if (isEdit && password && password.length < 6) {
+      showCustAlert('New password must be at least 6 characters.');
+      return;
+    }
+
+    const payload = {
+      full_name: fullName,
+      email,
+      phone,
+      role,
+      is_active: isActive,
+      skill_level: skillLevel,
+      budget_range: budgetRange,
+      interests,
+    };
+    if (password) payload.password = password;
+
+    if (custSaveBtn) {
+      custSaveBtn.disabled = true;
+      custSaveBtn.textContent = isEdit ? 'Saving…' : 'Creating…';
+    }
+    try {
+      const url = isEdit ? `/api/admin/users/${custState.editingId}` : '/api/admin/users';
+      const res = await fetch(url, {
+        method: isEdit ? 'PUT' : 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showCustAlert(data.message || 'Could not save member account.');
+        return;
+      }
+      applyCustomersPayload(data);
+      renderCustomersView();
+      closeCustomerDrawer();
+      loadOverviewSilently();
+    } catch (_) {
+      showCustAlert('Network error while saving member account.');
+    } finally {
+      if (custSaveBtn) {
+        custSaveBtn.disabled = false;
+        custSaveBtn.textContent = isEdit ? 'Save Changes' : 'Create Member';
+      }
+    }
   });
 
   // ---------- Logout ----------
