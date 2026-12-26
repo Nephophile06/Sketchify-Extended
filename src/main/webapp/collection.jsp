@@ -195,6 +195,7 @@
                 String badgeCls = ("Limited".equalsIgnoreCase(badge) || "Bestseller".equalsIgnoreCase(badge)) ? "badge badge--rose" : "badge";
                 String searchName = (prod.getTitle() + " " + prod.getCategoryName() + " " + prod.getSkillLevel()).toLowerCase(Locale.US);
                 long roundedPrice = Math.round(prod.getPriceBdt());
+                String detailHref = "product.jsp?slug=" + esc(prod.getSlug());
             %>
             <article class="product-card" data-index="<%= idx++ %>" data-id="<%= prod.getProductId() %>" data-slug="<%= esc(prod.getSlug()) %>" data-category="<%= esc(prod.getCategorySlug()) %>" data-level="<%= esc(prod.getSkillLevel()) %>" data-price="<%= roundedPrice %>" data-stock="<%= prod.isInStock() ? "true" : "false" %>" data-rating="<%= String.format(Locale.US, "%.1f", prod.getRating()) %>" data-name="<%= esc(searchName) %>">
               <div class="product-media<%= tone %>">
@@ -204,14 +205,16 @@
                 <button class="wish-btn" type="button" data-wish aria-pressed="false" aria-label="Save <%= esc(prod.getTitle()) %> to wishlist">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"></use></svg>
                 </button>
-                <img class="product-photo" src="<%= esc(prod.getImagePath()) %>" width="<%= prod.getImageWidth() %>" height="<%= prod.getImageHeight() %>" loading="lazy" alt="<%= esc(prod.getImageAlt() != null ? prod.getImageAlt() : prod.getTitle()) %>">
+                <a class="product-media-link" href="<%= detailHref %>" aria-label="View <%= esc(prod.getTitle()) %>">
+                  <img class="product-photo" src="<%= esc(prod.getImagePath()) %>" width="<%= prod.getImageWidth() %>" height="<%= prod.getImageHeight() %>" loading="lazy" alt="<%= esc(prod.getImageAlt() != null ? prod.getImageAlt() : prod.getTitle()) %>">
+                </a>
               </div>
               <div class="product-body">
                 <div class="product-meta">
                   <span><%= esc(prod.getCategoryName()) %></span>
                   <span class="rating"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"></use></svg><span><%= String.format(Locale.US, "%.1f", prod.getRating()) %></span></span>
                 </div>
-                <h3><a href="collection.jsp?slug=<%= esc(prod.getSlug()) %>"><%= esc(prod.getTitle()) %></a></h3>
+                <h3><a href="<%= detailHref %>"><%= esc(prod.getTitle()) %></a></h3>
                 <p class="product-desc"><%= esc(prod.getShortDesc()) %></p>
                 <div class="product-foot">
                   <span class="price">Tk. <%= nf.format(roundedPrice) %></span>
