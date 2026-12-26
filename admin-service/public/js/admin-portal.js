@@ -28,12 +28,47 @@
   const bundlesPanel = document.querySelector('[data-view-panel="bundles"]');
   const ordersPanel = document.querySelector('[data-view-panel="orders"]');
   const customersPanel = document.querySelector('[data-view-panel="customers"]');
+  const couponsPanel = document.querySelector('[data-view-panel="coupons"]');
   const previewPanel = document.querySelector('[data-view-panel="module-preview"]');
   const backOverviewBtn = document.querySelector('[data-back-overview]');
   const addProductBtn = document.querySelector('[data-open-add-product]');
   const addBundleBtn = document.querySelector('[data-open-add-bundle]');
   const refreshOrdersBtn = document.querySelector('[data-refresh-orders]');
   const addCustomerBtn = document.querySelector('[data-open-add-customer]');
+  const addCouponBtn = document.querySelector('[data-open-add-coupon]');
+
+  const cpnWorkspace = document.querySelector('[data-cpn-workspace]');
+  const cpnSearchInput = document.querySelector('[data-cpn-search]');
+  const cpnTypeSelect = document.querySelector('[data-cpn-type]');
+  const cpnSortSelect = document.querySelector('[data-cpn-sort]');
+  const cpnTableWrap = document.querySelector('[data-cpn-table-wrap]');
+  const cpnTbody = document.querySelector('[data-cpn-tbody]');
+  const cpnEmpty = document.querySelector('[data-cpn-empty]');
+  const cpnResetBtn = document.querySelector('[data-cpn-reset]');
+  const cpnRangeLabel = document.querySelector('[data-cpn-range-label]');
+  const cpnOverviewCard = document.querySelector('[data-cpn-overview]');
+  const cpnOverviewClose = document.querySelector('[data-cpn-overview-close]');
+  const cpnDrawer = document.querySelector('[data-cpn-drawer]');
+  const cpnForm = document.querySelector('[data-cpn-form]');
+  const cpnFormType = document.querySelector('[data-cpn-form-type]');
+  const cpnValField = document.querySelector('[data-cpn-val-field]');
+  const cpnValLabel = document.querySelector('[data-cpn-val-label]');
+  const cpnCapField = document.querySelector('[data-cpn-cap-field]');
+  const cpnGenBtn = document.querySelector('[data-cpn-generate]');
+  const cpnAlert = document.querySelector('[data-cpn-alert]');
+  const cpnDeleteBtn = document.querySelector('[data-cpn-delete]');
+  const cpnSaveBtn = document.querySelector('[data-cpn-save]');
+
+  const cpnState = {
+    items: [],
+    summary: { total: 0, active: 0, pausedOrExpired: 0, totalRedemptions: 0, totalSavingsBdt: 0 },
+    status: 'all',
+    type: 'all',
+    sort: 'newest',
+    search: '',
+    selectedId: null,
+    editingId: null,
+  };
 
   const custWorkspace = document.querySelector('[data-cust-workspace]');
   const custSearchInput = document.querySelector('[data-cust-search]');
@@ -314,6 +349,7 @@
     setTxt('[data-sb-bundles]', cat.starterBundlesCount);
     setTxt('[data-sb-orders]', Number(ov.ranges?.all?.fulfilment?.processing || 0));
     setTxt('[data-sb-users]', ov.ranges.all.usersTotal);
+    setTxt('[data-sb-coupons]', Number(ov.pulse?.activeCouponsCount || 0));
     setTxt('[data-sb-reviews]', pulse.pendingModerationCount);
     setTxt('[data-sb-feedback]', pulse.openFeedbackCount);
 
@@ -621,13 +657,19 @@
       const anyOverlay =
         (modalBackdrop && !modalBackdrop.hidden) ||
         (prodDrawer && !prodDrawer.hidden) ||
-        (custDrawer && !custDrawer.hidden);
+        (custDrawer && !custDrawer.hidden) ||
+        (cpnDrawer && !cpnDrawer.hidden);
       closeModal();
       closeProductDrawer();
       closeCustomerDrawer();
+      closeCouponDrawer();
       if (!anyOverlay && custState.selectedId && state.activeNav === 'customers') {
         custState.selectedId = null;
         renderCustomersView();
+      }
+      if (!anyOverlay && cpnState.selectedId && state.activeNav === 'coupons') {
+        cpnState.selectedId = null;
+        renderCouponsTable();
       }
       if (lookupPopover) lookupPopover.hidden = true;
     }
@@ -967,10 +1009,12 @@
     if (bundlesPanel) bundlesPanel.hidden = key !== 'bundles';
     if (ordersPanel) ordersPanel.hidden = key !== 'orders';
     if (customersPanel) customersPanel.hidden = key !== 'customers';
+    if (couponsPanel) couponsPanel.hidden = key !== 'coupons';
     if (addProductBtn) addProductBtn.hidden = key !== 'products';
     if (addBundleBtn) addBundleBtn.hidden = key !== 'bundles';
     if (refreshOrdersBtn) refreshOrdersBtn.hidden = key !== 'orders';
     if (addCustomerBtn) addCustomerBtn.hidden = key !== 'customers';
+    if (addCouponBtn) addCouponBtn.hidden = key !== 'coupons';
 
     if (key === 'overview') {
       if (previewPanel) previewPanel.hidden = true;
@@ -1008,6 +1052,14 @@
       if (rangeGroup) rangeGroup.hidden = true;
       if (pageHeading) pageHeading.textContent = 'Customers';
       loadAdminCustomers();
+      return;
+    }
+
+    if (key === 'coupons') {
+      if (previewPanel) previewPanel.hidden = true;
+      if (rangeGroup) rangeGroup.hidden = true;
+      if (pageHeading) pageHeading.textContent = 'Coupons & Promos';
+      loadAdminCoupons();
       return;
     }
 
@@ -2501,6 +2553,15 @@
       ordSlipDelivery.textContent =
         Number(ord.delivery_fee_bdt || 0) === 0 ? 'Complimentary' : money(ord.delivery_fee_bdt);
     }
+    const discRow = document.querySelector('[data-slip-discount-row]');
+    const discCodeEl = document.querySelector('[data-slip-discount-code]');
+    const discValEl = document.querySelector('[data-slip-discount]');
+    const discAmt = Number(ord.discount_bdt || 0);
+    if (discRow) {
+      discRow.hidden = !(discAmt > 0 || ord.coupon_code);
+      if (discCodeEl) discCodeEl.textContent = ord.coupon_code || 'PROMO';
+      if (discValEl) discValEl.textContent = `− ${money(discAmt)}`;
+    }
     if (ordSlipTotal) ordSlipTotal.textContent = money(ord.total_bdt);
   }
 
@@ -2568,6 +2629,7 @@
       : `<div style="margin-top:16px;text-align:right;font-size:14px;line-height:1.7;">
            <div>Subtotal: <strong>${money(ord.subtotal_bdt)}</strong></div>
            <div>Delivery: <strong>${Number(ord.delivery_fee_bdt || 0) === 0 ? 'Complimentary' : money(ord.delivery_fee_bdt)}</strong></div>
+           ${Number(ord.discount_bdt || 0) > 0 ? `<div style="color:#285742;">Promo (${esc(ord.coupon_code || 'PROMO')}): <strong>&minus; ${money(ord.discount_bdt)}</strong></div>` : ''}
            <div style="font-size:18px;margin-top:6px;padding-top:8px;border-top:1px solid #d9c8c3;color:#523449;">Total: <strong>${money(ord.total_bdt)}</strong></div>
          </div>`;
 
@@ -3395,6 +3457,503 @@
       if (custSaveBtn) {
         custSaveBtn.disabled = false;
         custSaveBtn.textContent = isEdit ? 'Save Changes' : 'Create Member';
+      }
+    }
+  });
+
+  // ---------- Coupons & Promos Controller ----------
+  function showCpnAlert(msg) {
+    if (!cpnAlert) return;
+    if (!msg) {
+      cpnAlert.hidden = true;
+      cpnAlert.textContent = '';
+      return;
+    }
+    cpnAlert.textContent = msg;
+    cpnAlert.hidden = false;
+  }
+
+  function applyCouponsSummary(summary) {
+    const s = summary || {};
+    cpnState.summary = {
+      total: Number(s.total || 0),
+      active: Number(s.active || 0),
+      pausedOrExpired: Number(s.pausedOrExpired || 0),
+      totalRedemptions: Number(s.totalRedemptions || 0),
+      totalSavingsBdt: Number(s.totalSavingsBdt || 0),
+    };
+    const set = (sel, v) => {
+      const el = document.querySelector(sel);
+      if (el) el.textContent = v;
+    };
+    set('[data-cpn-stat="active"]', cpnState.summary.active);
+    set('[data-cpn-stat="total"]', `${cpnState.summary.total} total ${cpnState.summary.total === 1 ? 'code' : 'codes'}`);
+    set('[data-cpn-stat="redemptions"]', cpnState.summary.totalRedemptions);
+    set('[data-cpn-stat="savings"]', money(cpnState.summary.totalSavingsBdt));
+    set('[data-cpn-stat="inactive"]', cpnState.summary.pausedOrExpired);
+    set('[data-sb-coupons]', cpnState.summary.active);
+
+    document.querySelectorAll('[data-cpn-status]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.cpnStatus === cpnState.status);
+    });
+  }
+
+  function applyCouponsPayload(data) {
+    if (!data) return;
+    if (Array.isArray(data.items)) cpnState.items = data.items;
+    if (data.summary) applyCouponsSummary(data.summary);
+  }
+
+  async function loadAdminCoupons() {
+    if (!couponsPanel) return;
+    try {
+      const res = await fetch('/api/admin/coupons', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        window.location.replace('/login?reason=restricted');
+        return;
+      }
+      const data = await res.json();
+      if (!data || !data.ok) return;
+      applyCouponsPayload(data);
+      renderCouponsTable();
+    } catch (_) {
+      // Keep existing list on transient failure
+    }
+  }
+
+  function getFilteredCoupons() {
+    const q = (cpnState.search || '').trim().toLowerCase();
+    const list = cpnState.items.filter((c) => {
+      if (cpnState.status !== 'all') {
+        if (cpnState.status === 'EXPIRED') {
+          if (!['EXPIRED', 'DEPLETED'].includes(c.computed_state)) return false;
+        } else if (c.computed_state !== cpnState.status) {
+          return false;
+        }
+      }
+      if (cpnState.type !== 'all' && c.discount_type !== cpnState.type) return false;
+      if (q) {
+        const hay = `${c.code} ${c.title} ${c.description}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (cpnState.sort === 'used_desc') {
+      list.sort((a, b) => Number(b.used_count || 0) - Number(a.used_count || 0));
+    } else if (cpnState.sort === 'min_asc') {
+      list.sort((a, b) => Number(a.min_order_bdt || 0) - Number(b.min_order_bdt || 0));
+    } else {
+      list.sort((a, b) => Number(b.coupon_id || 0) - Number(a.coupon_id || 0));
+    }
+    return list;
+  }
+
+  function formatValidityShort(c) {
+    if (!c.expires_at && !c.starts_at) return 'No expiry';
+    if (c.expires_at) return `Until ${formatOrderDate(c.expires_at, false)}`;
+    return `From ${formatOrderDate(c.starts_at, false)}`;
+  }
+
+  function renderCouponsTable() {
+    if (!cpnTbody) return;
+    applyCouponsSummary(cpnState.summary);
+    const list = getFilteredCoupons();
+    const totalAll = cpnState.summary.total;
+
+    if (!list.length) {
+      cpnTbody.innerHTML = '';
+      if (cpnTableWrap) cpnTableWrap.hidden = true;
+      if (cpnEmpty) cpnEmpty.hidden = false;
+      if (cpnRangeLabel) cpnRangeLabel.textContent = `0 of ${totalAll} codes`;
+      renderCouponOverview(null);
+      return;
+    }
+
+    if (cpnTableWrap) cpnTableWrap.hidden = false;
+    if (cpnEmpty) cpnEmpty.hidden = true;
+    if (cpnRangeLabel) {
+      cpnRangeLabel.textContent =
+        list.length === totalAll
+          ? `${totalAll} promo ${totalAll === 1 ? 'code' : 'codes'}`
+          : `Showing ${list.length} of ${totalAll} codes`;
+    }
+
+    if (cpnState.selectedId && !list.some((c) => c.coupon_id === cpnState.selectedId)) {
+      cpnState.selectedId = null;
+    }
+
+    cpnTbody.innerHTML = list
+      .map((c) => {
+        const sel = c.coupon_id === cpnState.selectedId;
+        const usageText = c.usage_limit ? `${c.used_count} / ${c.usage_limit}` : `${c.used_count} / ∞`;
+        return `
+          <tr class="cust-row ${sel ? 'is-selected' : ''}" data-cpn-row="${c.coupon_id}" tabindex="0" aria-selected="${sel}">
+            <td>
+              <div class="cpn-cell-code">
+                <span class="cpn-code-stamp">${esc(c.code)}</span>
+                <span class="cpn-title-text">${esc(c.title)}</span>
+              </div>
+            </td>
+            <td><span class="cpn-benefit-badge">${esc(c.benefit_label)}</span></td>
+            <td class="cust-num-cell">${Number(c.min_order_bdt || 0) > 0 ? money(c.min_order_bdt) : 'None'}</td>
+            <td class="cust-num-cell">${esc(usageText)}</td>
+            <td class="cust-date-cell">${esc(formatValidityShort(c))}</td>
+            <td><span class="cust-tag cpn-state--${esc(c.computed_state)}">${esc(c.computed_state)}</span></td>
+          </tr>`;
+      })
+      .join('');
+
+    cpnTbody.querySelectorAll('[data-cpn-row]').forEach((row) => {
+      const toggle = () => {
+        const cid = Number(row.dataset.cpnRow);
+        cpnState.selectedId = cpnState.selectedId === cid ? null : cid;
+        cpnTbody.querySelectorAll('[data-cpn-row]').forEach((tr) => {
+          const on = Number(tr.dataset.cpnRow) === cpnState.selectedId;
+          tr.classList.toggle('is-selected', on);
+          tr.setAttribute('aria-selected', String(on));
+        });
+        renderCouponOverview(cpnState.items.find((x) => x.coupon_id === cpnState.selectedId) || null);
+      };
+      row.addEventListener('click', toggle);
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
+        }
+      });
+    });
+
+    renderCouponOverview(list.find((x) => x.coupon_id === cpnState.selectedId) || null);
+  }
+
+  function renderCouponOverview(c) {
+    if (!cpnOverviewCard || !cpnWorkspace) return;
+    if (!c) {
+      cpnOverviewCard.hidden = true;
+      cpnWorkspace.classList.remove('has-selection');
+      return;
+    }
+
+    cpnOverviewCard.hidden = false;
+    cpnWorkspace.classList.add('has-selection');
+
+    const setOv = (sel, v) => {
+      const el = cpnOverviewCard.querySelector(sel);
+      if (el) el.textContent = v;
+    };
+    setOv('[data-cpn-ov-code]', c.code);
+    setOv('[data-cpn-ov-title]', c.title);
+    setOv('[data-cpn-ov-used]', c.usage_limit ? `${c.used_count} / ${c.usage_limit}` : String(c.used_count));
+    setOv('[data-cpn-ov-savings]', money(c.total_discounted_bdt || 0));
+    setOv('[data-cpn-ov-min]', Number(c.min_order_bdt || 0) > 0 ? money(c.min_order_bdt) : 'None');
+    setOv('[data-cpn-ov-cap]', c.max_discount_bdt != null ? money(c.max_discount_bdt) : 'No cap');
+    setOv('[data-cpn-ov-desc]', c.description || 'No campaign description provided.');
+
+    const badgesEl = cpnOverviewCard.querySelector('[data-cpn-ov-badges]');
+    if (badgesEl) {
+      badgesEl.innerHTML = `
+        <span class="cpn-benefit-badge">${esc(c.benefit_label)}</span>
+        <span class="cust-tag cpn-state--${esc(c.computed_state)}">${esc(c.computed_state)}</span>`;
+    }
+
+    const actionsEl = cpnOverviewCard.querySelector('[data-cpn-ov-actions]');
+    if (actionsEl) {
+      actionsEl.innerHTML = `
+        <button type="button" class="ord-act-btn ord-act-btn--primary" data-cpn-copy>Copy Code</button>
+        <button type="button" class="ord-act-btn ord-act-btn--ghost" data-cpn-ov-edit>Edit</button>
+        <button type="button" class="ord-act-btn ord-act-btn--ghost" data-cpn-ov-toggle>${c.is_active === 1 ? 'Pause' : 'Activate'}</button>
+        <button type="button" class="ord-act-btn ord-act-btn--danger" data-cpn-ov-del>Delete</button>`;
+
+      actionsEl.querySelector('[data-cpn-copy]')?.addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        navigator.clipboard?.writeText(c.code).catch(() => {});
+        btn.textContent = 'Copied ✓';
+        setTimeout(() => { btn.textContent = 'Copy Code'; }, 1400);
+      });
+      actionsEl.querySelector('[data-cpn-ov-edit]')?.addEventListener('click', () => openCouponDrawer(c));
+      actionsEl.querySelector('[data-cpn-ov-toggle]')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/admin/coupons/${c.coupon_id}/status`, {
+            method: 'PATCH',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_active: c.is_active === 1 ? 0 : 1 }),
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            applyCouponsPayload(data);
+            renderCouponsTable();
+            loadOverviewSilently();
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+      actionsEl.querySelector('[data-cpn-ov-del]')?.addEventListener('click', () => openDeleteCouponModal(c));
+    }
+
+    const metaEl = cpnOverviewCard.querySelector('[data-cpn-ov-meta]');
+    if (metaEl) {
+      metaEl.innerHTML = `
+        <div class="cust-ov-meta-item">
+          <span>Type</span>
+          <strong>${esc(c.discount_type.replace('_', ' '))}</strong>
+        </div>
+        <div class="cust-ov-meta-item">
+          <span>Usage Limit</span>
+          <strong>${c.usage_limit ? `${c.usage_limit} orders` : 'Unlimited'}</strong>
+        </div>
+        <div class="cust-ov-meta-item">
+          <span>Starts</span>
+          <strong>${c.starts_at ? esc(formatOrderDate(c.starts_at, false)) : 'Immediately'}</strong>
+        </div>
+        <div class="cust-ov-meta-item">
+          <span>Expires</span>
+          <strong>${c.expires_at ? esc(formatOrderDate(c.expires_at, false)) : 'No expiry'}</strong>
+        </div>`;
+    }
+
+    const ordersEl = cpnOverviewCard.querySelector('[data-cpn-ov-orders]');
+    if (ordersEl) {
+      const ords = Array.isArray(c.recent_orders) ? c.recent_orders : [];
+      ordersEl.innerHTML = ords.length
+        ? ords
+            .map(
+              (o) => `
+              <li>
+                <button type="button" class="cust-dos-item cust-dos-item--btn" data-cpn-open-order="${esc(o.order_ref)}">
+                  <div>
+                    <strong>#${esc(o.order_ref)}</strong><br>
+                    <span style="color:var(--muted)">${esc(o.recipient_name)} · ${esc(formatOrderDate(o.created_at, false))}</span>
+                  </div>
+                  <div style="text-align:right">
+                    <strong style="display:block;color:#285742">&minus; ${money(o.discount_bdt)}</strong>
+                    <span class="status-pill status-pill--${esc(o.order_status)}">${esc(formatStatusLabel(o.order_status))}</span>
+                  </div>
+                </button>
+              </li>`
+            )
+            .join('')
+        : '<li class="cust-dos-empty">No orders have redeemed this code yet.</li>';
+
+      ordersEl.querySelectorAll('[data-cpn-open-order]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ordState.selectedRef = btn.dataset.cpnOpenOrder;
+          switchNav('orders');
+        });
+      });
+    }
+  }
+
+  function syncCouponFormFields() {
+    if (!cpnFormType || !cpnForm) return;
+    const t = cpnFormType.value;
+    if (cpnValField) cpnValField.hidden = t === 'FREE_DELIVERY';
+    if (cpnCapField) cpnCapField.hidden = t !== 'PERCENT';
+    if (cpnValLabel) {
+      cpnValLabel.textContent = t === 'FIXED' ? 'Discount Amount (Tk.) *' : 'Discount Value (%) *';
+    }
+  }
+
+  function toDateInputVal(iso) {
+    if (!iso) return '';
+    return String(iso).slice(0, 10);
+  }
+
+  function openCouponDrawer(c) {
+    if (!cpnDrawer || !cpnForm) return;
+    cpnForm.reset();
+    showCpnAlert('');
+
+    const ey = document.querySelector('[data-cpn-drawer-eyebrow]');
+    const ti = document.querySelector('[data-cpn-drawer-title]');
+
+    if (c) {
+      cpnState.editingId = c.coupon_id;
+      if (ey) ey.textContent = `Edit Promo #${c.coupon_id}`;
+      if (ti) ti.textContent = c.code;
+      if (cpnSaveBtn) cpnSaveBtn.textContent = 'Save Changes';
+      cpnForm.elements.coupon_id.value = c.coupon_id;
+      cpnForm.elements.code.value = c.code || '';
+      cpnForm.elements.title.value = c.title || '';
+      cpnForm.elements.discount_type.value = c.discount_type || 'PERCENT';
+      cpnForm.elements.discount_value.value = Number(c.discount_value || 0);
+      cpnForm.elements.min_order_bdt.value = Number(c.min_order_bdt || 0);
+      cpnForm.elements.max_discount_bdt.value = c.max_discount_bdt != null ? c.max_discount_bdt : '';
+      cpnForm.elements.usage_limit.value = c.usage_limit != null ? c.usage_limit : '';
+      cpnForm.elements.starts_at.value = toDateInputVal(c.starts_at);
+      cpnForm.elements.expires_at.value = toDateInputVal(c.expires_at);
+      cpnForm.elements.is_active.value = String(c.is_active === 1 ? 1 : 0);
+      cpnForm.elements.description.value = c.description || '';
+      if (cpnDeleteBtn) cpnDeleteBtn.hidden = false;
+    } else {
+      cpnState.editingId = null;
+      if (ey) ey.textContent = 'New Studio Offer';
+      if (ti) ti.textContent = 'Create Promo';
+      if (cpnSaveBtn) cpnSaveBtn.textContent = 'Create Promo';
+      cpnForm.elements.coupon_id.value = '';
+      cpnForm.elements.discount_type.value = 'PERCENT';
+      cpnForm.elements.discount_value.value = 10;
+      cpnForm.elements.min_order_bdt.value = 0;
+      cpnForm.elements.is_active.value = '1';
+      if (cpnDeleteBtn) cpnDeleteBtn.hidden = true;
+    }
+
+    syncCouponFormFields();
+    cpnDrawer.hidden = false;
+    setTimeout(() => cpnForm.elements.code?.focus(), 60);
+  }
+
+  function closeCouponDrawer() {
+    if (cpnDrawer) cpnDrawer.hidden = true;
+  }
+
+  function openDeleteCouponModal(c) {
+    openModal(
+      `Remove Promo ${c.code}`,
+      'Delete promo code?',
+      `
+        <p style="margin:0 0 12px; font-size:0.93rem;"><strong>${esc(c.code)}</strong> — ${esc(c.title)}</p>
+        <p style="margin:0; font-size:0.88rem; color:var(--muted);">Past orders keep their recorded promo code and discount amount. New checkouts will no longer be able to apply this code.</p>
+        <div class="modal-confirm-actions">
+          <button type="button" class="pill-btn" data-confirm-cancel>Cancel</button>
+          <button type="button" class="danger-btn" data-confirm-cpn-del="${c.coupon_id}">Delete Promo</button>
+        </div>
+      `
+    );
+    modalBody?.querySelector('[data-confirm-cancel]')?.addEventListener('click', closeModal);
+    modalBody?.querySelector('[data-confirm-cpn-del]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = 'Deleting…';
+      try {
+        const res = await fetch(`/api/admin/coupons/${c.coupon_id}`, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          closeModal();
+          closeCouponDrawer();
+          if (cpnState.selectedId === c.coupon_id) cpnState.selectedId = null;
+          applyCouponsPayload(data);
+          renderCouponsTable();
+          loadOverviewSilently();
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Delete Promo';
+        }
+      } catch (_) {
+        btn.disabled = false;
+        btn.textContent = 'Delete Promo';
+      }
+    });
+  }
+
+  addCouponBtn?.addEventListener('click', () => openCouponDrawer(null));
+  document.querySelectorAll('[data-cpn-drawer-close]').forEach((btn) => btn.addEventListener('click', closeCouponDrawer));
+  cpnDrawer?.addEventListener('click', (e) => {
+    if (e.target === cpnDrawer) closeCouponDrawer();
+  });
+  cpnOverviewClose?.addEventListener('click', () => {
+    cpnState.selectedId = null;
+    renderCouponsTable();
+  });
+  cpnFormType?.addEventListener('change', syncCouponFormFields);
+  cpnGenBtn?.addEventListener('click', () => {
+    const words = ['SKETCH', 'INK', 'PAPER', 'STUDIO', 'CRAFT'];
+    const prefix = words[Math.floor(Math.random() * words.length)];
+    const num = Math.floor(10 + Math.random() * 89);
+    if (cpnForm?.elements.code) cpnForm.elements.code.value = `${prefix}${num}`;
+  });
+  cpnDeleteBtn?.addEventListener('click', () => {
+    const c = cpnState.items.find((x) => x.coupon_id === cpnState.editingId);
+    if (c) openDeleteCouponModal(c);
+  });
+
+  document.querySelectorAll('[data-cpn-status]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      cpnState.status = btn.dataset.cpnStatus || 'all';
+      renderCouponsTable();
+    });
+  });
+  cpnSearchInput?.addEventListener('input', () => {
+    cpnState.search = cpnSearchInput.value;
+    renderCouponsTable();
+  });
+  cpnTypeSelect?.addEventListener('change', () => {
+    cpnState.type = cpnTypeSelect.value || 'all';
+    renderCouponsTable();
+  });
+  cpnSortSelect?.addEventListener('change', () => {
+    cpnState.sort = cpnSortSelect.value || 'newest';
+    renderCouponsTable();
+  });
+  cpnResetBtn?.addEventListener('click', () => {
+    cpnState.status = 'all';
+    cpnState.type = 'all';
+    cpnState.sort = 'newest';
+    cpnState.search = '';
+    if (cpnSearchInput) cpnSearchInput.value = '';
+    if (cpnTypeSelect) cpnTypeSelect.value = 'all';
+    if (cpnSortSelect) cpnSortSelect.value = 'newest';
+    renderCouponsTable();
+  });
+
+  cpnForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showCpnAlert('');
+
+    const isEdit = Boolean(cpnState.editingId);
+    const payload = {
+      code: cpnForm.elements.code.value.trim().toUpperCase(),
+      title: cpnForm.elements.title.value.trim(),
+      discount_type: cpnForm.elements.discount_type.value,
+      discount_value: Number(cpnForm.elements.discount_value.value || 0),
+      min_order_bdt: Number(cpnForm.elements.min_order_bdt.value || 0),
+      max_discount_bdt: cpnForm.elements.max_discount_bdt.value.trim(),
+      usage_limit: cpnForm.elements.usage_limit.value.trim(),
+      starts_at: cpnForm.elements.starts_at.value.trim(),
+      expires_at: cpnForm.elements.expires_at.value.trim(),
+      is_active: Number(cpnForm.elements.is_active.value),
+      description: cpnForm.elements.description.value.trim(),
+    };
+
+    if (cpnSaveBtn) {
+      cpnSaveBtn.disabled = true;
+      cpnSaveBtn.textContent = isEdit ? 'Saving…' : 'Creating…';
+    }
+    try {
+      const url = isEdit ? `/api/admin/coupons/${cpnState.editingId}` : '/api/admin/coupons';
+      const res = await fetch(url, {
+        method: isEdit ? 'PUT' : 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showCpnAlert(data.message || 'Could not save promo code.');
+        return;
+      }
+      applyCouponsPayload(data);
+      if (data.coupon_id) cpnState.selectedId = data.coupon_id;
+      renderCouponsTable();
+      closeCouponDrawer();
+      loadOverviewSilently();
+    } catch (_) {
+      showCpnAlert('Network error while saving promo code.');
+    } finally {
+      if (cpnSaveBtn) {
+        cpnSaveBtn.disabled = false;
+        cpnSaveBtn.textContent = isEdit ? 'Save Changes' : 'Create Promo';
       }
     }
   });

@@ -4303,3 +4303,165 @@ select.drawer-input {
     max-width: none;
   }
 }
+
+/* ---------- Coupons & Promos ---------- */
+.coupons-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dash-gap);
+}
+
+.cpn-pulse-card {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow: hidden;
+}
+
+.cpn-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dash-gap);
+  align-items: start;
+}
+
+.cpn-workspace.has-selection {
+  grid-template-columns: minmax(0, 1fr) 390px;
+}
+
+.cpn-ledger-card {
+  overflow: hidden;
+}
+
+.cpn-toolbar {
+  padding: 18px 24px;
+  gap: 12px 14px;
+}
+
+.cpn-search-wrap {
+  flex: 1 1 220px;
+  max-width: 300px;
+}
+
+.cpn-cell-code {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cpn-code-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px dashed rgba(104, 70, 95, 0.42);
+  background: rgba(104, 70, 95, 0.06);
+  color: var(--plum-deep);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cpn-code-stamp--lg {
+  padding: 5px 11px;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+.cpn-title-text {
+  display: block;
+  font-size: 0.89rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cpn-benefit-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(199, 125, 131, 0.14);
+  color: #6b303a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cpn-state--ACTIVE {
+  background: rgba(56, 107, 86, 0.14);
+  color: #285742;
+}
+
+.cpn-state--PAUSED {
+  background: rgba(197, 139, 89, 0.18);
+  color: #7d4e24;
+}
+
+.cpn-state--EXPIRED,
+.cpn-state--DEPLETED {
+  background: rgba(194, 120, 128, 0.18);
+  color: #82343d;
+}
+
+.cpn-state--SCHEDULED {
+  background: rgba(104, 70, 95, 0.14);
+  color: var(--plum-deep);
+}
+
+.cpn-ov-title-block {
+  min-width: 0;
+}
+
+.cpn-ov-desc {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
+.cpn-code-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.cpn-code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ord-total-line--discount,
+.ord-total-line--discount strong {
+  color: #285742;
+}
+
+@media (max-width: 1180px) {
+  .cpn-workspace.has-selection {
+    grid-template-columns: 1fr;
+  }
+
+  .cpn-overview-card {
+    position: static;
+  }
+}
+
+@media (max-width: 780px) {
+  .cpn-pulse-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

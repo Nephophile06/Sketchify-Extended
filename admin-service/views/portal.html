@@ -108,6 +108,7 @@
                 fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
             </svg>
             <span>Coupons &amp; Promos</span>
+            <span class="sb-badge" data-sb-coupons>0</span>
           </button>
         </div>
 
@@ -207,6 +208,13 @@
               <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
             </svg>
             <span>Add Member</span>
+          </button>
+
+          <button type="button" class="prod-primary-btn" data-open-add-coupon hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>Create Promo</span>
           </button>
         </div>
 
@@ -735,6 +743,10 @@
                     <span>Delivery</span>
                     <strong data-slip-delivery>Tk. 0</strong>
                   </div>
+                  <div class="ord-total-line ord-total-line--discount" data-slip-discount-row hidden>
+                    <span>Promo (<span data-slip-discount-code></span>)</span>
+                    <strong data-slip-discount>&minus; Tk. 0</strong>
+                  </div>
                   <div class="ord-total-line is-grand">
                     <span>Order Total</span>
                     <strong data-slip-total>Tk. 0</strong>
@@ -944,6 +956,149 @@
               <div class="cust-ov-sec">
                 <h4>Order History</h4>
                 <ul class="cust-dossier-list" data-ov-order-list></ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== COUPONS & PROMOS ==================== -->
+        <section class="coupons-stack" data-view-panel="coupons" hidden>
+          <!-- A. 4-Metric Promo Summary Strip -->
+          <div class="dash-card cpn-pulse-card">
+            <div class="cust-metric">
+              <span class="cust-metric-label">Active Codes</span>
+              <strong class="cust-metric-val" data-cpn-stat="active">0</strong>
+              <span class="cust-metric-sub" data-cpn-stat="total">0 total codes</span>
+            </div>
+            <div class="cust-metric">
+              <span class="cust-metric-label">Total Redemptions</span>
+              <strong class="cust-metric-val" data-cpn-stat="redemptions">0</strong>
+              <span class="cust-metric-sub">Across active orders</span>
+            </div>
+            <div class="cust-metric">
+              <span class="cust-metric-label">Customer Savings</span>
+              <strong class="cust-metric-val" data-cpn-stat="savings">Tk. 0</strong>
+              <span class="cust-metric-sub">Total discounts granted</span>
+            </div>
+            <div class="cust-metric">
+              <span class="cust-metric-label">Paused / Expired</span>
+              <strong class="cust-metric-val" data-cpn-stat="inactive">0</strong>
+              <span class="cust-metric-sub">Inactive or depleted</span>
+            </div>
+          </div>
+
+          <!-- B. Single-Line Ledger + Click-to-Open Right Overview -->
+          <div class="cpn-workspace" data-cpn-workspace>
+            <div class="dash-card prod-ledger-card cpn-ledger-card">
+              <div class="prod-toolbar cpn-toolbar">
+                <div class="prod-search-wrap cpn-search-wrap">
+                  <svg class="prod-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.8" fill="none" stroke="currentColor" stroke-width="1.7" />
+                    <path d="M16.2 16.2L20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" />
+                  </svg>
+                  <input type="search" class="prod-search-input" data-cpn-search
+                    placeholder="Search code or campaign title…" aria-label="Search coupons">
+                </div>
+
+                <div class="filter-pills" role="group" aria-label="Filter promo status">
+                  <button type="button" class="pill-btn is-active" data-cpn-status="all">All</button>
+                  <button type="button" class="pill-btn" data-cpn-status="ACTIVE">Active</button>
+                  <button type="button" class="pill-btn" data-cpn-status="PAUSED">Paused</button>
+                  <button type="button" class="pill-btn" data-cpn-status="EXPIRED">Expired</button>
+                </div>
+
+                <div class="prod-select-group">
+                  <select class="prod-select" data-cpn-type aria-label="Filter by discount type">
+                    <option value="all">All Types</option>
+                    <option value="PERCENT">Percentage (%)</option>
+                    <option value="FIXED">Fixed (Tk.)</option>
+                    <option value="FREE_DELIVERY">Free Delivery</option>
+                  </select>
+                  <select class="prod-select" data-cpn-sort aria-label="Sort promo codes">
+                    <option value="newest">Sort: Newest</option>
+                    <option value="used_desc">Most Used</option>
+                    <option value="min_asc">Min. Basket: Low &rarr; High</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="prod-table-wrap" data-cpn-table-wrap>
+                <table class="prod-table cpn-table">
+                  <thead>
+                    <tr>
+                      <th>Code &amp; Campaign</th>
+                      <th>Benefit</th>
+                      <th>Min. Basket</th>
+                      <th>Usage</th>
+                      <th>Validity</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody data-cpn-tbody></tbody>
+                </table>
+              </div>
+
+              <div class="prod-empty" data-cpn-empty hidden>
+                <h3>No matching promo codes</h3>
+                <p>Try clearing your search or switching the status/type filter.</p>
+                <button type="button" class="pill-btn is-active" data-cpn-reset>Reset filters</button>
+              </div>
+
+              <div class="prod-foot cust-foot">
+                <span class="prod-range-label" data-cpn-range-label>0 codes</span>
+                <span class="ord-foot-hint">Click any row to inspect &amp; copy code &rarr;</span>
+              </div>
+            </div>
+
+            <!-- Right Sticky Promo Overview Panel -->
+            <aside class="dash-card cust-overview-card cpn-overview-card" data-cpn-overview hidden
+              aria-label="Promo code overview">
+              <div class="cust-ov-head">
+                <div class="cpn-ov-title-block">
+                  <span class="cpn-code-stamp cpn-code-stamp--lg" data-cpn-ov-code>CODE</span>
+                  <h3 class="cust-ov-name" data-cpn-ov-title>Promo</h3>
+                  <div class="cust-ov-sub" data-cpn-ov-badges></div>
+                </div>
+                <button type="button" class="modal-close-btn" data-cpn-overview-close aria-label="Close promo overview">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="cust-ov-actions" data-cpn-ov-actions></div>
+
+              <div class="cust-ov-stats">
+                <div class="cust-dos-box">
+                  <span>Redemptions</span>
+                  <strong data-cpn-ov-used>0</strong>
+                </div>
+                <div class="cust-dos-box">
+                  <span>Savings Granted</span>
+                  <strong data-cpn-ov-savings>Tk. 0</strong>
+                </div>
+                <div class="cust-dos-box">
+                  <span>Min. Basket</span>
+                  <strong data-cpn-ov-min>Tk. 0</strong>
+                </div>
+                <div class="cust-dos-box">
+                  <span>Max Cap</span>
+                  <strong data-cpn-ov-cap>No cap</strong>
+                </div>
+              </div>
+
+              <div class="cust-ov-meta" data-cpn-ov-meta></div>
+
+              <div class="cust-ov-creative" data-cpn-ov-desc-box>
+                <span class="cust-metric-label">Campaign Note</span>
+                <p class="cpn-ov-desc" data-cpn-ov-desc>—</p>
+              </div>
+
+              <div class="cust-ov-sec">
+                <h4>Orders Using This Promo</h4>
+                <ul class="cust-dossier-list" data-cpn-ov-orders></ul>
               </div>
             </aside>
           </div>
@@ -1204,6 +1359,110 @@
         <div class="cust-drawer-foot-right">
           <button type="button" class="pill-btn" data-cust-drawer-close>Cancel</button>
           <button type="submit" form="cust-form" class="prod-primary-btn" data-cust-save>Save Member</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== CREATE / EDIT COUPON SLIDE-OVER DRAWER ==================== -->
+  <div class="prod-drawer-backdrop" data-cpn-drawer hidden>
+    <aside class="prod-drawer-panel cust-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cpn-drawer-title">
+      <div class="prod-drawer-head">
+        <div>
+          <p class="panel-eyebrow" data-cpn-drawer-eyebrow>New Studio Offer</p>
+          <h2 id="cpn-drawer-title" data-cpn-drawer-title>Create Promo</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-cpn-drawer-close aria-label="Close promo drawer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="cust-drawer-scroll">
+        <form id="cpn-form" class="prod-form cust-form" data-cpn-form novalidate>
+          <input type="hidden" name="coupon_id" value="">
+
+          <div class="drawer-field">
+            <div class="cpn-code-label-row">
+              <span>Promo Code *</span>
+              <button type="button" class="bnd-sync-btn" data-cpn-generate>Generate Code</button>
+            </div>
+            <input type="text" class="drawer-input cpn-code-input" name="code" maxlength="40"
+              placeholder="e.g., WINTER15" required>
+          </div>
+
+          <label class="drawer-field">
+            <span>Campaign Title *</span>
+            <input type="text" class="drawer-input" name="title" maxlength="140"
+              placeholder="e.g., Winter Sketchbook — 15% Off" required>
+          </label>
+
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Discount Type</span>
+              <select class="drawer-input" name="discount_type" data-cpn-form-type>
+                <option value="PERCENT">Percentage (%)</option>
+                <option value="FIXED">Fixed Amount (Tk.)</option>
+                <option value="FREE_DELIVERY">Free Delivery</option>
+              </select>
+            </label>
+            <label class="drawer-field" data-cpn-val-field>
+              <span data-cpn-val-label>Discount Value (%) *</span>
+              <input type="number" class="drawer-input" name="discount_value" min="0" step="1" placeholder="10" required>
+            </label>
+          </div>
+
+          <div class="drawer-grid-3">
+            <label class="drawer-field">
+              <span>Min. Basket (Tk.)</span>
+              <input type="number" class="drawer-input" name="min_order_bdt" min="0" step="1" value="0">
+            </label>
+            <label class="drawer-field" data-cpn-cap-field>
+              <span>Max Cap (Tk.)</span>
+              <input type="number" class="drawer-input" name="max_discount_bdt" min="0" step="1" placeholder="Optional">
+            </label>
+            <label class="drawer-field">
+              <span>Usage Limit</span>
+              <input type="number" class="drawer-input" name="usage_limit" min="1" step="1" placeholder="Unlimited">
+            </label>
+          </div>
+
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Starts On</span>
+              <input type="date" class="drawer-input" name="starts_at">
+            </label>
+            <label class="drawer-field">
+              <span>Expires On</span>
+              <input type="date" class="drawer-input" name="expires_at">
+            </label>
+          </div>
+
+          <label class="drawer-field">
+            <span>Status</span>
+            <select class="drawer-input" name="is_active">
+              <option value="1">Active</option>
+              <option value="0">Paused</option>
+            </select>
+          </label>
+
+          <label class="drawer-field">
+            <span>Description (optional)</span>
+            <textarea class="drawer-input drawer-textarea" name="description" rows="2" maxlength="300"
+              placeholder="Shown in admin overview to describe this campaign."></textarea>
+          </label>
+
+          <p class="drawer-alert" data-cpn-alert role="alert" hidden></p>
+        </form>
+      </div>
+
+      <div class="prod-drawer-foot cust-drawer-foot">
+        <button type="button" class="row-act-btn row-act-btn--danger" data-cpn-delete hidden>Delete Promo</button>
+        <div class="cust-drawer-foot-right">
+          <button type="button" class="pill-btn" data-cpn-drawer-close>Cancel</button>
+          <button type="submit" form="cpn-form" class="prod-primary-btn" data-cpn-save>Save Promo</button>
         </div>
       </div>
     </aside>
