@@ -496,6 +496,143 @@
   white-space: nowrap;
 }
 
+.ck-promo {
+  padding: 12px 0 14px;
+  border-top: 1px dashed var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ck-promo-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.ck-promo-input {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #fffdfc;
+  color: var(--plum-deep);
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ck-promo-input::placeholder {
+  font-family: var(--font-body);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.ck-promo-input:focus {
+  outline: none;
+  border-color: var(--plum);
+  box-shadow: 0 0 0 3px rgba(104, 70, 95, 0.1);
+}
+
+.ck-promo-btn {
+  padding: 9px 15px;
+  border: 1px solid var(--plum);
+  border-radius: 6px;
+  background: var(--plum);
+  color: #fffdfa;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease;
+}
+
+.ck-promo-btn:hover:not(:disabled) {
+  background: var(--plum-deep);
+}
+
+.ck-promo-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ck-promo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ck-promo-chip {
+  padding: 4px 9px;
+  border: 1px dashed rgba(104, 70, 95, 0.34);
+  border-radius: 6px;
+  background: rgba(104, 70, 95, 0.05);
+  color: var(--plum-deep);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ck-promo-chip:hover {
+  background: rgba(104, 70, 95, 0.12);
+  border-color: var(--plum);
+}
+
+.ck-promo-applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: rgba(56, 107, 86, 0.1);
+  border: 1px solid rgba(56, 107, 86, 0.28);
+  font-size: 13px;
+  color: #24513d;
+}
+
+.ck-promo-applied strong {
+  font-family: var(--font-data);
+  letter-spacing: 0.06em;
+  margin-right: 6px;
+}
+
+.ck-promo-remove {
+  border: 0;
+  background: transparent;
+  color: #78333e;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.ck-promo-remove:hover {
+  text-decoration: underline;
+}
+
+.ck-promo-msg {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--rose-deep);
+}
+
+.ck-promo-msg.is-ok {
+  color: #285742;
+}
+
+.ck-b-row--discount,
+.ck-b-row--discount strong {
+  color: #285742;
+}
+
 .ck-breakdown {
   display: flex;
   flex-direction: column;

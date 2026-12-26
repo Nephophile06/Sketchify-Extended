@@ -26,6 +26,21 @@
     var totalEl = document.querySelector("[data-ck-total]");
     var btnTotalEl = document.querySelector("[data-ck-btn-total]");
 
+    var promoInput = document.querySelector("[data-ck-promo-input]");
+    var promoApplyBtn = document.querySelector("[data-ck-promo-apply]");
+    var promoChipsBox = document.querySelector("[data-ck-promo-chips]");
+    var promoAppliedBox = document.querySelector("[data-ck-promo-applied]");
+    var promoCodeEl = document.querySelector("[data-ck-promo-code]");
+    var promoDescEl = document.querySelector("[data-ck-promo-desc]");
+    var promoRemoveBtn = document.querySelector("[data-ck-promo-remove]");
+    var promoMsgEl = document.querySelector("[data-ck-promo-msg]");
+    var discountRow = document.querySelector("[data-ck-discount-row]");
+    var discountCodeEl = document.querySelector("[data-ck-discount-code]");
+    var discountValEl = document.querySelector("[data-ck-discount]");
+
+    var apiBase = window.location.port === "4100" ? "" : "http://127.0.0.1:4100";
+    var appliedPromo = null;
+
     var walletBox = document.querySelector("[data-pay-wallet]");
     var cardNoteBox = document.querySelector("[data-pay-card-note]");
     var personalBox = document.querySelector("[data-parcel-personal]");
@@ -51,6 +66,33 @@
       if (giftBox) giftBox.hidden = parcelVal !== "gift";
     }
 
+    function computeLocalDiscount(promo, sub, fee) {
+      if (!promo) return 0;
+      if (sub < Number(promo.min_order_bdt || 0)) return 0;
+      var dtype = String(promo.discount_type || "").toUpperCase();
+      var dval = Number(promo.discount_value || 0);
+      if (dtype === "FREE_DELIVERY") return Math.max(0, fee);
+      if (dtype === "FIXED") return Math.min(sub, Math.max(0, Math.round(dval)));
+      var raw = Math.round((sub * dval) / 100);
+      if (promo.max_discount_bdt != null && Number(promo.max_discount_bdt) > 0) {
+        raw = Math.min(raw, Math.round(Number(promo.max_discount_bdt)));
+      }
+      return Math.min(sub, Math.max(0, raw));
+    }
+
+    function showPromoMsg(text, isOk) {
+      if (!promoMsgEl) return;
+      if (!text) {
+        promoMsgEl.hidden = true;
+        promoMsgEl.textContent = "";
+        promoMsgEl.classList.remove("is-ok");
+        return;
+      }
+      promoMsgEl.textContent = text;
+      promoMsgEl.classList.toggle("is-ok", Boolean(isOk));
+      promoMsgEl.hidden = false;
+    }
+
     function paintSummary() {
       var items = Bag.read();
       if (!items.length) {
@@ -65,7 +107,31 @@
       var sub = items.reduce(function (s, it) { return s + (it.numPrice || 0) * (it.qty || 1); }, 0);
       var freeUnlocked = sub >= FREE_AT;
       var fee = currentZoneFee(sub);
-      var grand = sub + fee;
+      var discount = 0;
+
+      if (appliedPromo) {
+        if (sub < Number(appliedPromo.min_order_bdt || 0)) {
+          showPromoMsg("Add " + Bag.money(Math.ceil(Number(appliedPromo.min_order_bdt) - sub)) + " more to keep " + appliedPromo.code + ".", false);
+          appliedPromo = null;
+        } else {
+          discount = computeLocalDiscount(appliedPromo, sub, fee);
+        }
+      }
+
+      var grand = Math.max(0, sub + fee - discount);
+
+      if (promoAppliedBox) {
+        promoAppliedBox.hidden = !appliedPromo;
+        if (appliedPromo) {
+          if (promoCodeEl) promoCodeEl.textContent = appliedPromo.code;
+          if (promoDescEl) promoDescEl.textContent = appliedPromo.summary_label || "Applied";
+        }
+      }
+      if (discountRow) {
+        discountRow.hidden = !(appliedPromo && discount > 0);
+        if (discountCodeEl) discountCodeEl.textContent = appliedPromo ? appliedPromo.code : "";
+        if (discountValEl) discountValEl.textContent = "\u2212 " + Bag.money(discount);
+      }
 
       document.querySelectorAll("[data-zone-fee]").forEach(function (el) {
         var base = Number(el.getAttribute("data-zone-fee")) || 80;
@@ -96,6 +162,91 @@
       if (delivEl) delivEl.textContent = freeUnlocked ? "Complimentary" : Bag.money(fee);
       if (totalEl) totalEl.textContent = Bag.money(grand);
       if (btnTotalEl) btnTotalEl.textContent = Bag.money(grand);
+    }
+
+    async function applyPromoCode(rawCode) {
+      var code = String(rawCode || (promoInput ? promoInput.value : "")).trim().toUpperCase();
+      if (!code) {
+        showPromoMsg("Enter a promo code first.", false);
+        return;
+      }
+      var items = Bag.read();
+      var sub = items.reduce(function (s, it) { return s + (it.numPrice || 0) * (it.qty || 1); }, 0);
+      var fee = currentZoneFee(sub);
+      if (promoApplyBtn) {
+        promoApplyBtn.disabled = true;
+        promoApplyBtn.textContent = "Checking…";
+      }
+      showPromoMsg("", false);
+      try {
+        var resp = await fetch(apiBase + "/api/coupons/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: code, subtotal_bdt: sub, delivery_fee_bdt: fee })
+        });
+        var data = await resp.json().catch(function () { return null; });
+        if (!resp.ok || !data || !data.ok) {
+          appliedPromo = null;
+          showPromoMsg((data && data.message) || "Promo code could not be applied.", false);
+          paintSummary();
+          return;
+        }
+        appliedPromo = data;
+        if (promoInput) promoInput.value = "";
+        showPromoMsg("Applied " + data.code + " — you save " + Bag.money(data.discount_bdt) + ".", true);
+        paintSummary();
+      } catch (_) {
+        showPromoMsg("Promo service is unavailable right now.", false);
+      } finally {
+        if (promoApplyBtn) {
+          promoApplyBtn.disabled = false;
+          promoApplyBtn.textContent = "Apply";
+        }
+      }
+    }
+
+    async function loadActivePromoChips() {
+      if (!promoChipsBox) return;
+      try {
+        var resp = await fetch(apiBase + "/api/coupons/active");
+        var data = await resp.json().catch(function () { return null; });
+        var list = data && data.ok && Array.isArray(data.items) ? data.items : [];
+        if (!list.length) {
+          promoChipsBox.hidden = true;
+          return;
+        }
+        promoChipsBox.innerHTML = list.map(function (c) {
+          return '<button type="button" class="ck-promo-chip" data-chip-code="' + esc(c.code) + '">' +
+            esc(c.code) + ' &middot; ' + esc(c.summary_label) + '</button>';
+        }).join("");
+        promoChipsBox.hidden = false;
+        promoChipsBox.querySelectorAll("[data-chip-code]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            applyPromoCode(btn.getAttribute("data-chip-code"));
+          });
+        });
+      } catch (_) {
+        /* hide hints silently if offline */
+      }
+    }
+
+    if (promoApplyBtn) {
+      promoApplyBtn.addEventListener("click", function () { applyPromoCode(); });
+    }
+    if (promoInput) {
+      promoInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applyPromoCode();
+        }
+      });
+    }
+    if (promoRemoveBtn) {
+      promoRemoveBtn.addEventListener("click", function () {
+        appliedPromo = null;
+        showPromoMsg("", false);
+        paintSummary();
+      });
     }
 
     document.querySelectorAll('input[name="zone"], input[name="payment"], input[name="parcelType"], input[name="giftWrap"], input[name="personalReq"]').forEach(function (input) {
@@ -149,7 +300,9 @@
 
         var sub = items.reduce(function (s, it) { return s + (it.numPrice || 0) * (it.qty || 1); }, 0);
         var fee = currentZoneFee(sub);
-        var grand = sub + fee;
+        var discountAmt = appliedPromo ? computeLocalDiscount(appliedPromo, sub, fee) : 0;
+        var appliedCode = appliedPromo ? appliedPromo.code : "";
+        var grand = Math.max(0, sub + fee - discountAmt);
         var zoneRadio = document.querySelector('input[name="zone"]:checked');
         var zoneVal = zoneRadio && zoneRadio.value === "outside" ? "outside" : "dhaka";
         var payRadio = document.querySelector('input[name="payment"]:checked');
@@ -199,7 +352,6 @@
         }
 
         var orderId = "SK-2026-" + String(Math.floor(1000 + Math.random() * 9000));
-        var apiBase = window.location.port === "4100" ? "" : "http://127.0.0.1:4100";
 
         try {
           var apiResp = await fetch(apiBase + "/api/orders", {
@@ -218,6 +370,7 @@
               payment_method: payLabel,
               wallet_sender_phone: walletPhone || null,
               delivery_fee_bdt: fee,
+              coupon_code: appliedCode || null,
               items: items.map(function (it) {
                 return {
                   product_id: it.id || null,
@@ -248,6 +401,8 @@
             orderId = apiData.order.order_ref || orderId;
             if (typeof apiData.order.subtotal_bdt === "number") sub = apiData.order.subtotal_bdt;
             if (typeof apiData.order.delivery_fee_bdt === "number") fee = apiData.order.delivery_fee_bdt;
+            if (typeof apiData.order.discount_bdt === "number") discountAmt = apiData.order.discount_bdt;
+            if (apiData.order.coupon_code) appliedCode = apiData.order.coupon_code;
             if (typeof apiData.order.total_bdt === "number") grand = apiData.order.total_bdt;
           }
         } catch (netErr) {
@@ -311,7 +466,10 @@
           rItemsEl.innerHTML = items.map(function (item) {
             return '<div class="ck-receipt-row"><span>' + esc(item.title || item.name) + ' &times; ' + esc(item.qty) + '</span><strong>' + esc(Bag.money((item.numPrice || 0) * (item.qty || 1))) + '</strong></div>';
           }).join("") +
-            '<div class="ck-receipt-row" style="color: var(--muted);"><span>Delivery</span><span>' + (fee === 0 ? "Complimentary" : esc(Bag.money(fee))) + '</span></div>';
+            '<div class="ck-receipt-row" style="color: var(--muted);"><span>Delivery</span><span>' + (fee === 0 ? "Complimentary" : esc(Bag.money(fee))) + '</span></div>' +
+            (discountAmt > 0
+              ? '<div class="ck-receipt-row" style="color: #285742;"><span>Promo (' + esc(appliedCode || "PROMO") + ')</span><strong>&minus; ' + esc(Bag.money(discountAmt)) + '</strong></div>'
+              : '');
         }
         if (rTotalEl) rTotalEl.textContent = Bag.money(grand);
 
@@ -359,6 +517,7 @@
 
     syncChoiceCards();
     paintSummary();
+    loadActivePromoChips();
   }
 
   if (document.readyState === "loading") {

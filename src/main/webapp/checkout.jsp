@@ -283,6 +283,23 @@
 
           <div class="ck-items" data-ck-items></div>
 
+          <div class="ck-promo" data-ck-promo>
+            <div class="ck-promo-form-row">
+              <input type="text" class="ck-promo-input" data-ck-promo-input maxlength="40"
+                placeholder="Promo code (e.g. WELCOME10)" aria-label="Promo code">
+              <button type="button" class="ck-promo-btn" data-ck-promo-apply>Apply</button>
+            </div>
+            <div class="ck-promo-chips" data-ck-promo-chips hidden aria-label="Available studio offers"></div>
+            <div class="ck-promo-applied" data-ck-promo-applied hidden>
+              <div>
+                <strong data-ck-promo-code>WELCOME10</strong>
+                <span data-ck-promo-desc>10% off</span>
+              </div>
+              <button type="button" class="ck-promo-remove" data-ck-promo-remove>Remove</button>
+            </div>
+            <p class="ck-promo-msg" data-ck-promo-msg hidden role="status"></p>
+          </div>
+
           <div class="ck-breakdown">
             <div class="ck-b-row">
               <span>Pieces (<span data-ck-count>0</span>)</span>
@@ -291,6 +308,10 @@
             <div class="ck-b-row">
               <span>Delivery</span>
               <strong data-ck-deliv>Tk. 80</strong>
+            </div>
+            <div class="ck-b-row ck-b-row--discount" data-ck-discount-row hidden>
+              <span>Promo (<span data-ck-discount-code></span>)</span>
+              <strong data-ck-discount>&minus; Tk. 0</strong>
             </div>
           </div>
 
