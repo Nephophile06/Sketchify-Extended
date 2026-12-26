@@ -375,3 +375,381 @@
      5. Compact Relevant Product Cards Add Buttons
      ------------------------------------------------------- */
   document.querySelectorAll("[data-mini-add]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var price = Number(btn.getAttribute("data-price")) || 0;
+      var title = btn.getAttribute("data-title") || "";
+      if (window.SketchifyBag) {
+        window.SketchifyBag.add({
+          id: Number(btn.getAttribute("data-id")) || null,
+          slug: btn.getAttribute("data-slug") || "",
+          name: title,
+          title: title,
+          numPrice: price,
+          price: money(price),
+          label: btn.getAttribute("data-cat") || "Collection",
+          img: btn.getAttribute("data-img") || ""
+        }, 1);
+      }
+      if (window.SketchifyToast) {
+        window.SketchifyToast(title + " added to your bag.", { actionLabel: "View bag", actionHref: "cart.jsp" });
+      }
+    });
+  });
+
+  /* -------------------------------------------------------
+     6. Reviews & Q&A
+     ------------------------------------------------------- */
+  var IS_ENMY = PRODUCT.slug === "enmy-acrylic-marker-studio-case-48-shades";
+
+  var BASE_REVIEWS = IS_ENMY ? [
+    {
+      id: "r1",
+      author: "Farhana Rahman",
+      skill: "Intermediate",
+      surface: "Sketchbook",
+      rating: 5,
+      date: "6 days ago",
+      body: "Finally a paint marker set that doesn’t smell like chemicals or chew through 160 gsm paper. The dusty rose, olive moss, and buttercream dry completely velvety matte—zero glossy streaks even when I layer highlights twice.",
+      helpful: 14
+    },
+    {
+      id: "r2",
+      author: "Nusrat Chowdhury",
+      skill: "Illustrator",
+      surface: "Black Card",
+      rating: 5,
+      date: "2 weeks ago",
+      body: "Bought this primarily for black kraft birthday cards. White and pastel pink pop brightly after two quick passes once the base rests 45 seconds. The removable divider trays keep everything neat on my desk.",
+      helpful: 9
+    },
+    {
+      id: "r3",
+      author: "Tanvir Ahmed",
+      skill: "Advanced",
+      surface: "Canvas",
+      rating: 5,
+      date: "1 month ago",
+      body: "Direct-ink feed saves so much stress—no valve pumping until ink floods a finished panel. Bullet tips hold crisp lines on primed canvas for adding botanical detail over dry acrylic backgrounds.",
+      helpful: 7
+    },
+    {
+      id: "r4",
+      author: "Sadia Karim",
+      skill: "Beginner",
+      surface: "Sketchbook",
+      rating: 4,
+      date: "1 month ago",
+      body: "Lovely muted palette right out of the box—no loud neon filler shades. Taking one star off only because I’d love a finer 1 mm nib included for tiny lettering, otherwise an easy desk staple.",
+      helpful: 5
+    }
+  ] : [];
+
+  var BASE_QA = IS_ENMY ? [
+    {
+      q: "Do I need to shake or pump the nib before using these?",
+      a: "No. They use a direct-feed water-based acrylic core—simply uncap and draw with smooth flow right away."
+    },
+    {
+      q: "Will they bleed through a 120 gsm bullet journal?",
+      a: "Unlike alcohol markers, these sit on top of the page. On 160–300 gsm sketchbooks there is zero bleed; on 120 gsm sheets use light single passes."
+    },
+    {
+      q: "Can I use them on ceramics, terracotta, or canvas totes?",
+      a: "Yes for display ceramics and terracotta—seal with a clear matte varnish if hand-washing frequently. On canvas totes, gentle cold hand-washing works best."
+    },
+    {
+      q: "How should I store the case so tips last?",
+      a: "Click caps firmly and lay the case horizontally away from harsh direct sun so pigment stays balanced at every nib."
+    }
+  ] : [
+    {
+      q: "Is this suitable for beginners or gift sets?",
+      a: "Yes — every piece in our studio is checked for smooth handling out of the box, and you can add gift wrapping at checkout."
+    },
+    {
+      q: "How quickly does it ship?",
+      a: "Orders dispatch from our studio in 1–2 days inside Dhaka and 3–5 days nationwide."
+    }
+  ];
+
+  function readLocal(key) {
+    try {
+      var arr = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+
+  var reviews = readLocal(REV_STORE_KEY).concat(BASE_REVIEWS);
+  var qaList = readLocal(QA_STORE_KEY).concat(BASE_QA);
+  var activeSurface = "all";
+  var votedIds = {};
+
+  var revListEl = document.querySelector("[data-pd-reviews-list]");
+  var qaPanelEl = document.querySelector("[data-pd-qa-panel]");
+  var qaListEl = document.querySelector("[data-pd-qa-list]");
+  var surfaceFiltersEl = document.querySelector("[data-surface-filters]");
+  var barsEl = document.querySelector("[data-pd-bars]");
+
+  function computeStats() {
+    var dist = IS_ENMY ? { 5: 12, 4: 2, 3: 0, 2: 0, 1: 0 } : { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    reviews.forEach(function (r) {
+      var k = Math.max(1, Math.min(5, Math.round(Number(r.rating) || 5)));
+      dist[k] += 1;
+    });
+    var total = dist[5] + dist[4] + dist[3] + dist[2] + dist[1];
+    var sum = dist[5] * 5 + dist[4] * 4 + dist[3] * 3 + dist[2] * 2 + dist[1];
+    return { dist: dist, total: total, avg: total ? (sum / total).toFixed(1) : PRODUCT.rating.toFixed(1) };
+  }
+
+  function renderRatingsSummary() {
+    var st = computeStats();
+    var avgTop = document.querySelector("[data-pd-avg-top]");
+    var avgBig = document.querySelector("[data-pd-avg-big]");
+    var cntTop = document.querySelector("[data-pd-count-top]");
+    var cntSub = document.querySelector("[data-pd-count-sub]");
+    var commRevCnt = document.querySelector("[data-comm-rev-cnt]");
+    var commQaCnt = document.querySelector("[data-comm-qa-cnt]");
+
+    if (avgTop) avgTop.textContent = st.avg;
+    if (avgBig) avgBig.textContent = st.avg;
+    if (cntTop) cntTop.textContent = String(st.total);
+    if (cntSub) cntSub.textContent = st.total ? ("Based on " + st.total + " artist notes") : "No written reviews yet";
+    if (commRevCnt) commRevCnt.textContent = String(reviews.length);
+    if (commQaCnt) commQaCnt.textContent = String(qaList.length);
+
+    if (barsEl) {
+      barsEl.innerHTML = [5, 4, 3, 2, 1].map(function (star) {
+        var pct = st.total ? Math.round((st.dist[star] / st.total) * 100) : 0;
+        return '<div class="pd-bar-row">' +
+          '<span>' + star + ' &#9733;</span>' +
+          '<div class="pd-bar-track"><div class="pd-bar-fill" style="width:' + pct + '%"></div></div>' +
+          '<span style="text-align:right">' + pct + '%</span>' +
+          '</div>';
+      }).join("");
+    }
+  }
+
+  function renderReviews() {
+    if (!revListEl) return;
+    var filtered = reviews.filter(function (r) {
+      return activeSurface === "all" || r.surface === activeSurface;
+    });
+    if (!filtered.length) {
+      revListEl.innerHTML = '<p class="pd-rev-body" style="padding:18px 0;color:var(--muted)">No reviews yet — be the first to share your studio note.</p>';
+      return;
+    }
+    revListEl.innerHTML = filtered.map(function (r) {
+      var voted = Boolean(votedIds[r.id]);
+      return '<article class="pd-rev-card">' +
+        '<div class="pd-rev-top">' +
+          '<div class="pd-rev-author">' +
+            '<strong>' + esc(r.author) + '</strong>' +
+            '<span>' + esc(r.skill || "Verified Buyer") + '</span>' +
+          '</div>' +
+          '<div class="pd-rev-meta">' +
+            '<span class="pd-rev-surface">' + esc(r.surface || "Sketchbook") + '</span>' +
+            '<span class="pd-stars">' + starsSvg(r.rating) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<p class="pd-rev-body">' + esc(r.body) + '</p>' +
+        '<div class="pd-rev-foot">' +
+          '<span>' + esc(r.date || "Just now") + '</span>' +
+          '<button type="button" class="pd-helpful-btn' + (voted ? " is-voted" : "") + '" data-help-id="' + esc(r.id) + '">' +
+            'Helpful (' + (Number(r.helpful || 0) + (voted ? 1 : 0)) + ')' +
+          '</button>' +
+        '</div>' +
+      '</article>';
+    }).join("");
+
+    revListEl.querySelectorAll("[data-help-id]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-help-id");
+        votedIds[id] = !votedIds[id];
+        renderReviews();
+      });
+    });
+  }
+
+  function renderQa() {
+    if (!qaListEl) return;
+    qaListEl.innerHTML = qaList.map(function (item) {
+      return '<article class="pd-qa-card">' +
+        '<h4>' + esc(item.q) + '</h4>' +
+        '<p>' + esc(item.a) + '</p>' +
+      '</article>';
+    }).join("");
+  }
+
+  document.querySelectorAll("[data-comm-mode]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var mode = btn.getAttribute("data-comm-mode");
+      document.querySelectorAll("[data-comm-mode]").forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      var isQa = mode === "qa";
+      if (revListEl) revListEl.hidden = isQa;
+      if (surfaceFiltersEl) surfaceFiltersEl.hidden = isQa;
+      if (qaPanelEl) qaPanelEl.hidden = !isQa;
+    });
+  });
+
+  document.querySelectorAll("[data-surface]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeSurface = btn.getAttribute("data-surface");
+      document.querySelectorAll("[data-surface]").forEach(function (b) {
+        b.classList.toggle("is-active", b === btn);
+      });
+      renderReviews();
+    });
+  });
+
+  var reviewToggleBtn = document.querySelector("[data-toggle-review-form]");
+  var reviewForm = document.querySelector("[data-pd-review-form]");
+  if (reviewToggleBtn && reviewForm) {
+    reviewToggleBtn.addEventListener("click", function () {
+      var open = reviewForm.hidden;
+      reviewForm.hidden = !open;
+      reviewToggleBtn.setAttribute("aria-expanded", String(open));
+      reviewToggleBtn.textContent = open ? "Cancel" : "+ Write a review";
+    });
+  }
+
+  var selectedRating = 5;
+  var starBtns = Array.from(document.querySelectorAll("[data-star-pick]"));
+  starBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      selectedRating = Number(btn.getAttribute("data-star-pick")) || 5;
+      starBtns.forEach(function (b) {
+        b.classList.toggle("is-on", Number(b.getAttribute("data-star-pick")) <= selectedRating);
+      });
+    });
+  });
+
+  var charCountEl = document.querySelector("[data-pd-char-count]");
+  if (reviewForm) {
+    try {
+      var prof = JSON.parse(localStorage.getItem("sketchify.profile") || "null");
+      if (prof && prof.name && reviewForm.elements.author && !reviewForm.elements.author.value) {
+        reviewForm.elements.author.value = prof.name;
+      }
+    } catch (_) {}
+
+    if (reviewForm.elements.body && charCountEl) {
+      reviewForm.elements.body.addEventListener("input", function () {
+        charCountEl.textContent = reviewForm.elements.body.value.length + " / 500";
+      });
+    }
+
+    reviewForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var author = (reviewForm.elements.author.value || "").trim();
+      var surface = reviewForm.elements.surface.value || "Sketchbook";
+      var bodyText = (reviewForm.elements.body.value || "").trim();
+      if (!author || bodyText.length < 4) {
+        if (window.SketchifyToast) window.SketchifyToast("Please enter your name and a short review.");
+        return;
+      }
+
+      var newRev = {
+        id: "u-" + Date.now(),
+        author: author,
+        skill: "Verified Buyer",
+        surface: surface,
+        rating: selectedRating,
+        date: "Just now",
+        body: bodyText,
+        helpful: 0
+      };
+      reviews.unshift(newRev);
+      var localRevs = readLocal(REV_STORE_KEY);
+      localRevs.unshift(newRev);
+      try { localStorage.setItem(REV_STORE_KEY, JSON.stringify(localRevs.slice(0, 20))); } catch (_) {}
+
+      fetch(API_BASE + "/api/products/" + encodeURIComponent(PRODUCT.slug) + "/reviews", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating: selectedRating, review_text: "[" + surface + "] " + bodyText })
+      }).catch(function () {});
+
+      reviewForm.elements.body.value = "";
+      if (charCountEl) charCountEl.textContent = "0 / 500";
+      reviewForm.hidden = true;
+      if (reviewToggleBtn) {
+        reviewToggleBtn.setAttribute("aria-expanded", "false");
+        reviewToggleBtn.textContent = "+ Write a review";
+      }
+      renderRatingsSummary();
+      renderReviews();
+      if (window.SketchifyToast) window.SketchifyToast("Thanks — your review has been posted.");
+    });
+  }
+
+  var qaForm = document.querySelector("[data-pd-qa-form]");
+  if (qaForm) {
+    qaForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = (qaForm.elements.name.value || "").trim();
+      var email = (qaForm.elements.email.value || "").trim();
+      var q = (qaForm.elements.question.value || "").trim();
+      if (!name || !email || q.length < 5) {
+        if (window.SketchifyToast) window.SketchifyToast("Please fill in your name, email, and question.");
+        return;
+      }
+
+      var newQa = {
+        q: q,
+        a: "Thanks, " + name + " — our team will reply here shortly."
+      };
+      qaList.unshift(newQa);
+      var localQa = readLocal(QA_STORE_KEY);
+      localQa.unshift(newQa);
+      try { localStorage.setItem(QA_STORE_KEY, JSON.stringify(localQa.slice(0, 10))); } catch (_) {}
+
+      fetch(API_BASE + "/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sender_name: name,
+          sender_email: email,
+          subject: "Product Q&A: " + PRODUCT.title,
+          message: q
+        })
+      }).catch(function () {});
+
+      qaForm.reset();
+      renderRatingsSummary();
+      renderQa();
+      if (window.SketchifyToast) window.SketchifyToast("Question sent.");
+    });
+  }
+
+  fetch(API_BASE + "/api/products/" + encodeURIComponent(PRODUCT.slug) + "/reviews")
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) return;
+      data.items.forEach(function (row) {
+        var txt = String(row.REVIEW_TEXT || "");
+        if (!txt || reviews.some(function (x) { return x.body === txt; })) return;
+        reviews.unshift({
+          id: "db-" + row.REVIEW_ID,
+          author: row.AUTHOR_NAME || "Customer",
+          skill: row.SKILL_LEVEL || "Artist",
+          surface: "Sketchbook",
+          rating: Number(row.RATING || 5),
+          date: row.CREATED_AT ? new Date(row.CREATED_AT).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "Recent",
+          body: txt,
+          helpful: 0
+        });
+      });
+      renderRatingsSummary();
+      renderReviews();
+    })
+    .catch(function () {});
+
+  renderRatingsSummary();
+  renderReviews();
+  renderQa();
+})();
