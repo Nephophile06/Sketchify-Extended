@@ -61,9 +61,18 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
     const email = String(body.email || '').trim().toLowerCase();
     const password = String(body.password || '');
     const phone = String(body.phone || '').trim() || null;
-    const skillLevel = ['beginner', 'intermediate', 'advanced'].includes(body.skill_level)
-      ? body.skill_level
+    const rawSkill = body.skill_level || body.level;
+    const skillLevel = ['beginner', 'intermediate', 'advanced'].includes(rawSkill)
+      ? rawSkill
       : 'beginner';
+    const rawBudget = body.budget_range || body.budget;
+    const budgetRange = ['under', 'mid', 'high', 'over'].includes(rawBudget)
+      ? rawBudget
+      : null;
+    const interestsRaw = Array.isArray(body.interests)
+      ? body.interests.map((s) => String(s || '').trim()).filter(Boolean).join(',')
+      : String(body.interests || '').trim();
+    const interests = interestsRaw ? interestsRaw.slice(0, 255) : null;
 
     if (!fullName || !email || password.length < 6) {
       sendJson(res, 400, { ok: false, message: 'Name, valid email, and password (6+ chars) are required.' });
@@ -79,8 +88,8 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
 
       const passwordHash = hashPassword(password);
       const ins = await db.query(
-        `INSERT INTO users (full_name, email, password_hash, phone, role, skill_level)
-         VALUES (:fullName, :email, :passwordHash, :phone, 'CUSTOMER', :skillLevel)
+        `INSERT INTO users (full_name, email, password_hash, phone, role, skill_level, budget_range, interests)
+         VALUES (:fullName, :email, :passwordHash, :phone, 'CUSTOMER', :skillLevel, :budgetRange, :interests)
          RETURNING user_id INTO :id`,
         {
           fullName,
@@ -88,6 +97,8 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
           passwordHash,
           phone,
           skillLevel,
+          budgetRange,
+          interests,
           id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
         },
         { autoCommit: true }
@@ -104,7 +115,7 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
       sendJson(
         res,
         201,
-        { ok: true, user: { id: user.USER_ID, fullName, email, role: 'CUSTOMER', skillLevel } },
+        { ok: true, user: { id: user.USER_ID, fullName, email, phone: phone || '', role: 'CUSTOMER', skillLevel, budgetRange: budgetRange || '', interests: interests || '' } },
         { 'Set-Cookie': buildCustCookie(token, Math.floor(CUST_TTL_MS / 1000)) }
       );
     } catch (err) {
@@ -129,7 +140,7 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
 
     try {
       const r = await db.query(
-        'SELECT user_id, full_name, email, password_hash, role, skill_level, is_active FROM users WHERE LOWER(email) = :email',
+        'SELECT user_id, full_name, email, phone, password_hash, role, skill_level, budget_range, interests, is_active FROM users WHERE LOWER(email) = :email',
         { email }
       );
       const user = r.rows[0];
@@ -143,7 +154,16 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
         200,
         {
           ok: true,
-          user: { id: user.USER_ID, fullName: user.FULL_NAME, email: user.EMAIL, role: user.ROLE, skillLevel: user.SKILL_LEVEL },
+          user: {
+            id: user.USER_ID,
+            fullName: user.FULL_NAME,
+            email: user.EMAIL,
+            phone: user.PHONE || '',
+            role: user.ROLE,
+            skillLevel: user.SKILL_LEVEL || 'beginner',
+            budgetRange: user.BUDGET_RANGE || '',
+            interests: user.INTERESTS || '',
+          },
         },
         { 'Set-Cookie': buildCustCookie(token, Math.floor(CUST_TTL_MS / 1000)) }
       );
@@ -245,14 +265,14 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
         const zone = body.delivery_zone === 'outside' ? 'outside' : 'dhaka';
         const isDefault = body.is_default ? 1 : 0;
         if (isDefault) {
-          await db.query('UPDATE user_addresses SET is_default = 0 WHERE user_id = :uid', { uid: sess.uid }, { autoCommit: true });
+          await db.query('UPDATE user_addresses SET is_default = 0 WHERE user_id = :userId', { userId: sess.uid }, { autoCommit: true });
         }
         const ins = await db.query(
           `INSERT INTO user_addresses (user_id, label, delivery_zone, street_address, area_city, postcode, is_default)
-           VALUES (:uid, :label, :zone, :street, :areaCity, :postcode, :isDefault)
+           VALUES (:userId, :label, :zone, :street, :areaCity, :postcode, :isDefault)
            RETURNING address_id INTO :id`,
           {
-            uid: sess.uid,
+            userId: sess.uid,
             label: String(body.label || 'Home').trim(),
             zone,
             street,
@@ -269,7 +289,7 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
 
       if (method === 'DELETE' && pathname.startsWith('/api/customer/addresses/')) {
         const aid = Number(pathname.slice('/api/customer/addresses/'.length));
-        await db.query('DELETE FROM user_addresses WHERE address_id = :aid AND user_id = :uid', { aid, uid: sess.uid }, { autoCommit: true });
+        await db.query('DELETE FROM user_addresses WHERE address_id = :aid AND user_id = :userId', { aid, userId: sess.uid }, { autoCommit: true });
         sendJson(res, 200, { ok: true });
         return true;
       }
@@ -306,8 +326,8 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
       }
       await db.query(
         `INSERT INTO product_reviews (product_id, user_id, rating, review_text)
-         VALUES (:pid, :uid, :rating, :reviewText)`,
-        { pid: pRes.rows[0].PRODUCT_ID, uid: sess.uid, rating, reviewText },
+         VALUES (:pid, :userId, :rating, :reviewText)`,
+        { pid: pRes.rows[0].PRODUCT_ID, userId: sess.uid, rating, reviewText },
         { autoCommit: true }
       );
       sendJson(res, 201, { ok: true });
@@ -331,9 +351,9 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
                   p.slug, p.title, p.price_bdt, p.image_path, p.in_stock, p.stock_qty
            FROM cart_items ci
            JOIN products p ON p.product_id = ci.product_id
-           WHERE ci.user_id = :uid
+           WHERE ci.user_id = :userId
            ORDER BY ci.added_at DESC`,
-          { uid: sess.uid }
+          { userId: sess.uid }
         );
         sendJson(res, 200, { ok: true, items: r.rows });
         return true;
@@ -349,11 +369,11 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
         }
         await db.query(
           `MERGE INTO cart_items ci
-           USING (SELECT :uid AS user_id, :pid AS product_id FROM DUAL) src
+           USING (SELECT :userId AS user_id, :pid AS product_id FROM DUAL) src
            ON (ci.user_id = src.user_id AND ci.product_id = src.product_id)
            WHEN MATCHED THEN UPDATE SET ci.quantity = LEAST(99, ci.quantity + :qty), ci.updated_at = CURRENT_TIMESTAMP
-           WHEN NOT MATCHED THEN INSERT (user_id, product_id, quantity) VALUES (:uid, :pid, :qty)`,
-          { uid: sess.uid, pid: productId, qty },
+           WHEN NOT MATCHED THEN INSERT (user_id, product_id, quantity) VALUES (:userId, :pid, :qty)`,
+          { userId: sess.uid, pid: productId, qty },
           { autoCommit: true }
         );
         sendJson(res, 200, { ok: true });
@@ -362,7 +382,7 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
 
       if (method === 'DELETE' && pathname.startsWith('/api/cart/')) {
         const pid = Number(pathname.slice('/api/cart/'.length));
-        await db.query('DELETE FROM cart_items WHERE user_id = :uid AND product_id = :pid', { uid: sess.uid, pid }, { autoCommit: true });
+        await db.query('DELETE FROM cart_items WHERE user_id = :userId AND product_id = :pid', { userId: sess.uid, pid }, { autoCommit: true });
         sendJson(res, 200, { ok: true });
         return true;
       }
@@ -385,9 +405,9 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
           `SELECT wi.product_id, p.slug, p.title, p.price_bdt, p.image_path, p.in_stock
            FROM wishlist_items wi
            JOIN products p ON p.product_id = wi.product_id
-           WHERE wi.user_id = :uid
+           WHERE wi.user_id = :userId
            ORDER BY wi.created_at DESC`,
-          { uid: sess.uid }
+          { userId: sess.uid }
         );
         sendJson(res, 200, { ok: true, items: r.rows });
         return true;
@@ -402,10 +422,10 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
         }
         await db.query(
           `MERGE INTO wishlist_items wi
-           USING (SELECT :uid AS user_id, :pid AS product_id FROM DUAL) src
+           USING (SELECT :userId AS user_id, :pid AS product_id FROM DUAL) src
            ON (wi.user_id = src.user_id AND wi.product_id = src.product_id)
-           WHEN NOT MATCHED THEN INSERT (user_id, product_id) VALUES (:uid, :pid)`,
-          { uid: sess.uid, pid: productId },
+           WHEN NOT MATCHED THEN INSERT (user_id, product_id) VALUES (:userId, :pid)`,
+          { userId: sess.uid, pid: productId },
           { autoCommit: true }
         );
         sendJson(res, 200, { ok: true });
@@ -414,7 +434,7 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
 
       if (method === 'DELETE' && pathname.startsWith('/api/wishlist/')) {
         const pid = Number(pathname.slice('/api/wishlist/'.length));
-        await db.query('DELETE FROM wishlist_items WHERE user_id = :uid AND product_id = :pid', { uid: sess.uid, pid }, { autoCommit: true });
+        await db.query('DELETE FROM wishlist_items WHERE user_id = :userId AND product_id = :pid', { userId: sess.uid, pid }, { autoCommit: true });
         sendJson(res, 200, { ok: true });
         return true;
       }
@@ -437,9 +457,9 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
           `SELECT order_id, order_ref, delivery_zone, area_city, payment_method,
                   subtotal_bdt, delivery_fee_bdt, total_bdt, order_status, created_at
            FROM orders
-           WHERE user_id = :uid
+           WHERE user_id = :userId
            ORDER BY created_at DESC`,
-          { uid: sess.uid }
+          { userId: sess.uid }
         );
         sendJson(res, 200, { ok: true, items: r.rows });
       } catch (err) {

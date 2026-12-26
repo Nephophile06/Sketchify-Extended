@@ -271,8 +271,29 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const admin = findAdminByEmail(email);
-    const valid = admin && verifyPassword(password, admin.passwordHash);
+    let admin = findAdminByEmail(email);
+    let valid = admin && verifyPassword(password, admin.passwordHash);
+
+    if (!valid) {
+      try {
+        const dbRes = await db.query(
+          "SELECT user_id, full_name, email, password_hash, role, is_active FROM users WHERE LOWER(email) = :email AND role IN ('ADMIN', 'STAFF')",
+          { email: email.toLowerCase() }
+        );
+        const row = dbRes.rows[0];
+        if (row && Number(row.IS_ACTIVE) === 1 && verifyPassword(password, row.PASSWORD_HASH)) {
+          admin = {
+            id: `usr_${row.USER_ID}`,
+            fullName: row.FULL_NAME,
+            email: String(row.EMAIL || '').toLowerCase(),
+            role: row.ROLE,
+          };
+          valid = true;
+        }
+      } catch (_) {
+        // Ignore DB fallback errors and return standard invalid credentials response
+      }
+    }
 
     if (!valid) {
       recordFailedAttempt(clientKey);

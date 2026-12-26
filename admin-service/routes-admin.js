@@ -5,6 +5,7 @@ const https = require('https');
 const path = require('path');
 const oracledb = require('oracledb');
 const db = require('./db');
+const { hashPassword } = require('./config');
 
 const PROD_SORT_SQL = {
   newest: 'p.product_id DESC',
@@ -177,7 +178,7 @@ function buildRangeStats(orders, users, days) {
 }
 
 async function buildLiveOverview() {
-  const [catRes, prodRes, bundleRes, userRes, ordRes, soldRes, revRes, fbRes] = await Promise.all([
+  const [catRes, prodRes, bundleRes, userRes, ordRes, soldRes, revRes, fbRes, subRes] = await Promise.all([
     db.query(`
       SELECT c.slug, c.display_name AS label, c.group_name,
              COUNT(p.product_id) AS cnt,
@@ -207,6 +208,7 @@ async function buildLiveOverview() {
     `),
     db.query('SELECT COUNT(*) AS cnt FROM product_reviews WHERE is_approved = 0'),
     db.query("SELECT COUNT(*) AS cnt FROM contact_feedback WHERE status = 'OPEN'"),
+    db.query('SELECT COUNT(*) AS cnt FROM newsletter_subscribers'),
   ]);
 
   const products = prodRes.rows.map((p) => ({
@@ -324,6 +326,7 @@ async function buildLiveOverview() {
       giftParcelPct,
       pendingModerationCount: Number(revRes.rows[0]?.CNT || 0),
       openFeedbackCount: Number(fbRes.rows[0]?.CNT || 0),
+      newsletterCount: Number(subRes.rows[0]?.CNT || 0),
     },
     channels: { payments, zones },
     ranges: {
@@ -466,6 +469,146 @@ async function fetchAdminOrdersPayload() {
       netRevenueBdt: Number(netRevenueBdt.toFixed(2)),
     },
     items,
+  };
+}
+
+async function fetchAdminUsersPayload() {
+  const [userRes, addrRes, ordRes, wishRes, revRes, subRes] = await Promise.all([
+    db.query(`
+      SELECT user_id, full_name, email, phone, role, skill_level, budget_range, interests, is_active, created_at
+      FROM users
+      ORDER BY created_at DESC, user_id DESC
+    `),
+    db.query(`
+      SELECT address_id, user_id, label, delivery_zone, street_address, area_city, postcode, is_default, created_at
+      FROM user_addresses
+      ORDER BY is_default DESC, address_id DESC
+    `),
+    db.query(`
+      SELECT order_id, order_ref, user_id, recipient_name, recipient_email, area_city, delivery_zone, payment_method, total_bdt, order_status, created_at
+      FROM orders
+      ORDER BY created_at DESC, order_id DESC
+    `),
+    db.query('SELECT user_id, COUNT(*) AS cnt FROM wishlist_items GROUP BY user_id'),
+    db.query('SELECT user_id, COUNT(*) AS cnt FROM product_reviews GROUP BY user_id'),
+    db.query('SELECT subscriber_id, email, subscribed_at FROM newsletter_subscribers ORDER BY subscribed_at DESC, subscriber_id DESC'),
+  ]);
+
+  const addrMap = new Map();
+  for (const a of addrRes.rows) {
+    if (!addrMap.has(a.USER_ID)) addrMap.set(a.USER_ID, []);
+    addrMap.get(a.USER_ID).push({
+      address_id: a.ADDRESS_ID,
+      label: a.LABEL || 'Home',
+      delivery_zone: a.DELIVERY_ZONE === 'outside' ? 'outside' : 'dhaka',
+      street_address: a.STREET_ADDRESS || '',
+      area_city: a.AREA_CITY || '',
+      postcode: a.POSTCODE || '',
+      is_default: Number(a.IS_DEFAULT) === 1 ? 1 : 0,
+    });
+  }
+
+  const wishMap = new Map();
+  for (const w of wishRes.rows) wishMap.set(w.USER_ID, Number(w.CNT || 0));
+
+  const revMap = new Map();
+  for (const r of revRes.rows) revMap.set(r.USER_ID, Number(r.CNT || 0));
+
+  const orders = ordRes.rows;
+  const cutoff30 = Date.now() - 30 * 86400000;
+  let customers = 0;
+  let team = 0;
+  let active = 0;
+  let suspended = 0;
+  let joined30d = 0;
+  let totalSpendBdt = 0;
+  const skills = { beginner: 0, intermediate: 0, advanced: 0 };
+
+  const items = userRes.rows.map((u) => {
+    const emailLower = String(u.EMAIL || '').trim().toLowerCase();
+    const role = String(u.ROLE || 'CUSTOMER').toUpperCase();
+    const skill = ['beginner', 'intermediate', 'advanced'].includes(u.SKILL_LEVEL) ? u.SKILL_LEVEL : 'beginner';
+    const isActive = Number(u.IS_ACTIVE) === 1 ? 1 : 0;
+    const createdIso = u.CREATED_AT ? new Date(u.CREATED_AT).toISOString() : '';
+
+    if (role === 'CUSTOMER') customers += 1;
+    else team += 1;
+
+    if (isActive === 1) active += 1;
+    else suspended += 1;
+
+    if (createdIso && new Date(createdIso).getTime() >= cutoff30) joined30d += 1;
+    if (skills[skill] !== undefined) skills[skill] += 1;
+
+    const matchedOrders = orders.filter(
+      (o) =>
+        o.USER_ID === u.USER_ID ||
+        (o.RECIPIENT_EMAIL && String(o.RECIPIENT_EMAIL).trim().toLowerCase() === emailLower)
+    );
+    const userSpend = matchedOrders
+      .filter((o) => String(o.ORDER_STATUS || '').toUpperCase() !== 'CANCELLED')
+      .reduce((s, o) => s + Number(o.TOTAL_BDT || 0), 0);
+    totalSpendBdt += userSpend;
+
+    const userAddrs = addrMap.get(u.USER_ID) || [];
+    const lastOrderIso = matchedOrders[0]?.CREATED_AT ? new Date(matchedOrders[0].CREATED_AT).toISOString() : '';
+    const recentOrders = matchedOrders.slice(0, 8).map((o) => ({
+      order_id: o.ORDER_ID,
+      order_ref: o.ORDER_REF,
+      area_city: o.AREA_CITY || '',
+      delivery_zone: o.DELIVERY_ZONE === 'outside' ? 'outside' : 'dhaka',
+      payment_method: o.PAYMENT_METHOD || 'Cash on Delivery',
+      total_bdt: Number(o.TOTAL_BDT || 0),
+      order_status: String(o.ORDER_STATUS || 'PROCESSING').toUpperCase(),
+      created_at: o.CREATED_AT ? new Date(o.CREATED_AT).toISOString() : '',
+    }));
+
+    return {
+      user_id: u.USER_ID,
+      full_name: u.FULL_NAME || '',
+      email: u.EMAIL || '',
+      phone: u.PHONE || '',
+      role,
+      skill_level: skill,
+      budget_range: u.BUDGET_RANGE || '',
+      interests: u.INTERESTS || '',
+      interest_list: String(u.INTERESTS || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      is_active: isActive,
+      created_at: createdIso,
+      wishlist_count: Number(wishMap.get(u.USER_ID) || 0),
+      review_count: Number(revMap.get(u.USER_ID) || 0),
+      address_count: userAddrs.length,
+      addresses: userAddrs,
+      order_count: matchedOrders.length,
+      total_spent_bdt: Number(userSpend.toFixed(2)),
+      last_order_at: lastOrderIso,
+      recent_orders: recentOrders,
+    };
+  });
+
+  const subscribers = subRes.rows.map((s) => ({
+    subscriber_id: s.SUBSCRIBER_ID,
+    email: s.EMAIL || '',
+    subscribed_at: s.SUBSCRIBED_AT ? new Date(s.SUBSCRIBED_AT).toISOString() : '',
+  }));
+
+  return {
+    summary: {
+      total: items.length,
+      customers,
+      team,
+      active,
+      suspended,
+      joined30d,
+      subscribers: subscribers.length,
+      skills,
+      totalSpendBdt: Number(totalSpendBdt.toFixed(2)),
+    },
+    items,
+    subscribers,
   };
 }
 
@@ -1003,18 +1146,251 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
     return true;
   }
 
-  // 4. Admin Users (/api/admin/users)
-  if (method === 'GET' && pathname === '/api/admin/users') {
+  // 4. Admin Users & Subscribers (/api/admin/users, /api/admin/subscribers)
+  const currentAdminEmail = String(session?.admin?.email || '').trim().toLowerCase();
+
+  if (pathname === '/api/admin/users') {
+    if (method === 'GET') {
+      try {
+        const payload = await fetchAdminUsersPayload();
+        sendJson(res, 200, { ok: true, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to load users.' });
+      }
+      return true;
+    }
+
+    if (method === 'POST') {
+      let body;
+      try { body = await readJsonBody(req, 16384); } catch (_) {
+        sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+        return true;
+      }
+      const fullName = String(body.full_name || '').trim().slice(0, 120);
+      const email = String(body.email || '').trim().toLowerCase().slice(0, 160);
+      const password = String(body.password || '');
+      const phone = String(body.phone || '').trim().slice(0, 30) || null;
+      const role = ['CUSTOMER', 'STAFF', 'ADMIN'].includes(String(body.role || '').toUpperCase())
+        ? String(body.role).toUpperCase()
+        : 'CUSTOMER';
+      const skillLevel = ['beginner', 'intermediate', 'advanced'].includes(body.skill_level)
+        ? body.skill_level
+        : 'beginner';
+      const budgetRange = ['under', 'mid', 'high', 'over'].includes(body.budget_range)
+        ? body.budget_range
+        : null;
+      const interests = String(body.interests || '').trim().slice(0, 255) || null;
+      const isActive = body.is_active === 0 || body.is_active === false || String(body.is_active) === '0' ? 0 : 1;
+
+      if (fullName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
+        sendJson(res, 400, { ok: false, message: 'Full name, valid email, and password (6+ chars) are required.' });
+        return true;
+      }
+
+      try {
+        const dup = await db.query('SELECT user_id FROM users WHERE LOWER(email) = :email', { email });
+        if (dup.rows.length) {
+          sendJson(res, 409, { ok: false, message: 'An account with this email already exists.' });
+          return true;
+        }
+        const pwHash = hashPassword(password);
+        const ins = await db.query(
+          `INSERT INTO users (full_name, email, password_hash, phone, role, skill_level, budget_range, interests, is_active)
+           VALUES (:fullName, :email, :pwHash, :phone, :role, :skillLevel, :budgetRange, :interests, :isActive)
+           RETURNING user_id INTO :newId`,
+          {
+            fullName,
+            email,
+            pwHash,
+            phone,
+            role,
+            skillLevel,
+            budgetRange,
+            interests,
+            isActive,
+            newId: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+          },
+          { autoCommit: true }
+        );
+        const payload = await fetchAdminUsersPayload();
+        sendJson(res, 201, { ok: true, user_id: ins.outBinds.newId[0], ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to create member account.' });
+      }
+      return true;
+    }
+  }
+
+  const userStatusMatch = pathname.match(/^\/api\/admin\/users\/(\d+)\/status$/);
+  if (method === 'PATCH' && userStatusMatch) {
+    const targetId = Number(userStatusMatch[1]);
+    let body;
+    try { body = await readJsonBody(req); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    const nextActive = body.is_active === 1 || body.is_active === true || String(body.is_active) === '1' ? 1 : 0;
     try {
-      const r = await db.query(`
-        SELECT user_id, full_name, email, phone, role, skill_level, budget_range, interests, is_active, created_at
-        FROM users
-        ORDER BY created_at DESC
-        FETCH NEXT 100 ROWS ONLY
-      `);
-      sendJson(res, 200, { ok: true, items: r.rows });
+      const ex = await db.query('SELECT user_id, email FROM users WHERE user_id = :userId', { userId: targetId });
+      if (!ex.rows.length) {
+        sendJson(res, 404, { ok: false, message: 'Member not found.' });
+        return true;
+      }
+      if (String(ex.rows[0].EMAIL || '').toLowerCase() === currentAdminEmail && nextActive === 0) {
+        sendJson(res, 400, { ok: false, message: 'You cannot suspend your currently signed-in admin account.' });
+        return true;
+      }
+      await db.query('UPDATE users SET is_active = :nextActive WHERE user_id = :userId', { nextActive, userId: targetId }, { autoCommit: true });
+      const payload = await fetchAdminUsersPayload();
+      sendJson(res, 200, { ok: true, user_id: targetId, is_active: nextActive, ...payload });
     } catch (err) {
-      sendJson(res, 500, { ok: false, message: 'Failed to load users.' });
+      sendJson(res, 500, { ok: false, message: 'Failed to update member status.' });
+    }
+    return true;
+  }
+
+  const userIdMatch = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
+  if (userIdMatch) {
+    const targetId = Number(userIdMatch[1]);
+
+    if (method === 'PUT') {
+      let body;
+      try { body = await readJsonBody(req, 16384); } catch (_) {
+        sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+        return true;
+      }
+      try {
+        const ex = await db.query('SELECT user_id, email, role, is_active FROM users WHERE user_id = :userId', { userId: targetId });
+        if (!ex.rows.length) {
+          sendJson(res, 404, { ok: false, message: 'Member not found.' });
+          return true;
+        }
+        const existing = ex.rows[0];
+        const isSelf = String(existing.EMAIL || '').toLowerCase() === currentAdminEmail;
+
+        const fullName = body.full_name !== undefined ? String(body.full_name).trim().slice(0, 120) : undefined;
+        const email = body.email !== undefined ? String(body.email).trim().toLowerCase().slice(0, 160) : undefined;
+        const phone = body.phone !== undefined ? (String(body.phone).trim().slice(0, 30) || null) : undefined;
+        const role = body.role !== undefined && ['CUSTOMER', 'STAFF', 'ADMIN'].includes(String(body.role).toUpperCase())
+          ? String(body.role).toUpperCase()
+          : undefined;
+        const skillLevel = body.skill_level !== undefined && ['beginner', 'intermediate', 'advanced'].includes(body.skill_level)
+          ? body.skill_level
+          : undefined;
+        const budgetRange = body.budget_range !== undefined
+          ? (['under', 'mid', 'high', 'over'].includes(body.budget_range) ? body.budget_range : null)
+          : undefined;
+        const interests = body.interests !== undefined ? (String(body.interests).trim().slice(0, 255) || null) : undefined;
+        const isActive = body.is_active !== undefined
+          ? (body.is_active === 0 || body.is_active === false || String(body.is_active) === '0' ? 0 : 1)
+          : undefined;
+        const newPassword = body.password !== undefined ? String(body.password) : '';
+
+        if (isSelf && (isActive === 0 || (role && role !== 'ADMIN'))) {
+          sendJson(res, 400, { ok: false, message: 'You cannot suspend or remove admin privileges from your currently signed-in account.' });
+          return true;
+        }
+        if (fullName !== undefined && fullName.length < 2) {
+          sendJson(res, 400, { ok: false, message: 'Full name must be at least 2 characters.' });
+          return true;
+        }
+        if (email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          sendJson(res, 400, { ok: false, message: 'Please enter a valid email address.' });
+          return true;
+        }
+        if (newPassword && newPassword.length < 6) {
+          sendJson(res, 400, { ok: false, message: 'New password must be at least 6 characters.' });
+          return true;
+        }
+        if (email && email !== String(existing.EMAIL || '').toLowerCase()) {
+          const dup = await db.query('SELECT user_id FROM users WHERE LOWER(email) = :email AND user_id <> :userId', { email, userId: targetId });
+          if (dup.rows.length) {
+            sendJson(res, 409, { ok: false, message: 'That email is already used by another account.' });
+            return true;
+          }
+        }
+
+        const sets = [];
+        const binds = { userId: targetId };
+        if (fullName !== undefined) { sets.push('full_name = :fullName'); binds.fullName = fullName; }
+        if (email !== undefined) { sets.push('email = :email'); binds.email = email; }
+        if (phone !== undefined) { sets.push('phone = :phone'); binds.phone = phone; }
+        if (role !== undefined) { sets.push('role = :role'); binds.role = role; }
+        if (skillLevel !== undefined) { sets.push('skill_level = :skillLevel'); binds.skillLevel = skillLevel; }
+        if (budgetRange !== undefined) { sets.push('budget_range = :budgetRange'); binds.budgetRange = budgetRange; }
+        if (interests !== undefined) { sets.push('interests = :interests'); binds.interests = interests; }
+        if (isActive !== undefined) { sets.push('is_active = :isActive'); binds.isActive = isActive; }
+        if (newPassword) { sets.push('password_hash = :pwHash'); binds.pwHash = hashPassword(newPassword); }
+
+        if (sets.length) {
+          await db.query(`UPDATE users SET ${sets.join(', ')} WHERE user_id = :userId`, binds, { autoCommit: true });
+        }
+        const payload = await fetchAdminUsersPayload();
+        sendJson(res, 200, { ok: true, user_id: targetId, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to update member account.' });
+      }
+      return true;
+    }
+
+    if (method === 'DELETE') {
+      try {
+        const ex = await db.query('SELECT user_id, email FROM users WHERE user_id = :userId', { userId: targetId });
+        if (!ex.rows.length) {
+          sendJson(res, 404, { ok: false, message: 'Member not found.' });
+          return true;
+        }
+        if (String(ex.rows[0].EMAIL || '').toLowerCase() === currentAdminEmail) {
+          sendJson(res, 400, { ok: false, message: 'You cannot delete your currently signed-in admin account.' });
+          return true;
+        }
+        await db.query('DELETE FROM users WHERE user_id = :userId', { userId: targetId }, { autoCommit: true });
+        const payload = await fetchAdminUsersPayload();
+        sendJson(res, 200, { ok: true, deleted_id: targetId, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to delete member account.' });
+      }
+      return true;
+    }
+  }
+
+  if (method === 'POST' && pathname === '/api/admin/subscribers') {
+    let body;
+    try { body = await readJsonBody(req); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    const email = String(body.email || '').trim().toLowerCase().slice(0, 160);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      sendJson(res, 400, { ok: false, message: 'Please enter a valid subscriber email address.' });
+      return true;
+    }
+    try {
+      await db.query(
+        `MERGE INTO newsletter_subscribers ns
+         USING (SELECT :email AS email FROM DUAL) src
+         ON (LOWER(ns.email) = LOWER(src.email))
+         WHEN NOT MATCHED THEN INSERT (email) VALUES (:email)`,
+        { email },
+        { autoCommit: true }
+      );
+      const payload = await fetchAdminUsersPayload();
+      sendJson(res, 201, { ok: true, ...payload });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to add subscriber.' });
+    }
+    return true;
+  }
+
+  const subIdMatch = pathname.match(/^\/api\/admin\/subscribers\/(\d+)$/);
+  if (method === 'DELETE' && subIdMatch) {
+    const sid = Number(subIdMatch[1]);
+    try {
+      await db.query('DELETE FROM newsletter_subscribers WHERE subscriber_id = :sid', { sid }, { autoCommit: true });
+      const payload = await fetchAdminUsersPayload();
+      sendJson(res, 200, { ok: true, ...payload });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to remove subscriber.' });
     }
     return true;
   }
