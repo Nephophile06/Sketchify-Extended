@@ -50,22 +50,51 @@ async function handlePublicApi(req, res, parsedUrl, sendJson, readJsonBody) {
       sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
       return true;
     }
-    const senderName = String(body.sender_name || body.name || '').trim();
-    const senderEmail = String(body.sender_email || body.email || '').trim().toLowerCase();
-    const subject = String(body.subject || '').trim() || 'General inquiry';
-    const message = String(body.message || '').trim();
-    if (!senderName || !senderEmail || !message) {
-      sendJson(res, 400, { ok: false, message: 'Name, email, and message are required.' });
+    const senderName = String(body.sender_name || body.name || '').trim().slice(0, 120);
+    const senderEmail = String(body.sender_email || body.email || '').trim().toLowerCase().slice(0, 160);
+    const subject = String(body.subject || '').trim().slice(0, 180) || 'General inquiry';
+    const message = String(body.message || '').trim().slice(0, 2000);
+    if (!senderName || !senderEmail || !senderEmail.includes('@') || !message) {
+      sendJson(res, 400, { ok: false, message: 'Name, valid email, and message are required.' });
       return true;
     }
+    const validTopics = ['GIFTING', 'RESTOCK', 'ORDER_HELP', 'STUDIO'];
+    const rawTopic = String(body.category_tag || '').trim().toUpperCase();
+    let categoryTag = validTopics.includes(rawTopic) ? rawTopic : '';
+    if (!categoryTag) {
+      const hay = `${subject} ${message}`;
+      if (/gift|wrap|ribbon|birthday/i.test(hay)) categoryTag = 'GIFTING';
+      else if (/order|deliver|parcel|dispatch|address/i.test(hay)) categoryTag = 'ORDER_HELP';
+      else if (/stock|restock|available|back in/i.test(hay)) categoryTag = 'RESTOCK';
+      else categoryTag = 'STUDIO';
+    }
     try {
-      await db.query(
-        `INSERT INTO contact_feedback (sender_name, sender_email, subject, message)
-         VALUES (:senderName, :senderEmail, :subject, :message)`,
-        { senderName, senderEmail, subject, message },
+      const uRes = await db.query(
+        'SELECT user_id FROM users WHERE LOWER(email) = :senderEmail FETCH NEXT 1 ROWS ONLY',
+        { senderEmail }
+      );
+      const userId = uRes.rows[0]?.USER_ID || null;
+      const ins = await db.query(
+        `INSERT INTO contact_feedback (user_id, sender_name, sender_email, subject, message, category_tag, status)
+         VALUES (:userId, :senderName, :senderEmail, :subject, :message, :categoryTag, 'OPEN')
+         RETURNING feedback_id INTO :fid`,
+        {
+          userId,
+          senderName,
+          senderEmail,
+          subject,
+          message,
+          categoryTag,
+          fid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+        },
         { autoCommit: true }
       );
-      sendJson(res, 201, { ok: true, message: 'Thank you—your note has reached the studio desk.' });
+      sendJson(res, 201, {
+        ok: true,
+        feedback_id: ins.outBinds.fid[0],
+        category_tag: categoryTag,
+        message: 'Thank you—your note has reached the studio desk.',
+      });
     } catch (err) {
       sendJson(res, 500, { ok: false, message: 'Failed to submit message.' });
     }

@@ -2340,44 +2340,245 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
   }
 
   // 5. Admin Contact Feedback (/api/admin/feedback)
-  if (method === 'GET' && pathname === '/api/admin/feedback') {
-    try {
-      const r = await db.query(`
-        SELECT feedback_id, sender_name, sender_email, subject, message, status, created_at
-        FROM contact_feedback
-        ORDER BY created_at DESC
-        FETCH NEXT 100 ROWS ONLY
-      `);
-      sendJson(res, 200, { ok: true, items: r.rows });
-    } catch (err) {
-      sendJson(res, 500, { ok: false, message: 'Failed to load feedback.' });
+  const VALID_FB_STATUS = ['OPEN', 'REPLIED', 'CLOSED'];
+  const VALID_FB_TOPICS = ['GIFTING', 'RESTOCK', 'ORDER_HELP', 'STUDIO'];
+
+  async function fetchAdminFeedbackPayload() {
+    const r = await db.query(`
+      SELECT cf.feedback_id, cf.user_id, cf.sender_name, cf.sender_email,
+             cf.subject, cf.message, cf.status, cf.category_tag, cf.is_starred,
+             cf.reply_text, cf.replied_by, cf.replied_at, cf.internal_note, cf.created_at,
+             u.user_id AS matched_user_id, u.full_name AS member_name,
+             u.skill_level AS member_skill, u.role AS member_role
+      FROM contact_feedback cf
+      LEFT JOIN users u
+        ON u.user_id = COALESCE(
+          cf.user_id,
+          (SELECT MIN(u2.user_id) FROM users u2 WHERE LOWER(u2.email) = LOWER(cf.sender_email))
+        )
+      ORDER BY CASE cf.status WHEN 'OPEN' THEN 0 WHEN 'REPLIED' THEN 1 ELSE 2 END ASC,
+               cf.is_starred DESC,
+               cf.created_at DESC,
+               cf.feedback_id DESC
+    `);
+
+    const items = r.rows.map((row) => ({
+      feedback_id: Number(row.FEEDBACK_ID),
+      user_id: row.USER_ID || null,
+      matched_user_id: row.MATCHED_USER_ID || null,
+      member_name: row.MEMBER_NAME || '',
+      member_skill: row.MEMBER_SKILL || '',
+      member_role: row.MEMBER_ROLE || '',
+      sender_name: row.SENDER_NAME || '',
+      sender_email: row.SENDER_EMAIL || '',
+      subject: row.SUBJECT || 'General inquiry',
+      message: row.MESSAGE || '',
+      status: VALID_FB_STATUS.includes(String(row.STATUS || '').toUpperCase())
+        ? String(row.STATUS).toUpperCase()
+        : 'OPEN',
+      category_tag: VALID_FB_TOPICS.includes(String(row.CATEGORY_TAG || '').toUpperCase())
+        ? String(row.CATEGORY_TAG).toUpperCase()
+        : 'STUDIO',
+      is_starred: Number(row.IS_STARRED) === 1 ? 1 : 0,
+      reply_text: row.REPLY_TEXT || '',
+      replied_by: row.REPLIED_BY || '',
+      replied_at: row.REPLIED_AT ? new Date(row.REPLIED_AT).toISOString() : null,
+      internal_note: row.INTERNAL_NOTE || '',
+      created_at: row.CREATED_AT ? new Date(row.CREATED_AT).toISOString() : null,
+    }));
+
+    const byTopic = { GIFTING: 0, RESTOCK: 0, ORDER_HELP: 0, STUDIO: 0 };
+    let open = 0;
+    let replied = 0;
+    let closed = 0;
+    let starred = 0;
+
+    for (const it of items) {
+      if (it.status === 'OPEN') open += 1;
+      else if (it.status === 'REPLIED') replied += 1;
+      else closed += 1;
+      if (it.is_starred === 1) starred += 1;
+      if (byTopic[it.category_tag] !== undefined) byTopic[it.category_tag] += 1;
     }
-    return true;
+
+    const total = items.length;
+    const handledPct = total ? Math.round(((replied + closed) / total) * 100) : 100;
+
+    return {
+      summary: { total, open, replied, closed, starred, handledPct, byTopic },
+      items,
+    };
   }
 
-  if (method === 'PATCH' && pathname.startsWith('/api/admin/feedback/')) {
-    const fid = Number(pathname.slice('/api/admin/feedback/'.length));
-    let body;
-    try { body = await readJsonBody(req); } catch (_) {
-      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+  if (pathname === '/api/admin/feedback') {
+    if (method === 'GET') {
+      try {
+        const payload = await fetchAdminFeedbackPayload();
+        sendJson(res, 200, { ok: true, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to load feedback inbox.' });
+      }
       return true;
     }
-    const status = String(body.status || '').toUpperCase();
-    if (!fid || !['OPEN', 'REPLIED', 'CLOSED'].includes(status)) {
-      sendJson(res, 400, { ok: false, message: 'Valid feedback_id and status are required.' });
+
+    if (method === 'POST') {
+      let body;
+      try { body = await readJsonBody(req, 16384); } catch (_) {
+        sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+        return true;
+      }
+      const senderName = String(body.sender_name || '').trim().slice(0, 120);
+      const senderEmail = String(body.sender_email || '').trim().toLowerCase().slice(0, 160);
+      const subject = String(body.subject || '').trim().slice(0, 180) || 'Studio inquiry';
+      const message = String(body.message || '').trim().slice(0, 2000);
+      const rawTopic = String(body.category_tag || 'STUDIO').trim().toUpperCase();
+      const categoryTag = VALID_FB_TOPICS.includes(rawTopic) ? rawTopic : 'STUDIO';
+      const isStarred = Number(body.is_starred) === 1 ? 1 : 0;
+      const internalNote = String(body.internal_note || '').trim().slice(0, 600) || null;
+      const replyText = String(body.reply_text || '').trim().slice(0, 2000) || null;
+
+      if (!senderName || !senderEmail || !senderEmail.includes('@') || !message) {
+        sendJson(res, 400, { ok: false, message: 'Sender name, valid email, and message are required.' });
+        return true;
+      }
+
+      const status = replyText ? 'REPLIED' : 'OPEN';
+      const adminName = (session?.admin?.fullName || 'Sketchify Studio').slice(0, 120);
+
+      try {
+        const uRes = await db.query(
+          'SELECT user_id FROM users WHERE LOWER(email) = :senderEmail FETCH NEXT 1 ROWS ONLY',
+          { senderEmail }
+        );
+        const userId = uRes.rows[0]?.USER_ID || null;
+        const ins = await db.query(
+          `INSERT INTO contact_feedback (
+             user_id, sender_name, sender_email, subject, message, status,
+             category_tag, is_starred, reply_text, replied_by, replied_at, internal_note
+           ) VALUES (
+             :userId, :senderName, :senderEmail, :subject, :message, :status,
+             :categoryTag, :isStarred, :replyText, :repliedBy,
+             ${replyText ? 'CURRENT_TIMESTAMP' : 'NULL'}, :internalNote
+           ) RETURNING feedback_id INTO :fid`,
+          {
+            userId,
+            senderName,
+            senderEmail,
+            subject,
+            message,
+            status,
+            categoryTag,
+            isStarred,
+            replyText,
+            repliedBy: replyText ? adminName : null,
+            internalNote,
+            fid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+          },
+          { autoCommit: true }
+        );
+        const fid = ins.outBinds.fid[0];
+        const payload = await fetchAdminFeedbackPayload();
+        sendJson(res, 201, { ok: true, feedback_id: fid, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to log inquiry.' });
+      }
       return true;
     }
-    try {
-      const upd = await db.query(
-        'UPDATE contact_feedback SET status = :status WHERE feedback_id = :fid',
-        { status, fid },
-        { autoCommit: true }
-      );
-      sendJson(res, 200, { ok: true, updated: upd.rowsAffected || 0 });
-    } catch (err) {
-      sendJson(res, 500, { ok: false, message: 'Failed to update feedback.' });
+  }
+
+  const fbIdMatch = pathname.match(/^\/api\/admin\/feedback\/(\d+)$/);
+  if (fbIdMatch) {
+    const fid = Number(fbIdMatch[1]);
+    if (method === 'PATCH') {
+      let body;
+      try { body = await readJsonBody(req, 16384); } catch (_) {
+        sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+        return true;
+      }
+      try {
+        const cur = await db.query('SELECT feedback_id FROM contact_feedback WHERE feedback_id = :fid', { fid });
+        if (!cur.rows.length) {
+          sendJson(res, 404, { ok: false, message: 'Inquiry not found.' });
+          return true;
+        }
+        const sets = [];
+        const binds = { fid };
+        let explicitStatus = false;
+
+        if (body.status !== undefined) {
+          const st = String(body.status || '').trim().toUpperCase();
+          if (!VALID_FB_STATUS.includes(st)) {
+            sendJson(res, 400, { ok: false, message: 'Invalid status value.' });
+            return true;
+          }
+          sets.push('status = :status');
+          binds.status = st;
+          explicitStatus = true;
+        }
+        if (body.is_starred !== undefined) {
+          sets.push('is_starred = :isStarred');
+          binds.isStarred = Number(body.is_starred) === 1 ? 1 : 0;
+        }
+        if (body.category_tag !== undefined) {
+          const tag = String(body.category_tag || '').trim().toUpperCase();
+          if (!VALID_FB_TOPICS.includes(tag)) {
+            sendJson(res, 400, { ok: false, message: 'Invalid topic tag.' });
+            return true;
+          }
+          sets.push('category_tag = :categoryTag');
+          binds.categoryTag = tag;
+        }
+        if (body.internal_note !== undefined) {
+          const note = String(body.internal_note || '').trim().slice(0, 600);
+          sets.push('internal_note = :internalNote');
+          binds.internalNote = note || null;
+        }
+        if (body.reply_text !== undefined) {
+          const reply = String(body.reply_text || '').trim().slice(0, 2000);
+          if (reply) {
+            sets.push('reply_text = :replyText', 'replied_by = :repliedBy', 'replied_at = CURRENT_TIMESTAMP');
+            binds.replyText = reply;
+            binds.repliedBy = (session?.admin?.fullName || 'Sketchify Studio').slice(0, 120);
+            if (!explicitStatus) {
+              sets.push("status = 'REPLIED'");
+            }
+          } else {
+            sets.push('reply_text = NULL', 'replied_by = NULL', 'replied_at = NULL');
+          }
+        }
+
+        if (!sets.length) {
+          sendJson(res, 400, { ok: false, message: 'No updates provided.' });
+          return true;
+        }
+
+        await db.query(
+          `UPDATE contact_feedback SET ${sets.join(', ')} WHERE feedback_id = :fid`,
+          binds,
+          { autoCommit: true }
+        );
+        const payload = await fetchAdminFeedbackPayload();
+        sendJson(res, 200, { ok: true, feedback_id: fid, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to update feedback.' });
+      }
+      return true;
     }
-    return true;
+
+    if (method === 'DELETE') {
+      try {
+        const del = await db.query('DELETE FROM contact_feedback WHERE feedback_id = :fid', { fid }, { autoCommit: true });
+        if (!del.rowsAffected) {
+          sendJson(res, 404, { ok: false, message: 'Inquiry not found.' });
+          return true;
+        }
+        const payload = await fetchAdminFeedbackPayload();
+        sendJson(res, 200, { ok: true, deleted_id: fid, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to delete inquiry.' });
+      }
+      return true;
+    }
   }
 
   // 6. Admin Starter Bundles CRUD (/api/admin/bundles)
