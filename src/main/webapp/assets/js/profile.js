@@ -2,6 +2,9 @@
   var PROFILE_KEY = "sketchify.profile";
   var ORDERS_KEY = "sketchify.orders";
   var WISH_KEY = "sketchify.wish";
+  var API_BASE = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+    ? "http://127.0.0.1:4100"
+    : "";
 
   var DEFAULT_PROFILE = {
     name: "Anika Rahman",
@@ -739,12 +742,118 @@
     }
 
     var noteForm = document.querySelector("[data-pf-note-form]");
+    var inqListEl = document.querySelector("[data-pf-inquiries-list]");
+    var inqRefreshBtn = document.querySelector("[data-pf-inq-refresh]");
+
+    function renderInquiries(items, unauth) {
+      if (!inqListEl) return;
+      if (unauth) {
+        inqListEl.innerHTML = '<p class="pf-inq-empty">Sign in with your Sketchify account (<a href="login.jsp">go to Sign in</a>) to view replies from the studio team.</p>';
+        return;
+      }
+      if (!items || !items.length) {
+        inqListEl.innerHTML = '<p class="pf-inq-empty">You haven’t sent any studio notes yet. Write to us above whenever you need supply advice or help with a parcel.</p>';
+        return;
+      }
+      var statusMap = { OPEN: "Open", REPLIED: "Replied", CLOSED: "Closed" };
+      inqListEl.innerHTML = items.map(function (it) {
+        var dt = it.created_at ? new Date(it.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+        var repDt = it.replied_at ? new Date(it.replied_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+        var replyHtml = it.reply_text
+          ? '<div class="pf-inq-reply">' +
+              '<div class="pf-inq-reply-head"><strong>' + esc(it.replied_by || "Sketchify Studio") + '</strong><span>' + esc(repDt) + '</span></div>' +
+              '<p>' + esc(it.reply_text) + '</p>' +
+            '</div>'
+          : "";
+        return (
+          '<article class="pf-inq-card">' +
+            '<div class="pf-inq-top">' +
+              '<div>' +
+                '<h3 class="pf-inq-subject">' + esc(it.subject) + '</h3>' +
+                '<span class="pf-inq-date">' + esc(dt) + '</span>' +
+              '</div>' +
+              '<span class="pf-inq-status pf-inq-status--' + esc(it.status) + '">' + esc(statusMap[it.status] || it.status) + '</span>' +
+            '</div>' +
+            '<p class="pf-inq-msg">' + esc(it.message) + '</p>' +
+            replyHtml +
+          '</article>'
+        );
+      }).join("");
+    }
+
+    function loadInquiries() {
+      if (!inqListEl) return;
+      fetch(API_BASE + "/api/customer/inquiries", { credentials: "include", cache: "no-store" })
+        .then(function (r) {
+          if (r.status === 401) {
+            renderInquiries([], true);
+            return null;
+          }
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data) return;
+          if (data.ok) renderInquiries(data.items || [], false);
+        })
+        .catch(function () {});
+    }
+
+    if (inqRefreshBtn) inqRefreshBtn.addEventListener("click", loadInquiries);
+
     if (noteForm) {
       noteForm.addEventListener("submit", function (e) {
         e.preventDefault();
         if (!noteForm.reportValidity()) return;
-        noteForm.reset();
-        if (window.SketchifyToast) window.SketchifyToast("Studio note logged — thank you for writing.");
+        var topic = noteForm.elements["topic"].value;
+        var customSubj = (noteForm.elements["subject"] ? noteForm.elements["subject"].value : "").trim();
+        var subject = customSubj || topic;
+        var message = noteForm.elements["message"].value.trim();
+        var tagMap = {
+          "Supply pairing advice": "STUDIO",
+          "Order support": "ORDER_HELP",
+          "Request a stationery item": "RESTOCK",
+          "Bulk or gift boxes": "GIFTING"
+        };
+        var categoryTag = tagMap[topic] || "STUDIO";
+
+        fetch(API_BASE + "/api/customer/inquiries", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subject: subject, category_tag: categoryTag, message: message })
+        })
+          .then(function (r) {
+            if (r.status === 401) {
+              return fetch(API_BASE + "/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  sender_name: profile.name || "Customer",
+                  sender_email: profile.email || "guest@sketchify.local",
+                  subject: subject,
+                  category_tag: categoryTag,
+                  message: message
+                })
+              }).then(function (pr) { return pr.json().then(function (pd) { return { guest: true, data: pd }; }); });
+            }
+            return r.json().then(function (d) { return { guest: false, data: d }; });
+          })
+          .then(function (res) {
+            if (!res || !res.data || !res.data.ok) {
+              if (window.SketchifyToast) window.SketchifyToast((res && res.data && res.data.message) || "Could not send note.");
+              return;
+            }
+            noteForm.reset();
+            if (!res.guest && Array.isArray(res.data.items)) {
+              renderInquiries(res.data.items, false);
+            } else {
+              loadInquiries();
+            }
+            if (window.SketchifyToast) window.SketchifyToast("Studio note sent — replies will appear right below.");
+          })
+          .catch(function () {
+            if (window.SketchifyToast) window.SketchifyToast("Network error while sending note.");
+          });
       });
     }
 
@@ -756,6 +865,7 @@
     renderOrders();
     renderAddresses();
     renderPassport();
+    loadInquiries();
   }
 
   if (document.readyState === "loading") {

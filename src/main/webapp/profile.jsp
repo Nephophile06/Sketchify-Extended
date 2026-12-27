@@ -576,7 +576,7 @@
 
               <form data-pf-note-form novalidate>
                 <div class="pf-form-grid">
-                  <div class="pf-field pf-field--full">
+                  <div class="pf-field">
                     <label for="pf-note-topic">Topic</label>
                     <select id="pf-note-topic" name="topic">
                       <option value="Supply pairing advice">Supply pairing advice</option>
@@ -584,6 +584,10 @@
                       <option value="Request a stationery item">Request a stationery item</option>
                       <option value="Bulk or gift boxes">Bulk or gift boxes</option>
                     </select>
+                  </div>
+                  <div class="pf-field">
+                    <label for="pf-note-subject">Subject</label>
+                    <input id="pf-note-subject" name="subject" type="text" maxlength="160" placeholder="Short summary (optional)">
                   </div>
                   <div class="pf-field pf-field--full">
                     <label for="pf-note-msg">Your message</label>
@@ -594,6 +598,17 @@
                   <button class="pf-btn-accent" type="submit">Send studio note</button>
                 </div>
               </form>
+            </div>
+
+            <div class="pf-card">
+              <div class="pf-card-head">
+                <div>
+                  <h2>Your studio replies</h2>
+                  <p class="pf-card-sub" data-pf-inq-sub>Replies from the Sketchify team appear right here.</p>
+                </div>
+                <button class="pf-btn-soft" type="button" data-pf-inq-refresh>Refresh</button>
+              </div>
+              <div class="pf-inq-list" data-pf-inquiries-list></div>
             </div>
           </section>
         </div>

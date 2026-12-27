@@ -1345,6 +1345,126 @@
   color: var(--rose-deep);
 }
 
+/* Studio Support Replies */
+.pf-inq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pf-inq-card {
+  padding: 18px 20px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pf-inq-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pf-inq-subject {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--plum-deep);
+}
+
+.pf-inq-date {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--muted-light);
+}
+
+.pf-inq-status {
+  padding: 3px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pf-inq-status--OPEN {
+  background: rgba(142, 59, 92, 0.12);
+  color: #7a294a;
+}
+
+.pf-inq-status--REPLIED {
+  background: rgba(61, 107, 82, 0.13);
+  color: #285742;
+}
+
+.pf-inq-status--CLOSED {
+  background: rgba(80, 74, 82, 0.11);
+  color: #554e57;
+}
+
+.pf-inq-msg {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.66;
+  color: var(--charcoal);
+  white-space: pre-wrap;
+}
+
+.pf-inq-reply {
+  padding: 13px 16px;
+  border-radius: 7px;
+  border: 1px solid rgba(87, 118, 103, 0.25);
+  background: var(--pf-tint-2);
+}
+
+.pf-inq-reply-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pf-accent-deep);
+}
+
+.pf-inq-reply-head span {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.pf-inq-reply p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.pf-inq-empty {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.pf-inq-empty a {
+  color: var(--pf-accent-deep);
+  font-weight: 600;
+}
+
 @media (max-width: 1020px) {
   .pf-banner {
     grid-template-columns: 1fr;
