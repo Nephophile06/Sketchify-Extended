@@ -232,6 +232,13 @@
             </svg>
             <span>Add Studio FAQ</span>
           </button>
+
+          <button type="button" class="prod-primary-btn" data-open-add-feedback hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>Log Inquiry</span>
+          </button>
         </div>
 
         <!-- ==================== MAIN OVERVIEW PANEL ==================== -->
@@ -1389,6 +1396,164 @@
           </div>
         </section>
 
+        <!-- ==================== FEEDBACK INBOX · SPACIOUS 2-PANE MAILROOM ==================== -->
+        <section class="fb-panel" data-view-panel="feedback" hidden>
+          <div class="dash-card fb-mailroom">
+            <!-- Top Filter Bar -->
+            <header class="fb-top-bar">
+              <div class="fb-folder-tabs" role="tablist" aria-label="Mailbox folders">
+                <button type="button" role="tab" class="fb-tab-btn is-active" data-fb-folder="all" aria-selected="true">
+                  All <em data-fb-cnt="all">0</em>
+                </button>
+                <button type="button" role="tab" class="fb-tab-btn" data-fb-folder="OPEN" aria-selected="false">
+                  Open <em data-fb-cnt="OPEN">0</em>
+                </button>
+                <button type="button" role="tab" class="fb-tab-btn" data-fb-folder="REPLIED" aria-selected="false">
+                  Replied <em data-fb-cnt="REPLIED">0</em>
+                </button>
+                <button type="button" role="tab" class="fb-tab-btn" data-fb-folder="STARRED" aria-selected="false">
+                  Starred <em data-fb-cnt="STARRED">0</em>
+                </button>
+                <button type="button" role="tab" class="fb-tab-btn" data-fb-folder="CLOSED" aria-selected="false">
+                  Closed <em data-fb-cnt="CLOSED">0</em>
+                </button>
+              </div>
+
+              <div class="fb-top-controls">
+                <select class="prod-select fb-filter-select" data-fb-topic-select aria-label="Filter by topic">
+                  <option value="all">All Topics</option>
+                  <option value="GIFTING">Custom Gifting</option>
+                  <option value="RESTOCK">Product &amp; Restock</option>
+                  <option value="ORDER_HELP">Order Care</option>
+                  <option value="STUDIO">Studio &amp; Collab</option>
+                </select>
+
+                <div class="fb-search-wrap">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+                    <path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                  </svg>
+                  <input type="search" class="fb-search-input" data-fb-search placeholder="Search letters…">
+                </div>
+
+                <select class="prod-select fb-filter-select" data-fb-sort aria-label="Sort correspondence">
+                  <option value="priority">Open first</option>
+                  <option value="newest">Newest</option>
+                  <option value="starred">Starred</option>
+                </select>
+              </div>
+            </header>
+
+            <!-- Spacious 2-Pane Split -->
+            <div class="fb-split-body">
+              <!-- Left Pane: Correspondence List -->
+              <aside class="fb-list-pane" aria-label="Correspondence threads">
+                <div class="fb-thread-list" data-fb-thread-list></div>
+                <div class="fb-list-empty" data-fb-list-empty hidden>
+                  <p>No matching letters here.</p>
+                  <button type="button" class="pill-btn is-active" data-fb-reset>Reset filters</button>
+                </div>
+              </aside>
+
+              <!-- Right Pane: Letter Reader & Smart Reply Dock -->
+              <div class="fb-reader-pane">
+                <div class="fb-reader-empty" data-fb-reader-empty hidden>
+                  <h3>Select a letter</h3>
+                  <p>Choose any thread from the list to read or reply from Sketchify Studio.</p>
+                </div>
+
+                <div class="fb-reader-main" data-fb-reader-main hidden>
+                  <div class="fb-reader-bar">
+                    <div class="fb-reader-bar-left">
+                      <span class="fb-topic-chip" data-fb-topic-pill>Studio</span>
+                      <span class="fb-status-pill" data-fb-detail-badge>Open</span>
+                    </div>
+
+                    <div class="fb-reader-bar-right">
+                      <button type="button" class="fb-note-toggle" data-fb-toggle-note>+ Desk Note</button>
+                      <button type="button" class="fb-star-btn" data-fb-detail-star aria-label="Toggle star" aria-pressed="false">☆</button>
+                      <select class="prod-select fb-compact-select" data-fb-detail-status aria-label="Change status">
+                        <option value="OPEN">Open</option>
+                        <option value="REPLIED">Replied</option>
+                        <option value="CLOSED">Closed</option>
+                      </select>
+                      <button type="button" class="fb-delete-link" data-fb-detail-delete>Delete</button>
+                    </div>
+                  </div>
+
+                  <div class="fb-reader-scroll">
+                    <h2 class="fb-letter-subject" data-fb-detail-subject>Subject</h2>
+
+                    <div class="fb-passport-row">
+                      <span class="fb-avatar" data-fb-avatar>M</span>
+                      <div class="fb-passport-meta">
+                        <strong data-fb-sender-name>Sender</strong>
+                        <span class="fb-member-pill" data-fb-member-pill hidden>Member</span>
+                        <span class="fb-passport-sep">&middot;</span>
+                        <a href="#" class="fb-passport-email-link" data-fb-sender-email-link>email@example.com</a>
+                      </div>
+                      <time class="fb-received-at" data-fb-received-at>—</time>
+                    </div>
+
+                    <div class="fb-memo-row" data-fb-memo-row hidden>
+                      <span class="fb-memo-label">Note</span>
+                      <input type="text" class="fb-memo-input" data-fb-note-input maxlength="600"
+                        placeholder="Private team note (stock reserved, courier window, discount)…">
+                      <button type="button" class="fb-memo-btn" data-fb-save-note>Save</button>
+                    </div>
+
+                    <article class="fb-letter-sheet" data-fb-message-body></article>
+
+                    <div class="fb-sent-block" data-fb-sent-block hidden>
+                      <div class="fb-sent-head">
+                        <strong>Studio Reply</strong>
+                        <span data-fb-sent-meta>—</span>
+                      </div>
+                      <p data-fb-sent-body></p>
+                    </div>
+                  </div>
+
+                  <!-- Smart Bottom Reply Dock -->
+                  <div class="fb-reply-dock">
+                    <div class="fb-dock-compact" data-fb-dock-compact hidden>
+                      <div class="fb-dock-compact-left">
+                        <span class="fb-replied-note">Reply recorded</span>
+                        <a class="fb-mailto-link" href="#" data-fb-mailto-compact>Open in Mail App &rarr;</a>
+                      </div>
+                      <div class="fb-dock-actions">
+                        <button type="button" class="pill-btn" data-fb-close-compact>Mark Closed</button>
+                        <button type="button" class="prod-primary-btn" data-fb-edit-reply>Edit Reply</button>
+                      </div>
+                    </div>
+
+                    <div class="fb-dock-editor" data-fb-dock-editor>
+                      <textarea class="fb-reply-textarea" data-fb-reply-input rows="2" maxlength="2000"
+                        placeholder="Write a warm, helpful reply from Sketchify Studio…"></textarea>
+                      <div class="fb-dock-foot">
+                        <div class="fb-dock-left-tools">
+                          <select class="prod-select fb-compact-select fb-tpl-select" data-fb-template aria-label="Insert studio reply template">
+                            <option value="">Insert template…</option>
+                            <option value="gifting">Custom Gift Wrapping</option>
+                            <option value="restock">Restock Update</option>
+                            <option value="delivery">Delivery Window</option>
+                            <option value="workshop">Workshop &amp; Bulk Kits</option>
+                          </select>
+                          <a class="fb-mailto-link" href="#" data-fb-mailto>Open in Mail App &rarr;</a>
+                        </div>
+                        <div class="fb-dock-actions">
+                          <button type="button" class="fb-cancel-link" data-fb-cancel-reply hidden>Cancel</button>
+                          <button type="button" class="pill-btn" data-fb-close-thread>Mark Closed</button>
+                          <button type="button" class="prod-primary-btn" data-fb-send-reply>Send Studio Reply</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- ==================== SIDEBAR MODULE PREVIEW PANEL ==================== -->
         <section class="dash-card module-preview" data-view-panel="module-preview" hidden>
           <p class="panel-eyebrow" data-preview-eyebrow>Studio Module</p>
@@ -1813,6 +1978,85 @@
         <div class="cust-drawer-foot-right">
           <button type="button" class="pill-btn" data-rq-faq-close>Cancel</button>
           <button type="submit" form="rq-faq-form" class="prod-primary-btn" data-rq-faq-save>Publish FAQ</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== LOG STUDIO INQUIRY SLIDE-OVER DRAWER ==================== -->
+  <div class="prod-drawer-backdrop" data-fb-drawer hidden>
+    <aside class="prod-drawer-panel cust-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="fb-drawer-title">
+      <div class="prod-drawer-head">
+        <div>
+          <p class="panel-eyebrow">Correspondence Desk</p>
+          <h2 id="fb-drawer-title">Log Studio Inquiry</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-fb-drawer-close aria-label="Close inquiry drawer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="cust-drawer-scroll">
+        <form id="fb-form" class="prod-form cust-form" data-fb-form novalidate>
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Sender Name *</span>
+              <input type="text" class="drawer-input" name="sender_name" maxlength="120" placeholder="e.g., Tasfia Noor" required>
+            </label>
+            <label class="drawer-field">
+              <span>Sender Email *</span>
+              <input type="email" class="drawer-input" name="sender_email" maxlength="160" placeholder="name@example.com" required>
+            </label>
+          </div>
+
+          <label class="drawer-field">
+            <span>Subject *</span>
+            <input type="text" class="drawer-input" name="subject" maxlength="180" placeholder="e.g., Bulk sketchbooks for college exhibition" required>
+          </label>
+
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Topic</span>
+              <select class="drawer-input" name="category_tag">
+                <option value="GIFTING">Custom Gifting</option>
+                <option value="RESTOCK">Product &amp; Restock</option>
+                <option value="ORDER_HELP">Order Care</option>
+                <option value="STUDIO" selected>Studio &amp; Collab</option>
+              </select>
+            </label>
+            <label class="drawer-field">
+              <span>Priority</span>
+              <select class="drawer-input" name="is_starred">
+                <option value="0">Normal</option>
+                <option value="1">Starred / Follow-up</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="drawer-field">
+            <span>Customer Message *</span>
+            <textarea class="drawer-input drawer-textarea" name="message" rows="4" maxlength="2000"
+              placeholder="Paste the customer note from phone, Instagram DM, or walk-in desk…" required></textarea>
+          </label>
+
+          <label class="drawer-field">
+            <span>Internal Desk Note (optional)</span>
+            <input type="text" class="drawer-input" name="internal_note" maxlength="600"
+              placeholder="Private note for the team…">
+          </label>
+
+          <p class="drawer-alert" data-fb-alert role="alert" hidden></p>
+        </form>
+      </div>
+
+      <div class="prod-drawer-foot cust-drawer-foot">
+        <span></span>
+        <div class="cust-drawer-foot-right">
+          <button type="button" class="pill-btn" data-fb-drawer-close>Cancel</button>
+          <button type="submit" form="fb-form" class="prod-primary-btn" data-fb-save>Log Inquiry</button>
         </div>
       </div>
     </aside>

@@ -247,6 +247,94 @@ async function handleCustomerApi(req, res, parsedUrl, sendJson, readJsonBody) {
     return true;
   }
 
+  // 4c. GET / POST /api/customer/inquiries (Studio support & replies)
+  if (pathname === '/api/customer/inquiries') {
+    const sess = getCustomerSession(req);
+    if (!sess) {
+      sendJson(res, 401, { ok: false, authenticated: false, message: 'Sign in required.' });
+      return true;
+    }
+
+    async function loadUserInquiries() {
+      const r = await db.query(
+        `SELECT feedback_id, subject, message, status, category_tag,
+                reply_text, replied_by, replied_at, created_at
+         FROM contact_feedback
+         WHERE user_id = :userId OR LOWER(sender_email) = LOWER(:email)
+         ORDER BY created_at DESC, feedback_id DESC
+         FETCH NEXT 50 ROWS ONLY`,
+        { userId: sess.uid, email: sess.email }
+      );
+      return r.rows.map((row) => ({
+        feedback_id: Number(row.FEEDBACK_ID),
+        subject: row.SUBJECT || 'Studio inquiry',
+        message: row.MESSAGE || '',
+        status: String(row.STATUS || 'OPEN').toUpperCase(),
+        category_tag: String(row.CATEGORY_TAG || 'STUDIO').toUpperCase(),
+        reply_text: row.REPLY_TEXT || '',
+        replied_by: row.REPLIED_BY || '',
+        replied_at: row.REPLIED_AT ? new Date(row.REPLIED_AT).toISOString() : null,
+        created_at: row.CREATED_AT ? new Date(row.CREATED_AT).toISOString() : null,
+      }));
+    }
+
+    if (method === 'GET') {
+      try {
+        const items = await loadUserInquiries();
+        sendJson(res, 200, { ok: true, items });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to load studio replies.' });
+      }
+      return true;
+    }
+
+    if (method === 'POST') {
+      let body;
+      try { body = await readJsonBody(req, 16384); } catch (_) {
+        sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+        return true;
+      }
+      const subject = String(body.subject || body.topic || '').trim().slice(0, 180) || 'Studio inquiry';
+      const message = String(body.message || '').trim().slice(0, 2000);
+      if (message.length < 4) {
+        sendJson(res, 400, { ok: false, message: 'Please write a short message first.' });
+        return true;
+      }
+      const validTopics = ['GIFTING', 'RESTOCK', 'ORDER_HELP', 'STUDIO'];
+      const rawTag = String(body.category_tag || '').trim().toUpperCase();
+      let categoryTag = validTopics.includes(rawTag) ? rawTag : '';
+      if (!categoryTag) {
+        const hay = `${subject} ${message}`;
+        if (/gift|wrap|ribbon|birthday/i.test(hay)) categoryTag = 'GIFTING';
+        else if (/order|deliver|parcel|dispatch|address/i.test(hay)) categoryTag = 'ORDER_HELP';
+        else if (/stock|restock|available|back in|item|supply/i.test(hay)) categoryTag = 'RESTOCK';
+        else categoryTag = 'STUDIO';
+      }
+      try {
+        const ins = await db.query(
+          `INSERT INTO contact_feedback (user_id, sender_name, sender_email, subject, message, category_tag, status)
+           VALUES (:userId, :senderName, :senderEmail, :subject, :message, :categoryTag, 'OPEN')
+           RETURNING feedback_id INTO :fid`,
+          {
+            userId: sess.uid,
+            senderName: String(sess.name || 'Member').slice(0, 120),
+            senderEmail: String(sess.email || '').toLowerCase().slice(0, 160),
+            subject,
+            message,
+            categoryTag,
+            fid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+          },
+          { autoCommit: true }
+        );
+        const items = await loadUserInquiries();
+        sendJson(res, 201, { ok: true, feedback_id: ins.outBinds.fid[0], items });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Could not send studio note.' });
+      }
+      return true;
+    }
+  }
+
   // 4c. POST /api/customer/addresses & DELETE /api/customer/addresses/:id
   if (pathname === '/api/customer/addresses' || pathname.startsWith('/api/customer/addresses/')) {
     const sess = getCustomerSession(req);

@@ -31,6 +31,7 @@
   const couponsPanel = document.querySelector('[data-view-panel="coupons"]');
   const journalPanel = document.querySelector('[data-view-panel="journal"]');
   const reviewsPanel = document.querySelector('[data-view-panel="reviews"]');
+  const feedbackPanel = document.querySelector('[data-view-panel="feedback"]');
   const previewPanel = document.querySelector('[data-view-panel="module-preview"]');
   const backOverviewBtn = document.querySelector('[data-back-overview]');
   const addProductBtn = document.querySelector('[data-open-add-product]');
@@ -40,6 +41,7 @@
   const addCouponBtn = document.querySelector('[data-open-add-coupon]');
   const addJournalBtn = document.querySelector('[data-open-add-journal]');
   const addFaqBtn = document.querySelector('[data-open-add-faq]');
+  const addFeedbackBtn = document.querySelector('[data-open-add-feedback]');
 
   const jnSummaryLine = document.querySelector('[data-jn-summary-line]');
   const jnTopicTabs = document.querySelector('[data-jn-topic-tabs]');
@@ -704,12 +706,14 @@
         (prodDrawer && !prodDrawer.hidden) ||
         (custDrawer && !custDrawer.hidden) ||
         (cpnDrawer && !cpnDrawer.hidden) ||
-        (rqFaqDrawer && !rqFaqDrawer.hidden);
+        (rqFaqDrawer && !rqFaqDrawer.hidden) ||
+        (fbDrawer && !fbDrawer.hidden);
       closeModal();
       closeProductDrawer();
       closeCustomerDrawer();
       closeCouponDrawer();
       closeRqFaqDrawer();
+      closeFbDrawer();
       if (!anyOverlay && custState.selectedId && state.activeNav === 'customers') {
         custState.selectedId = null;
         renderCustomersView();
@@ -1059,6 +1063,7 @@
     if (couponsPanel) couponsPanel.hidden = key !== 'coupons';
     if (journalPanel) journalPanel.hidden = key !== 'journal';
     if (reviewsPanel) reviewsPanel.hidden = key !== 'reviews';
+    if (feedbackPanel) feedbackPanel.hidden = key !== 'feedback';
     if (addProductBtn) addProductBtn.hidden = key !== 'products';
     if (addBundleBtn) addBundleBtn.hidden = key !== 'bundles';
     if (refreshOrdersBtn) refreshOrdersBtn.hidden = key !== 'orders';
@@ -1066,6 +1071,7 @@
     if (addCouponBtn) addCouponBtn.hidden = key !== 'coupons';
     if (addJournalBtn) addJournalBtn.hidden = key !== 'journal';
     if (addFaqBtn) addFaqBtn.hidden = key !== 'reviews';
+    if (addFeedbackBtn) addFeedbackBtn.hidden = key !== 'feedback';
 
     if (key === 'overview') {
       if (previewPanel) previewPanel.hidden = true;
@@ -1127,6 +1133,14 @@
       if (rangeGroup) rangeGroup.hidden = true;
       if (pageHeading) pageHeading.textContent = 'Reviews & Q&A';
       loadAdminReviewsQna();
+      return;
+    }
+
+    if (key === 'feedback') {
+      if (previewPanel) previewPanel.hidden = true;
+      if (rangeGroup) rangeGroup.hidden = true;
+      if (pageHeading) pageHeading.textContent = 'Feedback Inbox';
+      loadAdminFeedback();
       return;
     }
 
@@ -5357,6 +5371,565 @@
       if (rqFaqSave) {
         rqFaqSave.disabled = false;
         rqFaqSave.textContent = 'Publish FAQ';
+      }
+    }
+  });
+
+  // ---------- Feedback Inbox · Spacious 2-Pane Mailroom ----------
+  const fbTopicSelect = document.querySelector('[data-fb-topic-select]');
+  const fbSearchInput = document.querySelector('[data-fb-search]');
+  const fbSortSelect = document.querySelector('[data-fb-sort]');
+  const fbThreadList = document.querySelector('[data-fb-thread-list]');
+  const fbListEmpty = document.querySelector('[data-fb-list-empty]');
+  const fbResetBtn = document.querySelector('[data-fb-reset]');
+  const fbReaderEmpty = document.querySelector('[data-fb-reader-empty]');
+  const fbReaderMain = document.querySelector('[data-fb-reader-main]');
+  const fbTopicPill = document.querySelector('[data-fb-topic-pill]');
+  const fbDetailBadge = document.querySelector('[data-fb-detail-badge]');
+  const fbToggleNoteBtn = document.querySelector('[data-fb-toggle-note]');
+  const fbDetailStar = document.querySelector('[data-fb-detail-star]');
+  const fbDetailStatus = document.querySelector('[data-fb-detail-status]');
+  const fbDetailDelete = document.querySelector('[data-fb-detail-delete]');
+  const fbDetailSubject = document.querySelector('[data-fb-detail-subject]');
+  const fbAvatar = document.querySelector('[data-fb-avatar]');
+  const fbSenderName = document.querySelector('[data-fb-sender-name]');
+  const fbSenderEmailLink = document.querySelector('[data-fb-sender-email-link]');
+  const fbMemberPill = document.querySelector('[data-fb-member-pill]');
+  const fbReceivedAt = document.querySelector('[data-fb-received-at]');
+  const fbMemoRow = document.querySelector('[data-fb-memo-row]');
+  const fbNoteInput = document.querySelector('[data-fb-note-input]');
+  const fbSaveNoteBtn = document.querySelector('[data-fb-save-note]');
+  const fbMessageBody = document.querySelector('[data-fb-message-body]');
+  const fbSentBlock = document.querySelector('[data-fb-sent-block]');
+  const fbSentMeta = document.querySelector('[data-fb-sent-meta]');
+  const fbSentBody = document.querySelector('[data-fb-sent-body]');
+  const fbDockCompact = document.querySelector('[data-fb-dock-compact]');
+  const fbMailtoCompact = document.querySelector('[data-fb-mailto-compact]');
+  const fbCloseCompactBtn = document.querySelector('[data-fb-close-compact]');
+  const fbEditReplyBtn = document.querySelector('[data-fb-edit-reply]');
+  const fbDockEditor = document.querySelector('[data-fb-dock-editor]');
+  const fbTemplateSel = document.querySelector('[data-fb-template]');
+  const fbReplyInput = document.querySelector('[data-fb-reply-input]');
+  const fbMailtoLink = document.querySelector('[data-fb-mailto]');
+  const fbCancelReplyBtn = document.querySelector('[data-fb-cancel-reply]');
+  const fbCloseThreadBtn = document.querySelector('[data-fb-close-thread]');
+  const fbSendReplyBtn = document.querySelector('[data-fb-send-reply]');
+  const fbDrawer = document.querySelector('[data-fb-drawer]');
+  const fbForm = document.querySelector('[data-fb-form]');
+  const fbAlert = document.querySelector('[data-fb-alert]');
+  const fbSaveBtn = document.querySelector('[data-fb-save]');
+
+  const FB_TOPIC_LABELS = {
+    GIFTING: 'Custom Gifting',
+    RESTOCK: 'Product & Restock',
+    ORDER_HELP: 'Order Care',
+    STUDIO: 'Studio & Collab',
+  };
+
+  const FB_STATUS_LABELS = {
+    OPEN: 'Open',
+    REPLIED: 'Replied',
+    CLOSED: 'Closed',
+  };
+
+  const FB_TEMPLATES = {
+    gifting: 'Thank you for reaching out! We would love to put together a hand-wrapped gift parcel for you. Share your preferred palette or budget and a short note—we will omit prices on the packing slip and tuck in a handwritten studio card.',
+    restock: 'Thanks so much for checking in! We have noted this piece on our upcoming restock list and will share availability as soon as the fresh shipment arrives at our Dhaka desk.',
+    delivery: 'Our Dhaka studio courier dispatches within 1–2 business days (Tk. 70, complimentary on orders Tk. 1,600+). Leave your preferred delivery window in the parcel note at checkout and we will coordinate with the rider.',
+    workshop: 'We love partnering with campus clubs and small studios! We can curate matched beginner bundles with group pricing and single-point Dhaka delivery. Reply with your attendee count and date so we can reserve stock.',
+  };
+
+  const fbState = {
+    items: [],
+    summary: { total: 0, open: 0, replied: 0, closed: 0, starred: 0, handledPct: 100, byTopic: {} },
+    folder: 'all',
+    topic: 'all',
+    sort: 'priority',
+    search: '',
+    selectedId: null,
+    editingReply: false,
+    noteOpen: false,
+  };
+
+  function fbShortDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  }
+
+  function fbFullDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function showFbAlert(msg) {
+    if (!fbAlert) return;
+    fbAlert.textContent = msg || '';
+    fbAlert.hidden = !msg;
+  }
+
+  function openFbDrawer() {
+    if (!fbDrawer || !fbForm) return;
+    fbForm.reset();
+    showFbAlert('');
+    fbDrawer.hidden = false;
+    setTimeout(() => fbForm.elements.sender_name?.focus(), 60);
+  }
+
+  function closeFbDrawer() {
+    if (fbDrawer) fbDrawer.hidden = true;
+  }
+
+  function getSelectedFbItem() {
+    return fbState.items.find((x) => x.feedback_id === fbState.selectedId) || null;
+  }
+
+  function updateFbMailto(item) {
+    if (!item) return;
+    const subj = encodeURIComponent(`Re: ${item.subject}`);
+    const body = encodeURIComponent(fbReplyInput?.value.trim() || item.reply_text || '');
+    const href = `mailto:${encodeURIComponent(item.sender_email)}?subject=${subj}${body ? `&body=${body}` : ''}`;
+    if (fbMailtoLink) fbMailtoLink.href = href;
+    if (fbMailtoCompact) fbMailtoCompact.href = href;
+  }
+
+  function syncFbFolderTabs() {
+    document.querySelectorAll('[data-fb-folder]').forEach((b) => {
+      const on = b.dataset.fbFolder === fbState.folder;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+  }
+
+  function getFilteredFbItems() {
+    const q = fbState.search.trim().toLowerCase();
+    const list = fbState.items.filter((it) => {
+      if (fbState.folder === 'STARRED' && it.is_starred !== 1) return false;
+      if (['OPEN', 'REPLIED', 'CLOSED'].includes(fbState.folder) && it.status !== fbState.folder) return false;
+      if (fbState.topic !== 'all' && it.category_tag !== fbState.topic) return false;
+      if (q) {
+        const hay = `${it.sender_name} ${it.sender_email} ${it.subject} ${it.message} ${it.internal_note}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const rankStatus = { OPEN: 0, REPLIED: 1, CLOSED: 2 };
+    list.sort((a, b) => {
+      const tsA = new Date(a.created_at || 0).getTime();
+      const tsB = new Date(b.created_at || 0).getTime();
+      if (fbState.sort === 'newest') return tsB - tsA;
+      if (fbState.sort === 'starred') return (b.is_starred - a.is_starred) || (tsB - tsA);
+      return (rankStatus[a.status] - rankStatus[b.status]) || (b.is_starred - a.is_starred) || (tsB - tsA);
+    });
+    return list;
+  }
+
+  function applyFeedbackPayload(data) {
+    if (!data) return;
+    fbState.items = Array.isArray(data.items) ? data.items : [];
+    const s = data.summary || {};
+    fbState.summary = {
+      total: Number(s.total || 0),
+      open: Number(s.open || 0),
+      replied: Number(s.replied || 0),
+      closed: Number(s.closed || 0),
+      starred: Number(s.starred || 0),
+      handledPct: Number(s.handledPct ?? 100),
+      byTopic: s.byTopic || {},
+    };
+
+    const setTxt = (sel, v) => {
+      const el = document.querySelector(sel);
+      if (el) el.textContent = String(v);
+    };
+    setTxt('[data-sb-feedback]', fbState.summary.open);
+    setTxt('[data-fb-cnt="all"]', fbState.summary.total);
+    setTxt('[data-fb-cnt="OPEN"]', fbState.summary.open);
+    setTxt('[data-fb-cnt="REPLIED"]', fbState.summary.replied);
+    setTxt('[data-fb-cnt="STARRED"]', fbState.summary.starred);
+    setTxt('[data-fb-cnt="CLOSED"]', fbState.summary.closed);
+
+    renderFeedbackMailroom();
+  }
+
+  function renderFeedbackMailroom() {
+    if (!fbThreadList || !fbListEmpty) return;
+    const list = getFilteredFbItems();
+
+    if (!list.some((x) => x.feedback_id === fbState.selectedId)) {
+      fbState.selectedId = list[0]?.feedback_id || null;
+      fbState.editingReply = false;
+      fbState.noteOpen = false;
+    }
+
+    if (!list.length) {
+      fbThreadList.innerHTML = '';
+      fbListEmpty.hidden = false;
+      renderFbReader(null);
+      return;
+    }
+    fbListEmpty.hidden = true;
+
+    fbThreadList.innerHTML = list
+      .map((it) => {
+        const selected = it.feedback_id === fbState.selectedId;
+        const topicLabel = FB_TOPIC_LABELS[it.category_tag] || it.category_tag;
+        return `<div class="fb-thread-item${selected ? ' is-selected' : ''}" role="button" tabindex="0" data-fb-row="${it.feedback_id}">
+          <div class="fb-row-top">
+            <span class="fb-sender-line">
+              ${it.status === 'OPEN' ? '<i class="fb-unread-dot" aria-hidden="true"></i>' : ''}
+              <span class="fb-row-sender">${esc(it.sender_name)}</span>
+            </span>
+            <span class="fb-row-date">${esc(fbShortDate(it.created_at))}</span>
+          </div>
+          <div class="fb-row-mid">
+            <span class="fb-row-subject">${esc(it.subject)}</span>
+            <button type="button" class="fb-row-star${it.is_starred ? ' is-on' : ''}" data-fb-row-star="${it.feedback_id}" aria-label="${it.is_starred ? 'Unstar' : 'Star'} thread">${it.is_starred ? '★' : '☆'}</button>
+          </div>
+          <span class="fb-row-preview">${esc(it.message)}</span>
+          <div class="fb-row-meta">
+            <span class="fb-topic-chip fb-topic-chip--${esc(it.category_tag)}">${esc(topicLabel)}</span>
+            <span class="fb-row-state">${esc(FB_STATUS_LABELS[it.status] || it.status)}</span>
+          </div>
+        </div>`;
+      })
+      .join('');
+
+    fbThreadList.querySelectorAll('[data-fb-row]').forEach((row) => {
+      const select = () => {
+        const nextId = Number(row.dataset.fbRow);
+        if (nextId !== fbState.selectedId) {
+          fbState.selectedId = nextId;
+          fbState.editingReply = false;
+          fbState.noteOpen = false;
+        }
+        renderFeedbackMailroom();
+      };
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('[data-fb-row-star]')) return;
+        select();
+      });
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          select();
+        }
+      });
+    });
+
+    fbThreadList.querySelectorAll('[data-fb-row-star]').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const fid = Number(btn.dataset.fbRowStar);
+        const it = fbState.items.find((x) => x.feedback_id === fid);
+        if (!it) return;
+        await patchFbThread(fid, { is_starred: it.is_starred ? 0 : 1 });
+      });
+    });
+
+    renderFbReader(getSelectedFbItem());
+  }
+
+  function renderFbReader(item) {
+    if (!fbReaderEmpty || !fbReaderMain) return;
+    if (!item) {
+      fbReaderEmpty.hidden = false;
+      fbReaderMain.hidden = true;
+      return;
+    }
+    fbReaderEmpty.hidden = true;
+    fbReaderMain.hidden = false;
+
+    if (fbTopicPill) {
+      fbTopicPill.textContent = FB_TOPIC_LABELS[item.category_tag] || item.category_tag;
+      fbTopicPill.className = `fb-topic-chip fb-topic-chip--${item.category_tag}`;
+    }
+    if (fbDetailStatus) fbDetailStatus.value = item.status;
+    if (fbDetailBadge) {
+      fbDetailBadge.textContent = FB_STATUS_LABELS[item.status] || item.status;
+      fbDetailBadge.className = `fb-status-pill fb-status-pill--${item.status}`;
+    }
+    if (fbDetailStar) {
+      fbDetailStar.textContent = item.is_starred ? '★' : '☆';
+      fbDetailStar.classList.toggle('is-on', item.is_starred === 1);
+      fbDetailStar.setAttribute('aria-pressed', String(item.is_starred === 1));
+    }
+    if (fbDetailSubject) fbDetailSubject.textContent = item.subject;
+    if (fbAvatar) fbAvatar.textContent = (item.sender_name || 'S').trim().charAt(0).toUpperCase();
+    if (fbSenderName) fbSenderName.textContent = item.sender_name;
+    if (fbSenderEmailLink) {
+      fbSenderEmailLink.textContent = item.sender_email;
+      fbSenderEmailLink.href = `mailto:${encodeURIComponent(item.sender_email)}`;
+    }
+    if (fbMemberPill) {
+      if (item.matched_user_id) {
+        fbMemberPill.textContent = item.member_skill ? `Member · ${item.member_skill}` : 'Member';
+        fbMemberPill.hidden = false;
+      } else {
+        fbMemberPill.hidden = true;
+      }
+    }
+    if (fbReceivedAt) fbReceivedAt.textContent = fbFullDate(item.created_at);
+    if (fbMessageBody) fbMessageBody.textContent = item.message;
+
+    const showMemo = Boolean(item.internal_note) || fbState.noteOpen;
+    if (fbMemoRow) fbMemoRow.hidden = !showMemo;
+    if (fbToggleNoteBtn) fbToggleNoteBtn.textContent = item.internal_note ? 'Desk Note' : '+ Desk Note';
+    if (fbNoteInput) fbNoteInput.value = item.internal_note || '';
+
+    if (fbSentBlock && fbSentMeta && fbSentBody) {
+      if (item.reply_text) {
+        fbSentBlock.hidden = false;
+        fbSentMeta.textContent = `${item.replied_by || 'Sketchify Studio'} · ${fbFullDate(item.replied_at)}`;
+        fbSentBody.textContent = item.reply_text;
+      } else {
+        fbSentBlock.hidden = true;
+      }
+    }
+
+    const showCompactDock = Boolean(item.reply_text) && !fbState.editingReply;
+    if (fbDockCompact) fbDockCompact.hidden = !showCompactDock;
+    if (fbDockEditor) fbDockEditor.hidden = showCompactDock;
+    if (fbCloseCompactBtn) fbCloseCompactBtn.hidden = item.status === 'CLOSED';
+    if (fbCloseThreadBtn) fbCloseThreadBtn.hidden = item.status === 'CLOSED';
+    if (fbCancelReplyBtn) fbCancelReplyBtn.hidden = !item.reply_text;
+
+    if (fbReplyInput) fbReplyInput.value = item.reply_text || '';
+    if (fbTemplateSel) fbTemplateSel.value = '';
+    if (fbSendReplyBtn) fbSendReplyBtn.textContent = item.reply_text ? 'Update Reply' : 'Send Studio Reply';
+    updateFbMailto(item);
+  }
+
+  async function patchFbThread(fid, body) {
+    try {
+      const res = await fetch(`/api/admin/feedback/${fid}`, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        applyFeedbackPayload(data);
+        loadOverviewSilently();
+      }
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function loadAdminFeedback() {
+    try {
+      const res = await fetch('/api/admin/feedback', { credentials: 'same-origin', cache: 'no-store' });
+      if (res.status === 401) {
+        window.location.replace('/login?reason=restricted');
+        return;
+      }
+      const data = await res.json();
+      if (res.ok && data.ok) applyFeedbackPayload(data);
+    } catch (_) {}
+  }
+
+  document.querySelectorAll('[data-fb-folder]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      fbState.folder = btn.dataset.fbFolder || 'all';
+      fbState.editingReply = false;
+      syncFbFolderTabs();
+      renderFeedbackMailroom();
+    });
+  });
+
+  fbTopicSelect?.addEventListener('change', () => {
+    fbState.topic = fbTopicSelect.value || 'all';
+    fbState.editingReply = false;
+    renderFeedbackMailroom();
+  });
+
+  fbSearchInput?.addEventListener('input', () => {
+    fbState.search = fbSearchInput.value;
+    renderFeedbackMailroom();
+  });
+
+  fbSortSelect?.addEventListener('change', () => {
+    fbState.sort = fbSortSelect.value;
+    renderFeedbackMailroom();
+  });
+
+  fbResetBtn?.addEventListener('click', () => {
+    fbState.folder = 'all';
+    fbState.topic = 'all';
+    fbState.search = '';
+    fbState.editingReply = false;
+    if (fbSearchInput) fbSearchInput.value = '';
+    if (fbTopicSelect) fbTopicSelect.value = 'all';
+    syncFbFolderTabs();
+    renderFeedbackMailroom();
+  });
+
+  fbToggleNoteBtn?.addEventListener('click', () => {
+    const it = getSelectedFbItem();
+    if (!it) return;
+    if (it.internal_note) {
+      fbNoteInput?.focus();
+      return;
+    }
+    fbState.noteOpen = !fbState.noteOpen;
+    renderFbReader(it);
+    if (fbState.noteOpen) fbNoteInput?.focus();
+  });
+
+  fbDetailStatus?.addEventListener('change', () => {
+    const it = getSelectedFbItem();
+    if (it) patchFbThread(it.feedback_id, { status: fbDetailStatus.value });
+  });
+
+  fbDetailStar?.addEventListener('click', () => {
+    const it = getSelectedFbItem();
+    if (it) patchFbThread(it.feedback_id, { is_starred: it.is_starred ? 0 : 1 });
+  });
+
+  fbDetailDelete?.addEventListener('click', async () => {
+    const it = getSelectedFbItem();
+    if (!it || !window.confirm('Delete this correspondence thread permanently?')) return;
+    const res = await fetch(`/api/admin/feedback/${it.feedback_id}`, { method: 'DELETE', credentials: 'same-origin' });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      fbState.selectedId = null;
+      fbState.editingReply = false;
+      fbState.noteOpen = false;
+      applyFeedbackPayload(data);
+      loadOverviewSilently();
+    }
+  });
+
+  fbSaveNoteBtn?.addEventListener('click', async () => {
+    const it = getSelectedFbItem();
+    if (!it) return;
+    fbSaveNoteBtn.disabled = true;
+    const val = (fbNoteInput?.value || '').trim();
+    await patchFbThread(it.feedback_id, { internal_note: val });
+    fbState.noteOpen = Boolean(val);
+    fbSaveNoteBtn.textContent = 'Saved';
+    fbSaveNoteBtn.disabled = false;
+    setTimeout(() => { fbSaveNoteBtn.textContent = 'Save'; }, 1200);
+  });
+
+  fbEditReplyBtn?.addEventListener('click', () => {
+    const it = getSelectedFbItem();
+    if (!it) return;
+    fbState.editingReply = true;
+    renderFbReader(it);
+    fbReplyInput?.focus();
+  });
+
+  fbCancelReplyBtn?.addEventListener('click', () => {
+    const it = getSelectedFbItem();
+    if (!it) return;
+    fbState.editingReply = false;
+    renderFbReader(it);
+  });
+
+  fbTemplateSel?.addEventListener('change', () => {
+    const tpl = FB_TEMPLATES[fbTemplateSel.value];
+    if (!tpl || !fbReplyInput) return;
+    fbReplyInput.value = tpl;
+    fbTemplateSel.value = '';
+    fbReplyInput.focus();
+    const it = getSelectedFbItem();
+    if (it) updateFbMailto(it);
+  });
+
+  fbReplyInput?.addEventListener('input', () => {
+    const it = getSelectedFbItem();
+    if (it) updateFbMailto(it);
+  });
+
+  fbCloseCompactBtn?.addEventListener('click', () => {
+    const it = getSelectedFbItem();
+    if (it) patchFbThread(it.feedback_id, { status: 'CLOSED' });
+  });
+
+  fbCloseThreadBtn?.addEventListener('click', () => {
+    const it = getSelectedFbItem();
+    if (it) patchFbThread(it.feedback_id, { status: 'CLOSED' });
+  });
+
+  fbSendReplyBtn?.addEventListener('click', async () => {
+    const it = getSelectedFbItem();
+    const replyText = (fbReplyInput?.value || '').trim();
+    if (!it || !replyText) {
+      fbReplyInput?.focus();
+      return;
+    }
+    fbSendReplyBtn.disabled = true;
+    fbSendReplyBtn.textContent = 'Sending…';
+    fbState.editingReply = false;
+    await patchFbThread(it.feedback_id, { reply_text: replyText });
+    fbSendReplyBtn.disabled = false;
+  });
+
+  addFeedbackBtn?.addEventListener('click', openFbDrawer);
+  document.querySelectorAll('[data-fb-drawer-close]').forEach((btn) => btn.addEventListener('click', closeFbDrawer));
+  fbDrawer?.addEventListener('click', (e) => {
+    if (e.target === fbDrawer) closeFbDrawer();
+  });
+
+  fbForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showFbAlert('');
+    const senderName = fbForm.elements.sender_name.value.trim();
+    const senderEmail = fbForm.elements.sender_email.value.trim();
+    const subject = fbForm.elements.subject.value.trim();
+    const message = fbForm.elements.message.value.trim();
+    if (!senderName || !senderEmail.includes('@') || !subject || !message) {
+      showFbAlert('Fill in sender name, valid email, subject, and message.');
+      return;
+    }
+    if (fbSaveBtn) {
+      fbSaveBtn.disabled = true;
+      fbSaveBtn.textContent = 'Saving…';
+    }
+    try {
+      const res = await fetch('/api/admin/feedback', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sender_name: senderName,
+          sender_email: senderEmail,
+          subject,
+          category_tag: fbForm.elements.category_tag.value,
+          is_starred: Number(fbForm.elements.is_starred.value),
+          message,
+          internal_note: fbForm.elements.internal_note.value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showFbAlert(data.message || 'Could not log inquiry.');
+        return;
+      }
+      fbState.selectedId = data.feedback_id;
+      fbState.folder = 'all';
+      fbState.topic = 'all';
+      fbState.editingReply = false;
+      fbState.noteOpen = false;
+      if (fbTopicSelect) fbTopicSelect.value = 'all';
+      syncFbFolderTabs();
+      closeFbDrawer();
+      applyFeedbackPayload(data);
+      loadOverviewSilently();
+    } catch (_) {
+      showFbAlert('Network error while logging inquiry.');
+    } finally {
+      if (fbSaveBtn) {
+        fbSaveBtn.disabled = false;
+        fbSaveBtn.textContent = 'Log Inquiry';
       }
     }
   });
