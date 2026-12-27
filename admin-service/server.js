@@ -27,7 +27,7 @@ const VIEWS_DIR = path.join(__dirname, 'views');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
 const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
+  '.jsp': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
@@ -74,11 +74,13 @@ function sendRedirect(res, location, extraHeaders = {}) {
 
 function sendView(res, fileName, extraHeaders = {}) {
   const filePath = path.join(VIEWS_DIR, fileName);
-  fs.readFile(filePath, (err, content) => {
+  fs.readFile(filePath, 'utf8', (err, raw) => {
     if (err) {
       sendJson(res, 500, { error: 'View unavailable' });
       return;
     }
+    const cleaned = raw.replace(/^\uFEFF?(?:<%@[\s\S]*?%>\r?\n?)*/, '');
+    const content = Buffer.from(cleaned, 'utf8');
     res.writeHead(200, {
       ...SECURITY_HEADERS,
       'Content-Type': 'text/html; charset=utf-8',
@@ -150,7 +152,7 @@ function getClientKey(req) {
 const PROTECTED_ALIASES = new Set([
   '/portal',
   '/portal/',
-  '/portal.html',
+  '/portal.jsp',
   '/dashboard',
   '/dashboard/',
   '/admin',
@@ -206,13 +208,17 @@ const server = http.createServer(async (req, res) => {
   }
 
   // 4. Admin login view
-  if (method === 'GET' && (pathname === '/login' || pathname === '/login/')) {
+  if (method === 'GET' && (pathname === '/login' || pathname === '/login/' || pathname === '/login.jsp')) {
     const { session } = getAuthenticatedSession(req);
     if (session) {
       sendRedirect(res, '/portal');
       return;
     }
-    sendView(res, 'login.html');
+    if (pathname !== '/login') {
+      sendRedirect(res, '/login');
+      return;
+    }
+    sendView(res, 'login.jsp');
     return;
   }
 
@@ -228,7 +234,7 @@ const server = http.createServer(async (req, res) => {
       sendRedirect(res, '/portal');
       return;
     }
-    sendView(res, 'portal.html');
+    sendView(res, 'portal.jsp');
     return;
   }
 
@@ -373,7 +379,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   // 11. Block any direct attempts to probe views or unknown paths
-  if (pathname.startsWith('/views/') || pathname.endsWith('.html')) {
+  if (pathname.startsWith('/views/') || pathname.endsWith('.jsp')) {
     sendRedirect(res, '/login?reason=restricted');
     return;
   }

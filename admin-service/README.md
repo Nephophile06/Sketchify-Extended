@@ -4,8 +4,8 @@ A standalone, zero-dependency Node.js microservice that gates access to the Sket
 
 ## How Direct URL Protection Works
 
-- Protected views (`views/portal.html`) live **outside** `public/` and outside `src/main/webapp/`, so they can never be opened directly as static files.
-- Requesting `/portal`, `/admin`, `/dashboard`, `/studio`, or `/views/portal.html` without an active server-side session cookie (`HttpOnly; SameSite=Strict`) immediately returns a `302` redirect to `/login?reason=restricted` (`Cache-Control: no-store`).
+- Protected views (`views/portal.jsp`) live **outside** `public/` and outside `src/main/webapp/`, so they can never be opened directly as static files.
+- Requesting `/portal`, `/admin`, `/dashboard`, `/studio`, or `/views/portal.jsp` without an active server-side session cookie (`HttpOnly; SameSite=Strict`) immediately returns a `302` redirect to `/login?reason=restricted` (`Cache-Control: no-store`).
 - Passwords are verified with salted `scrypt` hashes and constant-time comparison (`crypto.timingSafeEqual`), with per-IP rate limiting (5 attempts / 60s).
 
 ## Running the Service

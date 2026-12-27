@@ -9,7 +9,7 @@ const COLLECTION_HTML_PATH = path.resolve(
   'src',
   'main',
   'webapp',
-  'collection.html'
+  'collection.jsp'
 );
 
 const CATEGORY_META = {
@@ -186,7 +186,7 @@ function buildOverviewPayload() {
   const cat = loadLiveCatalogue();
   const prods = cat.products;
 
-  // Pick real products from collection.html for low-stock & top-sellers
+  // Pick real products from collection.jsp for low-stock & top-sellers
   const lowStockSeeds = [
     { q: 'Castle Arts Harmonious Colour Pencils', stockLeft: 2, threshold: 5 },
     { q: 'Lamy Safari Fountain Pen', stockLeft: 3, threshold: 6 },
