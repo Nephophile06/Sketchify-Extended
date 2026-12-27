@@ -1242,3 +1242,418 @@
                         <option value="Materials">Materials</option>
                         <option value="Tutorial">Tutorial</option>
                         <option value="Paper & Ink">Paper &amp; Ink</option>
+                        <option value="Studio Guide">Studio Guide</option>
+                      </select>
+                    </label>
+                    <label class="drawer-field">
+                      <span>Status</span>
+                      <select class="drawer-input" name="is_published">
+                        <option value="1">Published</option>
+                        <option value="0">Draft</option>
+                      </select>
+                    </label>
+                    <label class="drawer-field">
+                      <span>Read (min)</span>
+                      <input type="number" class="drawer-input" name="read_minutes" min="1" max="60" step="1"
+                        placeholder="Auto">
+                    </label>
+                    <div class="drawer-field">
+                      <span>Word Count</span>
+                      <div class="jn-word-pill" data-jn-word-count>0 words</div>
+                    </div>
+                  </div>
+
+                  <label class="drawer-field">
+                    <span>Excerpt / Deck</span>
+                    <textarea class="drawer-input drawer-textarea" name="excerpt" rows="2" maxlength="500"
+                      placeholder="One crisp line summarizing the essay or guide."></textarea>
+                  </label>
+
+                  <label class="drawer-field">
+                    <span>Article Body</span>
+                    <textarea class="drawer-input drawer-textarea jn-body-input" name="body_text" rows="10"
+                      placeholder="Separate paragraphs with a blank line. Prefix headings with ## and bullets with - ."></textarea>
+                  </label>
+
+                  <p class="drawer-alert" data-jn-alert role="alert" hidden></p>
+
+                  <div class="jn-editor-foot">
+                    <button type="button" class="row-act-btn row-act-btn--danger" data-jn-delete hidden>Delete Article</button>
+                    <div class="cust-drawer-foot-right">
+                      <button type="button" class="pill-btn" data-jn-cancel>Discard</button>
+                      <button type="submit" class="prod-primary-btn" data-jn-save>Save Changes</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SIDEBAR MODULE PREVIEW PANEL ==================== -->
+        <section class="dash-card module-preview" data-view-panel="module-preview" hidden>
+          <p class="panel-eyebrow" data-preview-eyebrow>Studio Module</p>
+          <h2 class="preview-title" data-preview-title>Module</h2>
+          <p class="preview-desc" data-preview-desc></p>
+          <div class="preview-stat-box" data-preview-stats></div>
+          <div class="preview-actions">
+            <button type="button" class="back-overview-btn" data-back-overview>
+              &larr; Return to Studio Overview
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== DETAIL INSPECTOR MODAL ==================== -->
+  <div class="detail-modal-backdrop" data-detail-modal hidden>
+    <div class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+      <div class="detail-modal-head">
+        <div>
+          <p class="panel-eyebrow" data-modal-eyebrow>Record Detail</p>
+          <h2 id="detail-modal-title" data-modal-title>Details</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-modal-close aria-label="Close detail view">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="detail-modal-body" data-modal-body></div>
+    </div>
+  </div>
+  <!-- ==================== ADD / EDIT PRODUCT SLIDE-OVER DRAWER ==================== -->
+  <div class="prod-drawer-backdrop" data-prod-drawer hidden>
+    <aside class="prod-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="prod-drawer-title">
+      <div class="prod-drawer-head">
+        <div>
+          <p class="panel-eyebrow" data-drawer-eyebrow>New Catalogue Entry</p>
+          <h2 id="prod-drawer-title" data-drawer-title>Add New Product</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-drawer-close aria-label="Close product form">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="prod-form" class="prod-form" data-prod-form novalidate>
+        <input type="hidden" name="product_id" value="">
+        <input type="hidden" name="cloudinary_id" value="">
+
+        <div class="drawer-media-box">
+          <div class="drawer-thumb" data-drawer-thumb>
+            <img data-drawer-preview alt="Product preview" hidden>
+            <svg data-drawer-placeholder viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="none" stroke="currentColor"
+                stroke-width="1.5" />
+              <circle cx="9" cy="10" r="1.5" fill="currentColor" />
+              <path d="M5 17l4.5-4.5 3.2 3.2 2.8-2.8L19 16.5" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="drawer-media-controls">
+            <div class="drawer-media-actions">
+              <label class="drawer-upload-btn">
+                <input type="file" accept="image/*" data-drawer-file hidden>
+                <span>Upload from PC</span>
+              </label>
+              <span class="drawer-upload-status" data-upload-status>Auto-uploads to Cloudinary</span>
+            </div>
+            <input type="url" class="drawer-input" name="image_path" data-drawer-img-url
+              placeholder="Or paste Cloudinary image URL…" required>
+          </div>
+        </div>
+
+        <label class="drawer-field">
+          <span>Title *</span>
+          <input type="text" class="drawer-input" name="title" placeholder="e.g., Cold-Pressed Cotton Pad — A4"
+            maxlength="200" required>
+        </label>
+
+        <label class="drawer-field">
+          <span>URL Slug</span>
+          <input type="text" class="drawer-input" name="slug" placeholder="auto-generated-from-title" maxlength="160">
+        </label>
+
+        <div class="drawer-grid-2">
+          <label class="drawer-field">
+            <span>Collection *</span>
+            <select class="drawer-input" name="category_id" data-drawer-cat required></select>
+          </label>
+          <label class="drawer-field">
+            <span>Skill Level</span>
+            <select class="drawer-input" name="skill_level">
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+              <option value="all">All Levels</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="drawer-grid-3">
+          <label class="drawer-field">
+            <span>Price (Tk.) *</span>
+            <input type="number" class="drawer-input" name="price_bdt" min="0" step="1" placeholder="850" required>
+          </label>
+          <label class="drawer-field">
+            <span>Stock Qty *</span>
+            <input type="number" class="drawer-input" name="stock_qty" min="0" step="1" value="25" required>
+          </label>
+          <label class="drawer-field">
+            <span>Badge</span>
+            <select class="drawer-input" name="badge_label">
+              <option value="">None</option>
+              <option value="New">New</option>
+              <option value="Bestseller">Bestseller</option>
+              <option value="Staff pick">Staff pick</option>
+              <option value="Limited">Limited</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="drawer-check">
+          <input type="checkbox" name="is_featured">
+          <span>Highlight as featured piece on storefront</span>
+        </label>
+
+        <label class="drawer-field">
+          <span>Short Description</span>
+          <textarea class="drawer-input drawer-textarea" name="short_desc" rows="2" maxlength="500"
+            placeholder="One concise line describing paper weight, nib size, or finish."></textarea>
+        </label>
+
+        <label class="drawer-field">
+          <span>Usage / Pairing Tip</span>
+          <textarea class="drawer-input drawer-textarea" name="how_to_use" rows="2" maxlength="1000"
+            placeholder="How to get the best result or what to pair it with."></textarea>
+        </label>
+
+        <label class="drawer-field">
+          <span>Image Alt Text</span>
+          <input type="text" class="drawer-input" name="image_alt" maxlength="300"
+            placeholder="Short accessible description of the product photo">
+        </label>
+
+        <p class="drawer-alert" data-drawer-alert role="alert" hidden></p>
+      </form>
+
+      <div class="prod-drawer-foot">
+        <button type="button" class="pill-btn" data-drawer-close>Cancel</button>
+        <button type="submit" form="prod-form" class="prod-primary-btn" data-drawer-save>Save Product</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== CUSTOMER DOSSIER & ADD/EDIT DRAWER ==================== -->
+  <div class="prod-drawer-backdrop" data-cust-drawer hidden>
+    <aside class="prod-drawer-panel cust-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cust-drawer-title">
+      <div class="prod-drawer-head">
+        <div>
+          <p class="panel-eyebrow" data-cust-drawer-eyebrow>Community Member</p>
+          <h2 id="cust-drawer-title" data-cust-drawer-title>Add Member</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-cust-drawer-close aria-label="Close member drawer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="cust-drawer-scroll">
+        <form id="cust-form" class="prod-form cust-form" data-cust-form novalidate>
+          <input type="hidden" name="user_id" value="">
+
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Full Name *</span>
+              <input type="text" class="drawer-input" name="full_name" maxlength="120" placeholder="e.g., Farhana Islam" required>
+            </label>
+            <label class="drawer-field">
+              <span>Phone</span>
+              <input type="tel" class="drawer-input" name="phone" maxlength="30" placeholder="017XX-XXXXXX">
+            </label>
+          </div>
+
+          <label class="drawer-field">
+            <span>Email Address *</span>
+            <input type="email" class="drawer-input" name="email" maxlength="160" placeholder="member@sketchify.local" required>
+          </label>
+
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Account Role</span>
+              <select class="drawer-input" name="role">
+                <option value="CUSTOMER">Customer</option>
+                <option value="STAFF">Staff</option>
+                <option value="ADMIN">Admin</option>
+              </select>
+            </label>
+            <label class="drawer-field">
+              <span>Account Status</span>
+              <select class="drawer-input" name="is_active">
+                <option value="1">Active</option>
+                <option value="0">Suspended</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Skill Level</span>
+              <select class="drawer-input" name="skill_level">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </label>
+            <label class="drawer-field">
+              <span>Budget Range</span>
+              <select class="drawer-input" name="budget_range">
+                <option value="">Not set</option>
+                <option value="under">Under Tk. 1,000</option>
+                <option value="mid">Tk. 1,000 – 2,500</option>
+                <option value="high">Tk. 2,500 – 5,000</option>
+                <option value="over">Over Tk. 5,000</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="drawer-field">
+            <span>Creative Interests</span>
+            <input type="text" class="drawer-input" name="interests" maxlength="255"
+              placeholder="sketching, watercolour, journaling">
+          </label>
+
+          <label class="drawer-field">
+            <span data-cust-pw-label>Password *</span>
+            <input type="password" class="drawer-input" name="password" minlength="6" autocomplete="new-password"
+              placeholder="Minimum 6 characters">
+          </label>
+
+          <p class="drawer-alert" data-cust-alert role="alert" hidden></p>
+        </form>
+      </div>
+
+      <div class="prod-drawer-foot cust-drawer-foot">
+        <button type="button" class="row-act-btn row-act-btn--danger" data-cust-delete hidden>Delete Member</button>
+        <div class="cust-drawer-foot-right">
+          <button type="button" class="pill-btn" data-cust-drawer-close>Cancel</button>
+          <button type="submit" form="cust-form" class="prod-primary-btn" data-cust-save>Save Member</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== CREATE / EDIT COUPON SLIDE-OVER DRAWER ==================== -->
+  <div class="prod-drawer-backdrop" data-cpn-drawer hidden>
+    <aside class="prod-drawer-panel cust-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cpn-drawer-title">
+      <div class="prod-drawer-head">
+        <div>
+          <p class="panel-eyebrow" data-cpn-drawer-eyebrow>New Studio Offer</p>
+          <h2 id="cpn-drawer-title" data-cpn-drawer-title>Create Promo</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-cpn-drawer-close aria-label="Close promo drawer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="cust-drawer-scroll">
+        <form id="cpn-form" class="prod-form cust-form" data-cpn-form novalidate>
+          <input type="hidden" name="coupon_id" value="">
+
+          <div class="drawer-field">
+            <div class="cpn-code-label-row">
+              <span>Promo Code *</span>
+              <button type="button" class="bnd-sync-btn" data-cpn-generate>Generate Code</button>
+            </div>
+            <input type="text" class="drawer-input cpn-code-input" name="code" maxlength="40"
+              placeholder="e.g., WINTER15" required>
+          </div>
+
+          <label class="drawer-field">
+            <span>Campaign Title *</span>
+            <input type="text" class="drawer-input" name="title" maxlength="140"
+              placeholder="e.g., Winter Sketchbook — 15% Off" required>
+          </label>
+
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Discount Type</span>
+              <select class="drawer-input" name="discount_type" data-cpn-form-type>
+                <option value="PERCENT">Percentage (%)</option>
+                <option value="FIXED">Fixed Amount (Tk.)</option>
+                <option value="FREE_DELIVERY">Free Delivery</option>
+              </select>
+            </label>
+            <label class="drawer-field" data-cpn-val-field>
+              <span data-cpn-val-label>Discount Value (%) *</span>
+              <input type="number" class="drawer-input" name="discount_value" min="0" step="1" placeholder="10" required>
+            </label>
+          </div>
+
+          <div class="drawer-grid-3">
+            <label class="drawer-field">
+              <span>Min. Basket (Tk.)</span>
+              <input type="number" class="drawer-input" name="min_order_bdt" min="0" step="1" value="0">
+            </label>
+            <label class="drawer-field" data-cpn-cap-field>
+              <span>Max Cap (Tk.)</span>
+              <input type="number" class="drawer-input" name="max_discount_bdt" min="0" step="1" placeholder="Optional">
+            </label>
+            <label class="drawer-field">
+              <span>Usage Limit</span>
+              <input type="number" class="drawer-input" name="usage_limit" min="1" step="1" placeholder="Unlimited">
+            </label>
+          </div>
+
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Starts On</span>
+              <input type="date" class="drawer-input" name="starts_at">
+            </label>
+            <label class="drawer-field">
+              <span>Expires On</span>
+              <input type="date" class="drawer-input" name="expires_at">
+            </label>
+          </div>
+
+          <label class="drawer-field">
+            <span>Status</span>
+            <select class="drawer-input" name="is_active">
+              <option value="1">Active</option>
+              <option value="0">Paused</option>
+            </select>
+          </label>
+
+          <label class="drawer-field">
+            <span>Description (optional)</span>
+            <textarea class="drawer-input drawer-textarea" name="description" rows="2" maxlength="300"
+              placeholder="Shown in admin overview to describe this campaign."></textarea>
+          </label>
+
+          <p class="drawer-alert" data-cpn-alert role="alert" hidden></p>
+        </form>
+      </div>
+
+      <div class="prod-drawer-foot cust-drawer-foot">
+        <button type="button" class="row-act-btn row-act-btn--danger" data-cpn-delete hidden>Delete Promo</button>
+        <div class="cust-drawer-foot-right">
+          <button type="button" class="pill-btn" data-cpn-drawer-close>Cancel</button>
+          <button type="submit" form="cpn-form" class="prod-primary-btn" data-cpn-save>Save Promo</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+</body>
+
+</html>
