@@ -66,8 +66,8 @@
                 <figcaption><span>04 / 05</span><span>Cotton &amp; Chiffon Cards</span></figcaption>
               </figure>
               <figure class="deck-card" data-pos="rest">
-                <img src="assets/img/products/ink-bookmarks.jpg" width="736" height="736" alt="Indigo ink-wash mountain bookmarks strung with ceramic beads">
-                <figcaption><span>05 / 05</span><span>Ink-Wash Bookmarks</span></figcaption>
+                <img src="assets/img/products/playlist-gouache-12.jpg" width="728" height="728" alt="White gift box of twelve Playlist gouache paint tubes with a fine detail brush">
+                <figcaption><span>05 / 05</span><span>Playlist Gouache Tubes</span></figcaption>
               </figure>
             </div>
             <div class="shop-deck-foot">

@@ -123,6 +123,7 @@
                 stroke-linecap="round" />
             </svg>
             <span>Journal &amp; Guides</span>
+            <span class="sb-badge" data-sb-journal>0</span>
           </button>
           <button type="button" class="sb-link" data-nav="reviews">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -215,6 +216,13 @@
               <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
             </svg>
             <span>Create Promo</span>
+          </button>
+
+          <button type="button" class="prod-primary-btn" data-open-add-journal hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>New Article</span>
           </button>
         </div>
 
@@ -1101,6 +1109,183 @@
                 <ul class="cust-dossier-list" data-cpn-ov-orders></ul>
               </div>
             </aside>
+          </div>
+        </section>
+
+        <!-- ==================== JOURNAL & GUIDES (TWO-PANE PUBLISHING STUDIO) ==================== -->
+        <section class="journal-stack" data-view-panel="journal" hidden>
+          <!-- A. Single-Row Dense Editorial Control Ribbon -->
+          <div class="dash-card jn-ribbon">
+            <div class="jn-ribbon-left">
+              <div class="prod-search-wrap jn-search-wrap">
+                <svg class="prod-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.8" fill="none" stroke="currentColor" stroke-width="1.7" />
+                  <path d="M16.2 16.2L20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" />
+                </svg>
+                <input type="search" class="prod-search-input" data-jn-search
+                  placeholder="Search essays…" aria-label="Search journal articles">
+              </div>
+
+              <div class="jn-topic-chips" data-jn-topic-tabs role="tablist" aria-label="Filter by topic"></div>
+            </div>
+
+            <div class="jn-ribbon-right">
+              <div class="filter-pills" role="group" aria-label="Filter article status">
+                <button type="button" class="pill-btn is-active" data-jn-status="all">All</button>
+                <button type="button" class="pill-btn" data-jn-status="published">Published</button>
+                <button type="button" class="pill-btn" data-jn-status="draft">Drafts</button>
+              </div>
+
+              <select class="prod-select" data-jn-sort aria-label="Sort articles">
+                <option value="newest">Newest</option>
+                <option value="read_desc">Longest Read</option>
+                <option value="title_asc">Title A&ndash;Z</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- B. Two-Pane Editorial Desk -->
+          <div class="jn-desk-grid">
+            <!-- Left Pane: Visual Issue Archive Shelf -->
+            <aside class="dash-card jn-shelf-card" aria-label="Issue archive">
+              <div class="jn-shelf-head">
+                <div>
+                  <span class="jn-shelf-kicker">Issue Archive</span>
+                  <p class="jn-shelf-summary" data-jn-summary-line>0 published &middot; 0 drafts</p>
+                </div>
+                <button type="button" class="pill-btn is-active" data-jn-compose>+ Compose</button>
+              </div>
+
+              <div class="jn-shelf-list" data-jn-shelf></div>
+
+              <div class="prod-empty jn-empty" data-jn-empty hidden>
+                <h3>No matching essays</h3>
+                <p>Clear your search or switch filters.</p>
+                <button type="button" class="pill-btn is-active" data-jn-reset>Reset filters</button>
+              </div>
+
+              <div class="jn-shelf-foot">
+                <span data-jn-range-label>0 essays</span>
+                <span>Click to inspect or edit</span>
+              </div>
+            </aside>
+
+            <!-- Right Pane: Sticky Dual-Mode Reader & Inline Composer Stage -->
+            <div class="dash-card jn-stage-card">
+              <div class="jn-stage-topbar">
+                <div class="jn-stage-left">
+                  <div class="jn-mode-tabs" role="tablist" aria-label="Stage mode">
+                    <button type="button" role="tab" class="jn-mode-btn is-active" data-jn-mode="preview"
+                      aria-selected="true">Reader Preview</button>
+                    <button type="button" role="tab" class="jn-mode-btn" data-jn-mode="edit"
+                      aria-selected="false">Inline Editor</button>
+                  </div>
+                  <span class="jn-stage-pill" data-jn-stage-pill hidden>Unsaved</span>
+                </div>
+
+                <div class="jn-stage-actions" data-jn-stage-actions></div>
+              </div>
+
+              <!-- Mode 1: Reader Preview -->
+              <div class="jn-preview-pane" data-jn-preview-pane></div>
+
+              <!-- Mode 2: Inline Editor -->
+              <div class="jn-editor-pane" data-jn-editor-pane hidden>
+                <form id="jn-form" class="jn-inline-form" data-jn-form novalidate>
+                  <input type="hidden" name="article_id" value="">
+
+                  <div class="drawer-media-box jn-media-compact">
+                    <div class="drawer-thumb">
+                      <img data-jn-preview alt="Cover preview" hidden>
+                      <svg data-jn-placeholder viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="none" stroke="currentColor"
+                          stroke-width="1.5" />
+                        <circle cx="9" cy="10" r="1.5" fill="currentColor" />
+                        <path d="M5 17l4.5-4.5 3.2 3.2 2.8-2.8L19 16.5" fill="none" stroke="currentColor"
+                          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </div>
+                    <div class="drawer-media-controls">
+                      <div class="drawer-media-actions">
+                        <label class="drawer-upload-btn">
+                          <input type="file" accept="image/*" data-jn-file hidden>
+                          <span>Upload Cover</span>
+                        </label>
+                        <span class="drawer-upload-status" data-jn-upload-status>Auto-uploads to Cloudinary</span>
+                      </div>
+                      <input type="url" class="drawer-input" name="cover_image" data-jn-img-url
+                        placeholder="Or paste cover image URL…">
+                    </div>
+                  </div>
+
+                  <div class="drawer-grid-2">
+                    <label class="drawer-field">
+                      <span>Article Title *</span>
+                      <input type="text" class="drawer-input" name="title" maxlength="220"
+                        placeholder="e.g., Why 100% cotton paper outlasts everything else." required>
+                    </label>
+                    <label class="drawer-field">
+                      <span>URL Slug</span>
+                      <input type="text" class="drawer-input" name="slug" maxlength="120"
+                        placeholder="auto-generated-from-title">
+                    </label>
+                  </div>
+
+                  <div class="jn-grid-4">
+                    <label class="drawer-field">
+                      <span>Topic / Tag *</span>
+                      <select class="drawer-input" name="category_tag" required>
+                        <option value="Cover Essay">Cover Essay</option>
+                        <option value="Origins">Origins</option>
+                        <option value="Materials">Materials</option>
+                        <option value="Tutorial">Tutorial</option>
+                        <option value="Paper & Ink">Paper &amp; Ink</option>
+                        <option value="Studio Guide">Studio Guide</option>
+                      </select>
+                    </label>
+                    <label class="drawer-field">
+                      <span>Status</span>
+                      <select class="drawer-input" name="is_published">
+                        <option value="1">Published</option>
+                        <option value="0">Draft</option>
+                      </select>
+                    </label>
+                    <label class="drawer-field">
+                      <span>Read (min)</span>
+                      <input type="number" class="drawer-input" name="read_minutes" min="1" max="60" step="1"
+                        placeholder="Auto">
+                    </label>
+                    <div class="drawer-field">
+                      <span>Word Count</span>
+                      <div class="jn-word-pill" data-jn-word-count>0 words</div>
+                    </div>
+                  </div>
+
+                  <label class="drawer-field">
+                    <span>Excerpt / Deck</span>
+                    <textarea class="drawer-input drawer-textarea" name="excerpt" rows="2" maxlength="500"
+                      placeholder="One crisp line summarizing the essay or guide."></textarea>
+                  </label>
+
+                  <label class="drawer-field">
+                    <span>Article Body</span>
+                    <textarea class="drawer-input drawer-textarea jn-body-input" name="body_text" rows="10"
+                      placeholder="Separate paragraphs with a blank line. Prefix headings with ## and bullets with - ."></textarea>
+                  </label>
+
+                  <p class="drawer-alert" data-jn-alert role="alert" hidden></p>
+
+                  <div class="jn-editor-foot">
+                    <button type="button" class="row-act-btn row-act-btn--danger" data-jn-delete hidden>Delete Article</button>
+                    <div class="cust-drawer-foot-right">
+                      <button type="button" class="pill-btn" data-jn-cancel>Discard</button>
+                      <button type="submit" class="prod-primary-btn" data-jn-save>Save Changes</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
           </div>
         </section>
 

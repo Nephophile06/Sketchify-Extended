@@ -1,5 +1,5 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.*, java.text.NumberFormat, com.sketchify.dao.ProductDao, com.sketchify.model.Product" %>
+<%@ page import="java.util.*, java.util.regex.*, java.text.NumberFormat, com.sketchify.dao.ProductDao, com.sketchify.model.Product" %>
 <%!
   private static String esc(String s) {
     if (s == null) return "";
@@ -11,6 +11,234 @@
       if (slug.equals(p.getSlug())) return p;
     }
     return null;
+  }
+
+  private static String matchOne(String text, String pattern) {
+    if (text == null) return null;
+    Matcher m = Pattern.compile(pattern, Pattern.CASE_INSENSITIVE).matcher(text);
+    return m.find() ? m.group(0).trim() : null;
+  }
+
+  private static String detectMaterial(String text, String fallback) {
+    String[] mats = {
+      "Borosilicate", "Glass", "Stoneware", "Ceramic", "Terracotta",
+      "Corduroy", "Canvas", "Cotton", "Linen", "Chiffon", "Vellum",
+      "Kraft", "Powder-coated steel", "Steel", "Wood", "Plastic", "Acrylic", "Silicone", "Leather"
+    };
+    if (text != null) {
+      String lower = text.toLowerCase(Locale.US);
+      for (String mat : mats) {
+        if (lower.contains(mat.toLowerCase(Locale.US))) return mat;
+      }
+    }
+    return fallback;
+  }
+
+  private static String shortSnippet(String text, int maxLen, String fallback) {
+    if (text == null || text.isBlank()) return fallback;
+    String clean = text.trim().replaceAll("\\s+", " ");
+    Matcher sent = Pattern.compile("(?<!\\bNos?)\\.\\s").matcher(clean);
+    if (sent.find() && sent.start() > 12 && sent.start() <= maxLen) {
+      return clean.substring(0, sent.start());
+    }
+    if (clean.length() <= maxLen) return clean;
+    int sp = clean.lastIndexOf(' ', maxLen - 1);
+    return (sp > 12 ? clean.substring(0, sp) : clean.substring(0, maxLen - 1)) + "\u2026";
+  }
+
+  private static String classifyStripMode(Product p, String catSlug) {
+    String title = p != null && p.getTitle() != null ? p.getTitle().toLowerCase(Locale.US) : "";
+    String desc = p != null && p.getShortDesc() != null ? p.getShortDesc().toLowerCase(Locale.US) : "";
+    String text = title + " " + desc;
+
+    if ("painting".equals(catSlug)) {
+      if (title.contains("brush") || title.contains("knife") || title.contains("knives")
+          || title.contains("palette") || title.contains("canvas") || title.contains("panel")
+          || title.contains("easel") || title.contains("cup") || title.contains("apron")) {
+        return "highlight";
+      }
+      if (title.contains("gouache") || title.contains("watercolour") || title.contains("watercolor")
+          || title.contains("acrylic") || title.contains("pastel") || title.contains("wax block")
+          || title.contains("paint tube") || title.contains("colour")) {
+        return "colour";
+      }
+      return "colour";
+    }
+    if ("pens".equals(catSlug)) {
+      if (text.contains("fineliner") || text.contains("fountain") || text.contains("dip pen")
+          || text.contains("rollerball") || text.contains("white duo") || text.contains("desk pen")
+          || text.contains("pitt artist pen")) {
+        return "highlight";
+      }
+      if (text.contains("marker") || text.contains("highlighter") || text.contains("gel pen")
+          || text.contains("brush pen") || text.contains("shade") || text.contains("set of")) {
+        return "colour";
+      }
+      return "highlight";
+    }
+    if ("sketching".equals(catSlug)) {
+      if (text.contains("sharpener") || text.contains("eraser") || text.contains("sleeve")
+          || text.contains("stump") || text.contains("blender")) {
+        return "highlight";
+      }
+      if (text.contains("coloured") || text.contains("colored") || text.contains("polychromos") || text.contains("crayon")) {
+        return "colour";
+      }
+      return "graphite";
+    }
+    return "highlight";
+  }
+
+  private static String[][] buildHighlightStrip(Product p, String catSlug, String catName, String skillLabel, int stockQty) {
+    String title = p != null && p.getTitle() != null ? p.getTitle() : "";
+    String desc = p != null && p.getShortDesc() != null ? p.getShortDesc() : "";
+    String how = p != null && p.getHowToUse() != null ? p.getHowToUse() : "";
+    String combined = title + " " + desc;
+    String lower = combined.toLowerCase(Locale.US);
+
+    String gsm = matchOne(combined, "\\b\\d{2,3}\\s*gsm\\b");
+    String qtyPack = matchOne(combined, "\\b(Set|Pack|Box)\\s+of\\s+\\d+\\b|\\b\\d+\\s+Sheets\\b");
+    String sizeSpec = matchOne(combined, "\\b(A[3-6]|\\d+\\s*[x\u00d7]\\s*\\d+\\s*(in|cm|mm))\\b");
+
+    if ("painting".equals(catSlug)) {
+      if (lower.contains("brush")) {
+        return new String[][]{
+          {"Brush & Bristle Profile"},
+          {"Set Contents", qtyPack != null ? qtyPack : "Mixed flat & round tips"},
+          {"Media Fit", "Gouache, watercolour & acrylic"},
+          {"Shape & Control", shortSnippet(desc, 48, "Crisp edge & smooth wash hold")},
+          {"Care & Rinse", shortSnippet(how, 48, "Rinse in cool water & dry flat")}
+        };
+      }
+      if (lower.contains("knife") || lower.contains("knives") || lower.contains("palette")) {
+        return new String[][]{
+          {"Palette & Mixing Profile"},
+          {"Material", detectMaterial(combined, lower.contains("ceramic") ? "Glazed ceramic" : "Steel & wood")},
+          {"Format", qtyPack != null ? qtyPack : "Studio mixing surface"},
+          {"Use", shortSnippet(desc, 48, "Clean pigment mixing & impasto")},
+          {"Care & Clean", shortSnippet(how, 48, "Wipe clean before paint cures")}
+        };
+      }
+      return new String[][]{
+        {"Canvas & Surface Specs"},
+        {"Material", detectMaterial(combined, "Primed cotton canvas")},
+        {"Pack / Size", qtyPack != null ? qtyPack : (sizeSpec != null ? sizeSpec : "Ready-to-paint board")},
+        {"Media Fit", "Acrylic, gouache & oil colour"},
+        {"Care & Storage", shortSnippet(how, 48, "Store flat away from dampness")}
+      };
+    }
+    if ("pens".equals(catSlug)) {
+      return new String[][]{
+        {"Nib & Ink Profile"},
+        {"Ink / Nib", lower.contains("fountain") ? "Refillable steel nib" : (lower.contains("fineliner") ? "Waterproof archival pigment" : "Smooth precision ink")},
+        {"Pack / Format", qtyPack != null ? qtyPack : "Single precision pen"},
+        {"Best Paper", "90–160 gsm smooth or sketch paper"},
+        {"Care & Cap", shortSnippet(how, 48, "Cap firmly & store horizontal")}
+      };
+    }
+    if ("sketching".equals(catSlug)) {
+      return new String[][]{
+        {"Sketching Tool Profile"},
+        {"Tool Type", lower.contains("sharpener") ? "Precision blade sharpener" : (lower.contains("eraser") ? "Clean-lift studio eraser" : "Sketching accessory")},
+        {"Material", detectMaterial(combined, lower.contains("eraser") ? "Dust-free polymer" : "Carbon steel / studio case")},
+        {"Best For", shortSnippet(desc, 48, "Clean highlights & sharp points")},
+        {"Care & Use", shortSnippet(how, 48, "Keep blade & rubber clean")}
+      };
+    }
+
+    if ("art-paper".equals(catSlug)) {
+      return new String[][]{
+        {"Paper & Sheet Specs"},
+        {"Paper Weight", gsm != null ? gsm : "Acid-free artist grade"},
+        {"Pack / Format", qtyPack != null ? qtyPack : (sizeSpec != null ? sizeSpec : "Studio pad format")},
+        {"Surface Tooth", combined.toLowerCase(Locale.US).contains("texture") || combined.toLowerCase(Locale.US).contains("cold") ? "Textured dry & wet tooth" : "Smooth even grain"},
+        {"Care & Storage", shortSnippet(how, 48, "Store flat away from moisture")}
+      };
+    }
+    if ("notebooks".equals(catSlug)) {
+      boolean hardcover = combined.toLowerCase(Locale.US).contains("hardcover");
+      boolean ring = combined.toLowerCase(Locale.US).contains("ring") || combined.toLowerCase(Locale.US).contains("loose-leaf");
+      return new String[][]{
+        {"Journal & Binding Profile"},
+        {"Binding", ring ? "Refillable snap-ring" : (hardcover ? "Stitched lay-flat hardcover" : "Lay-flat thread binding")},
+        {"Pages", gsm != null ? gsm + " cream/acid-free" : (qtyPack != null ? qtyPack : "Fountain & gel friendly")},
+        {"Format", sizeSpec != null ? sizeSpec : "Portable desk & carry size"},
+        {"Care & Use", shortSnippet(how, 48, "Keep flat & pair with fineliners")}
+      };
+    }
+    if ("notes-cards".equals(catSlug)) {
+      return new String[][]{
+        {"Stationery & Sleeve Profile"},
+        {"Material", detectMaterial(combined, "Archival textured paper")},
+        {"Pack Size", qtyPack != null ? qtyPack : "Multi-piece keepsake set"},
+        {"Ideal For", combined.toLowerCase(Locale.US).contains("sleeve") ? "Prints, letters & keepsakes" : "Bookmarks, tabs & journal notes"},
+        {"Studio Note", shortSnippet(how, 48, "Store flat inside desk folio")}
+      };
+    }
+    if ("kits".equals(catSlug)) {
+      return new String[][]{
+        {"Studio Kit Breakdown"},
+        {"Kit Focus", catName},
+        {"Included", shortSnippet(desc, 48, "Curated multi-piece starter set")},
+        {"Skill Level", skillLabel},
+        {"Usage Note", shortSnippet(how, 48, "Ready to use straight from pack")}
+      };
+    }
+    if ("craft-tools".equals(catSlug) || "desk-storage".equals(catSlug)) {
+      return new String[][]{
+        {"craft-tools".equals(catSlug) ? "Craft Tool Specs" : "Desk & Storage Profile"},
+        {"Material", detectMaterial(combined, "Studio-grade finish")},
+        {"Pack / Size", qtyPack != null ? qtyPack : (sizeSpec != null ? sizeSpec : "Compact desk footprint")},
+        {"Function", shortSnippet(desc, 48, "Organizes tools & paper neatly")},
+        {"Care & Handling", shortSnippet(how, 48, "Wipe dry & keep tidy on desk")}
+      };
+    }
+    if ("cups-decor".equals(catSlug)) {
+      String mat = detectMaterial(combined, "Glass & ceramic finish");
+      boolean bottle = combined.toLowerCase(Locale.US).contains("bottle") || combined.toLowerCase(Locale.US).contains("tumbler");
+      return new String[][]{
+        {"Drinkware & Desk Profile"},
+        {"Material", mat},
+        {"Type", bottle ? "Everyday studio hydration" : "Desk mug & tabletop accent"},
+        {"Care", shortSnippet(how, 48, "Gentle hand wash recommended")},
+        {"Availability", stockQty > 0 ? ("Ready to dispatch (" + stockQty + ")") : "Restocking soon"}
+      };
+    }
+    if ("bags".equals(catSlug)) {
+      return new String[][]{
+        {"Carry & Pouch Profile"},
+        {"Material", detectMaterial(combined, "Woven fabric")},
+        {"Closure", combined.toLowerCase(Locale.US).contains("zip") ? "Smooth zip closure" : (combined.toLowerCase(Locale.US).contains("drawstring") ? "Gathered drawstring" : "Structured carry")},
+        {"Pack", qtyPack != null ? qtyPack : "Fits pens, brushes & pocket pads"},
+        {"Care", shortSnippet(how, 48, "Spot clean & air dry")}
+      };
+    }
+    if ("cameras".equals(catSlug)) {
+      boolean instant = combined.toLowerCase(Locale.US).contains("instant") || combined.toLowerCase(Locale.US).contains("polaroid");
+      return new String[][]{
+        {"Camera & Tech Profile"},
+        {"Format", instant ? "Instant film camera" : "Digital / studio camera gear"},
+        {"Highlights", shortSnippet(desc, 48, "Checked for studio & tabletop use")},
+        {"Skill Level", skillLabel},
+        {"Care & Storage", shortSnippet(how, 48, "Keep lens clean & store dry")}
+      };
+    }
+    if ("plush-gifts".equals(catSlug)) {
+      return new String[][]{
+        {"Keepsake & Gift Profile"},
+        {"Material", detectMaterial(combined, "Artisan gift finish")},
+        {"Details", shortSnippet(desc, 48, "Curated studio decor & gift pick")},
+        {"Gifting", "Optional studio wrap at checkout"},
+        {"Care", shortSnippet(how, 48, "Handle gently & keep dry")}
+      };
+    }
+    return new String[][]{
+      {"Studio Pick Profile"},
+      {"Material", detectMaterial(combined, catName)},
+      {"Highlights", shortSnippet(desc, 48, "Everyday studio companion")},
+      {"Care & Use", shortSnippet(how, 48, "Store clean after use")},
+      {"Availability", stockQty > 0 ? ("Ready to dispatch (" + stockQty + ")") : "Restocking soon"}
+    };
   }
 %>
 <%
@@ -31,16 +259,18 @@
   String currentSlug = product != null ? product.getSlug() : "";
   boolean isEnmy = "enmy-acrylic-marker-studio-case-48-shades".equals(currentSlug);
   String prodCatSlugRaw = product != null ? product.getCategorySlug() : "pens";
+  String stripMode = classifyStripMode(product, prodCatSlugRaw);
   Set<String> usedSlugs = new HashSet<>();
   usedSlugs.add(currentSlug);
 
   // Category archetype for dynamic specs, How It Works, How to Use, and Combo pairings
   String archetype = "lifestyle";
-  if ("pens".equals(prodCatSlugRaw) || "painting".equals(prodCatSlugRaw) || "sketching".equals(prodCatSlugRaw)) {
+  if ("colour".equals(stripMode) || "graphite".equals(stripMode)) {
     archetype = "colour";
   } else if ("art-paper".equals(prodCatSlugRaw) || "notebooks".equals(prodCatSlugRaw) || "notes-cards".equals(prodCatSlugRaw)) {
     archetype = "paper";
-  } else if ("kits".equals(prodCatSlugRaw) || "craft-tools".equals(prodCatSlugRaw) || "desk-storage".equals(prodCatSlugRaw)) {
+  } else if ("kits".equals(prodCatSlugRaw) || "craft-tools".equals(prodCatSlugRaw) || "desk-storage".equals(prodCatSlugRaw)
+      || "painting".equals(prodCatSlugRaw) || "sketching".equals(prodCatSlugRaw) || "pens".equals(prodCatSlugRaw)) {
     archetype = "tools";
   }
 
@@ -355,12 +585,12 @@
           </div>
         </div>
 
-        <!-- Full-Width Studio Strip (Shade Card for Colour/Sketching · Material Strip for Paper/Tools/Lifestyle) -->
-        <% if ("colour".equals(archetype)) { %>
+        <!-- Full-Width Studio Strip (Shade Card for Colour/Graphite · Product Profile Strip for Tools/Paper/Lifestyle) -->
+        <% if ("colour".equals(stripMode) || "graphite".equals(stripMode)) { %>
         <div class="pd-palette-strip" data-swatch-lab>
           <div class="pd-pal-bar">
             <div class="pd-family-tabs" role="tablist" aria-label="Colour families">
-              <% if ("sketching".equals(prodCatSlugRaw)) { %>
+              <% if ("graphite".equals(stripMode)) { %>
               <button type="button" role="tab" class="pd-family-btn is-active" data-family="graphite" aria-selected="true">Graphite &amp; Charcoal</button>
               <button type="button" role="tab" class="pd-family-btn" data-family="ink" aria-selected="false">Ink &amp; Chalk</button>
               <% } else { %>
@@ -373,9 +603,9 @@
 
             <div class="pd-swatch-readout">
               <span class="pd-swatch-chip" data-readout-chip></span>
-              <strong data-readout-name><%= "sketching".equals(prodCatSlugRaw) ? "4H Crisp Sketch" : "#01 Olive Moss" %></strong>
+              <strong data-readout-name><%= "graphite".equals(stripMode) ? "4H Crisp Sketch" : "#01 Olive Moss" %></strong>
               <span class="pd-readout-sep" aria-hidden="true">&mdash;</span>
-              <span data-readout-note><%= "sketching".equals(prodCatSlugRaw) ? "Light architectural underdrawing · Holds a sharp point" : "Two-coat 98% opacity · Velvet matte botanical base" %></span>
+              <span data-readout-note><%= "graphite".equals(stripMode) ? "Light architectural underdrawing · Holds a sharp point" : "Two-coat 98% opacity · Velvet matte botanical base" %></span>
             </div>
           </div>
 
@@ -383,28 +613,17 @@
             <div class="pd-swatch-grid" data-swatch-grid role="group" aria-label="Shade colour card"></div>
           </div>
         </div>
-        <% } else { %>
+        <% } else {
+          String[][] hl = buildHighlightStrip(product, prodCatSlugRaw, prodCat, prodSkillLabel, stockQty);
+        %>
         <div class="pd-palette-strip pd-highlight-strip">
           <div class="pd-pal-bar">
-            <span class="pd-strip-kicker"><%= "paper".equals(archetype) ? "Paper &amp; Format Profile" : ("tools".equals(archetype) ? "Studio Build &amp; Handling" : "Everyday Desk Profile") %></span>
+            <span class="pd-strip-kicker"><%= esc(hl[0][0]) %></span>
             <span class="pd-strip-note"><%= esc(prodTitle) %> &middot; <%= esc(prodCat) %></span>
           </div>
           <dl class="pd-highlight-grid">
-            <% if ("paper".equals(archetype)) { %>
-            <div><dt>Surface Feel</dt><dd>Smooth-to-cold-press tooth</dd></div>
-            <div><dt>Ink Control</dt><dd>Clean edge &amp; low ghosting</dd></div>
-            <div><dt>Best Pairing</dt><dd>Fineliners, graphite &amp; brush pens</dd></div>
-            <div><dt>Handling</dt><dd>Lay-flat studio binding</dd></div>
-            <% } else if ("tools".equals(archetype)) { %>
-            <div><dt>Construction</dt><dd>Studio-grade everyday hardware</dd></div>
-            <div><dt>Ergonomics</dt><dd>Balanced grip for long sessions</dd></div>
-            <div><dt>Workspace Fit</dt><dd>Compact footprint on desk</dd></div>
-            <div><dt>Skill Level</dt><dd><%= esc(prodSkillLabel) %></dd></div>
-            <% } else { %>
-            <div><dt>Collection</dt><dd><%= esc(prodCat) %></dd></div>
-            <div><dt>Finish</dt><dd>Warm tactile everyday pick</dd></div>
-            <div><dt>Gifting</dt><dd>Optional wrap at checkout</dd></div>
-            <div><dt>Availability</dt><dd><%= stockQty > 0 ? "Ready to dispatch" : "Restocking soon" %></dd></div>
+            <% for (int hi = 1; hi < hl.length; hi++) { %>
+            <div><dt><%= esc(hl[hi][0]) %></dt><dd><%= esc(hl[hi][1]) %></dd></div>
             <% } %>
           </dl>
         </div>
