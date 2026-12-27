@@ -827,3 +827,418 @@
                     aria-selected="false">
                     <span>Subscribers</span>
                     <span class="cust-tab-cnt" data-cust-tab-subs>0</span>
+                  </button>
+                </div>
+
+                <div class="prod-select-group" data-cust-member-filters>
+                  <select class="prod-select cust-select" data-cust-role aria-label="Filter by role">
+                    <option value="all">All Roles</option>
+                    <option value="CUSTOMER">Customers</option>
+                    <option value="STAFF">Staff</option>
+                    <option value="ADMIN">Admins</option>
+                  </select>
+                  <select class="prod-select cust-select" data-cust-status aria-label="Filter by status">
+                    <option value="all">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="suspended">Suspended</option>
+                  </select>
+                  <select class="prod-select cust-select" data-cust-sort aria-label="Sort members">
+                    <option value="newest">Sort: Newest</option>
+                    <option value="spend_desc">Highest Spend</option>
+                    <option value="orders_desc">Most Orders</option>
+                    <option value="name_asc">Name: A &rarr; Z</option>
+                  </select>
+                </div>
+
+                <form class="cust-sub-form" data-cust-sub-form hidden>
+                  <input type="email" class="drawer-input cust-sub-input" data-cust-sub-email
+                    placeholder="Add subscriber email…" aria-label="Subscriber email" required>
+                  <button type="submit" class="prod-primary-btn cust-sub-btn">Add Email</button>
+                </form>
+              </div>
+
+              <!-- Members Single-Line Table -->
+              <div data-cust-members-view>
+                <div class="prod-table-wrap" data-cust-table-wrap>
+                  <table class="prod-table cust-table">
+                    <thead>
+                      <tr>
+                        <th>Member</th>
+                        <th>Role &amp; Level</th>
+                        <th>Orders</th>
+                        <th>Total Spend</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody data-cust-tbody></tbody>
+                  </table>
+                </div>
+
+                <div class="prod-empty" data-cust-empty hidden>
+                  <h3>No matching members found</h3>
+                  <p>Try clearing your search or switching role or status filters.</p>
+                  <button type="button" class="pill-btn is-active" data-cust-reset>Reset filters</button>
+                </div>
+
+                <div class="prod-foot cust-foot">
+                  <span class="prod-range-label" data-cust-range-label>0 members</span>
+                  <span class="ord-foot-hint">Click any row to view full overview &rarr;</span>
+                </div>
+              </div>
+
+              <!-- Newsletter Subscribers Single-Line Table -->
+              <div data-cust-subs-view hidden>
+                <div class="prod-table-wrap" data-cust-subs-wrap>
+                  <table class="prod-table cust-subs-table">
+                    <thead>
+                      <tr>
+                        <th>Subscriber Email</th>
+                        <th>Subscribed Date</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody data-cust-subs-tbody></tbody>
+                  </table>
+                </div>
+                <div class="prod-empty" data-cust-subs-empty hidden>
+                  <h3>No newsletter subscribers yet</h3>
+                  <p>Emails submitted from the storefront or added above appear here automatically.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right-Side Sticky Member Full Overview Panel -->
+            <aside class="dash-card cust-overview-card" data-cust-overview hidden aria-label="Member full overview">
+              <div class="cust-ov-head">
+                <div class="cust-ov-identity">
+                  <span class="cust-monogram" data-ov-monogram aria-hidden="true">S</span>
+                  <div class="cust-ov-title-block">
+                    <h3 class="cust-ov-name" data-ov-name>Member</h3>
+                    <div class="cust-ov-sub" data-ov-badges></div>
+                  </div>
+                </div>
+                <button type="button" class="modal-close-btn" data-cust-overview-close aria-label="Close member overview">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="cust-ov-actions" data-ov-actions></div>
+
+              <div class="cust-ov-stats">
+                <div class="cust-dos-box">
+                  <span>Orders</span>
+                  <strong data-ov-orders>0</strong>
+                </div>
+                <div class="cust-dos-box">
+                  <span>Total Spend</span>
+                  <strong data-ov-spend>Tk. 0</strong>
+                </div>
+                <div class="cust-dos-box">
+                  <span>Addresses</span>
+                  <strong data-ov-addrs>0</strong>
+                </div>
+                <div class="cust-dos-box">
+                  <span>Wishlist</span>
+                  <strong data-ov-wish>0</strong>
+                </div>
+              </div>
+
+              <div class="cust-ov-meta" data-ov-meta></div>
+
+              <div class="cust-ov-creative">
+                <div class="cust-pref-row">
+                  <span>Skill: <strong data-ov-skill>beginner</strong></span>
+                  <span>Budget: <strong data-ov-budget>Not set</strong></span>
+                </div>
+                <div class="cust-interests" data-ov-interests></div>
+              </div>
+
+              <div class="cust-ov-sec">
+                <h4>Saved Addresses</h4>
+                <ul class="cust-dossier-list" data-ov-addresses></ul>
+              </div>
+
+              <div class="cust-ov-sec">
+                <h4>Order History</h4>
+                <ul class="cust-dossier-list" data-ov-order-list></ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== COUPONS & PROMOS ==================== -->
+        <section class="coupons-stack" data-view-panel="coupons" hidden>
+          <!-- A. 4-Metric Promo Summary Strip -->
+          <div class="dash-card cpn-pulse-card">
+            <div class="cust-metric">
+              <span class="cust-metric-label">Active Codes</span>
+              <strong class="cust-metric-val" data-cpn-stat="active">0</strong>
+              <span class="cust-metric-sub" data-cpn-stat="total">0 total codes</span>
+            </div>
+            <div class="cust-metric">
+              <span class="cust-metric-label">Total Redemptions</span>
+              <strong class="cust-metric-val" data-cpn-stat="redemptions">0</strong>
+              <span class="cust-metric-sub">Across active orders</span>
+            </div>
+            <div class="cust-metric">
+              <span class="cust-metric-label">Customer Savings</span>
+              <strong class="cust-metric-val" data-cpn-stat="savings">Tk. 0</strong>
+              <span class="cust-metric-sub">Total discounts granted</span>
+            </div>
+            <div class="cust-metric">
+              <span class="cust-metric-label">Paused / Expired</span>
+              <strong class="cust-metric-val" data-cpn-stat="inactive">0</strong>
+              <span class="cust-metric-sub">Inactive or depleted</span>
+            </div>
+          </div>
+
+          <!-- B. Single-Line Ledger + Click-to-Open Right Overview -->
+          <div class="cpn-workspace" data-cpn-workspace>
+            <div class="dash-card prod-ledger-card cpn-ledger-card">
+              <div class="prod-toolbar cpn-toolbar">
+                <div class="prod-search-wrap cpn-search-wrap">
+                  <svg class="prod-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.8" fill="none" stroke="currentColor" stroke-width="1.7" />
+                    <path d="M16.2 16.2L20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" />
+                  </svg>
+                  <input type="search" class="prod-search-input" data-cpn-search
+                    placeholder="Search code or campaign title…" aria-label="Search coupons">
+                </div>
+
+                <div class="filter-pills" role="group" aria-label="Filter promo status">
+                  <button type="button" class="pill-btn is-active" data-cpn-status="all">All</button>
+                  <button type="button" class="pill-btn" data-cpn-status="ACTIVE">Active</button>
+                  <button type="button" class="pill-btn" data-cpn-status="PAUSED">Paused</button>
+                  <button type="button" class="pill-btn" data-cpn-status="EXPIRED">Expired</button>
+                </div>
+
+                <div class="prod-select-group">
+                  <select class="prod-select" data-cpn-type aria-label="Filter by discount type">
+                    <option value="all">All Types</option>
+                    <option value="PERCENT">Percentage (%)</option>
+                    <option value="FIXED">Fixed (Tk.)</option>
+                    <option value="FREE_DELIVERY">Free Delivery</option>
+                  </select>
+                  <select class="prod-select" data-cpn-sort aria-label="Sort promo codes">
+                    <option value="newest">Sort: Newest</option>
+                    <option value="used_desc">Most Used</option>
+                    <option value="min_asc">Min. Basket: Low &rarr; High</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="prod-table-wrap" data-cpn-table-wrap>
+                <table class="prod-table cpn-table">
+                  <thead>
+                    <tr>
+                      <th>Code &amp; Campaign</th>
+                      <th>Benefit</th>
+                      <th>Min. Basket</th>
+                      <th>Usage</th>
+                      <th>Validity</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody data-cpn-tbody></tbody>
+                </table>
+              </div>
+
+              <div class="prod-empty" data-cpn-empty hidden>
+                <h3>No matching promo codes</h3>
+                <p>Try clearing your search or switching the status/type filter.</p>
+                <button type="button" class="pill-btn is-active" data-cpn-reset>Reset filters</button>
+              </div>
+
+              <div class="prod-foot cust-foot">
+                <span class="prod-range-label" data-cpn-range-label>0 codes</span>
+                <span class="ord-foot-hint">Click any row to inspect &amp; copy code &rarr;</span>
+              </div>
+            </div>
+
+            <!-- Right Sticky Promo Overview Panel -->
+            <aside class="dash-card cust-overview-card cpn-overview-card" data-cpn-overview hidden
+              aria-label="Promo code overview">
+              <div class="cust-ov-head">
+                <div class="cpn-ov-title-block">
+                  <span class="cpn-code-stamp cpn-code-stamp--lg" data-cpn-ov-code>CODE</span>
+                  <h3 class="cust-ov-name" data-cpn-ov-title>Promo</h3>
+                  <div class="cust-ov-sub" data-cpn-ov-badges></div>
+                </div>
+                <button type="button" class="modal-close-btn" data-cpn-overview-close aria-label="Close promo overview">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="cust-ov-actions" data-cpn-ov-actions></div>
+
+              <div class="cust-ov-stats">
+                <div class="cust-dos-box">
+                  <span>Redemptions</span>
+                  <strong data-cpn-ov-used>0</strong>
+                </div>
+                <div class="cust-dos-box">
+                  <span>Savings Granted</span>
+                  <strong data-cpn-ov-savings>Tk. 0</strong>
+                </div>
+                <div class="cust-dos-box">
+                  <span>Min. Basket</span>
+                  <strong data-cpn-ov-min>Tk. 0</strong>
+                </div>
+                <div class="cust-dos-box">
+                  <span>Max Cap</span>
+                  <strong data-cpn-ov-cap>No cap</strong>
+                </div>
+              </div>
+
+              <div class="cust-ov-meta" data-cpn-ov-meta></div>
+
+              <div class="cust-ov-creative" data-cpn-ov-desc-box>
+                <span class="cust-metric-label">Campaign Note</span>
+                <p class="cpn-ov-desc" data-cpn-ov-desc>—</p>
+              </div>
+
+              <div class="cust-ov-sec">
+                <h4>Orders Using This Promo</h4>
+                <ul class="cust-dossier-list" data-cpn-ov-orders></ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== JOURNAL & GUIDES (TWO-PANE PUBLISHING STUDIO) ==================== -->
+        <section class="journal-stack" data-view-panel="journal" hidden>
+          <!-- A. Single-Row Dense Editorial Control Ribbon -->
+          <div class="dash-card jn-ribbon">
+            <div class="jn-ribbon-left">
+              <div class="prod-search-wrap jn-search-wrap">
+                <svg class="prod-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.8" fill="none" stroke="currentColor" stroke-width="1.7" />
+                  <path d="M16.2 16.2L20 20" fill="none" stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" />
+                </svg>
+                <input type="search" class="prod-search-input" data-jn-search
+                  placeholder="Search essays…" aria-label="Search journal articles">
+              </div>
+
+              <div class="jn-topic-chips" data-jn-topic-tabs role="tablist" aria-label="Filter by topic"></div>
+            </div>
+
+            <div class="jn-ribbon-right">
+              <div class="filter-pills" role="group" aria-label="Filter article status">
+                <button type="button" class="pill-btn is-active" data-jn-status="all">All</button>
+                <button type="button" class="pill-btn" data-jn-status="published">Published</button>
+                <button type="button" class="pill-btn" data-jn-status="draft">Drafts</button>
+              </div>
+
+              <select class="prod-select" data-jn-sort aria-label="Sort articles">
+                <option value="newest">Newest</option>
+                <option value="read_desc">Longest Read</option>
+                <option value="title_asc">Title A&ndash;Z</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- B. Two-Pane Editorial Desk -->
+          <div class="jn-desk-grid">
+            <!-- Left Pane: Visual Issue Archive Shelf -->
+            <aside class="dash-card jn-shelf-card" aria-label="Issue archive">
+              <div class="jn-shelf-head">
+                <div>
+                  <span class="jn-shelf-kicker">Issue Archive</span>
+                  <p class="jn-shelf-summary" data-jn-summary-line>0 published &middot; 0 drafts</p>
+                </div>
+                <button type="button" class="pill-btn is-active" data-jn-compose>+ Compose</button>
+              </div>
+
+              <div class="jn-shelf-list" data-jn-shelf></div>
+
+              <div class="prod-empty jn-empty" data-jn-empty hidden>
+                <h3>No matching essays</h3>
+                <p>Clear your search or switch filters.</p>
+                <button type="button" class="pill-btn is-active" data-jn-reset>Reset filters</button>
+              </div>
+
+              <div class="jn-shelf-foot">
+                <span data-jn-range-label>0 essays</span>
+                <span>Click to inspect or edit</span>
+              </div>
+            </aside>
+
+            <!-- Right Pane: Sticky Dual-Mode Reader & Inline Composer Stage -->
+            <div class="dash-card jn-stage-card">
+              <div class="jn-stage-topbar">
+                <div class="jn-stage-left">
+                  <div class="jn-mode-tabs" role="tablist" aria-label="Stage mode">
+                    <button type="button" role="tab" class="jn-mode-btn is-active" data-jn-mode="preview"
+                      aria-selected="true">Reader Preview</button>
+                    <button type="button" role="tab" class="jn-mode-btn" data-jn-mode="edit"
+                      aria-selected="false">Inline Editor</button>
+                  </div>
+                  <span class="jn-stage-pill" data-jn-stage-pill hidden>Unsaved</span>
+                </div>
+
+                <div class="jn-stage-actions" data-jn-stage-actions></div>
+              </div>
+
+              <!-- Mode 1: Reader Preview -->
+              <div class="jn-preview-pane" data-jn-preview-pane></div>
+
+              <!-- Mode 2: Inline Editor -->
+              <div class="jn-editor-pane" data-jn-editor-pane hidden>
+                <form id="jn-form" class="jn-inline-form" data-jn-form novalidate>
+                  <input type="hidden" name="article_id" value="">
+
+                  <div class="drawer-media-box jn-media-compact">
+                    <div class="drawer-thumb">
+                      <img data-jn-preview alt="Cover preview" hidden>
+                      <svg data-jn-placeholder viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="none" stroke="currentColor"
+                          stroke-width="1.5" />
+                        <circle cx="9" cy="10" r="1.5" fill="currentColor" />
+                        <path d="M5 17l4.5-4.5 3.2 3.2 2.8-2.8L19 16.5" fill="none" stroke="currentColor"
+                          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </div>
+                    <div class="drawer-media-controls">
+                      <div class="drawer-media-actions">
+                        <label class="drawer-upload-btn">
+                          <input type="file" accept="image/*" data-jn-file hidden>
+                          <span>Upload Cover</span>
+                        </label>
+                        <span class="drawer-upload-status" data-jn-upload-status>Auto-uploads to Cloudinary</span>
+                      </div>
+                      <input type="url" class="drawer-input" name="cover_image" data-jn-img-url
+                        placeholder="Or paste cover image URL…">
+                    </div>
+                  </div>
+
+                  <div class="drawer-grid-2">
+                    <label class="drawer-field">
+                      <span>Article Title *</span>
+                      <input type="text" class="drawer-input" name="title" maxlength="220"
+                        placeholder="e.g., Why 100% cotton paper outlasts everything else." required>
+                    </label>
+                    <label class="drawer-field">
+                      <span>URL Slug</span>
+                      <input type="text" class="drawer-input" name="slug" maxlength="120"
+                        placeholder="auto-generated-from-title">
+                    </label>
+                  </div>
+
+                  <div class="jn-grid-4">
+                    <label class="drawer-field">
+                      <span>Topic / Tag *</span>
+                      <select class="drawer-input" name="category_tag" required>
+                        <option value="Cover Essay">Cover Essay</option>
+                        <option value="Origins">Origins</option>
+                        <option value="Materials">Materials</option>
+                        <option value="Tutorial">Tutorial</option>
+                        <option value="Paper & Ink">Paper &amp; Ink</option>
