@@ -1,4 +1,4 @@
-/* Page-scoped Dispatch & Checkout styles for checkout.html */
+/* Page-scoped Dispatch & Checkout styles for checkout.jsp */
 .ck-main {
   min-height: 74vh;
   padding: clamp(28px, 4.4vw, 52px) 0 clamp(72px, 8vw, 112px);
