@@ -1108,6 +1108,31 @@
   margin-bottom: 10px;
 }
 
+.pd-rev-reply {
+  margin: 4px 0 12px;
+  padding: 11px 14px;
+  border-radius: 6px;
+  border-left: 2px solid var(--plum);
+  background: rgba(104, 70, 95, 0.055);
+}
+
+.pd-rev-reply strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--plum-deep);
+  margin-bottom: 3px;
+}
+
+.pd-rev-reply p {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--charcoal);
+  margin: 0;
+}
+
 .pd-rev-foot {
   display: flex;
   align-items: center;

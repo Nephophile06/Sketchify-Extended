@@ -225,6 +225,13 @@
             </svg>
             <span>New Article</span>
           </button>
+
+          <button type="button" class="prod-primary-btn" data-open-add-faq hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>Add Studio FAQ</span>
+          </button>
         </div>
 
         <!-- ==================== MAIN OVERVIEW PANEL ==================== -->
@@ -1290,6 +1297,98 @@
           </div>
         </section>
 
+        <!-- ==================== REVIEWS & Q&A MODERATION DESK ==================== -->
+        <section class="rq-panel" data-view-panel="reviews" hidden>
+          <!-- 1. Calm 4-Column Hairline Summary Band -->
+          <div class="dash-card rq-summary-band">
+            <div class="rq-sum-col rq-sum-col--rating">
+              <span class="rq-sum-label">Catalogue Rating</span>
+              <div class="rq-sum-score-row">
+                <strong class="rq-score-big" data-rq-avg>0.0</strong>
+                <div class="rq-score-meta">
+                  <span class="rq-stars-row" data-rq-stars aria-hidden="true">★★★★★</span>
+                  <span class="rq-sum-sub" data-rq-rev-sub>0 reviews</span>
+                </div>
+              </div>
+              <div class="rq-star-pills" data-rq-star-pills aria-label="Filter by star rating"></div>
+            </div>
+
+            <button type="button" class="rq-sum-col rq-sum-col--btn" data-rq-jump="pending-reviews">
+              <span class="rq-sum-label">Pending Reviews</span>
+              <strong class="rq-sum-val rq-sum-val--amber" data-rq-pending-cnt>0</strong>
+              <span class="rq-sum-cta">Awaiting approval &rarr;</span>
+            </button>
+
+            <button type="button" class="rq-sum-col rq-sum-col--btn" data-rq-jump="unanswered-qa">
+              <span class="rq-sum-label">Open Buyer Q&amp;A</span>
+              <strong class="rq-sum-val rq-sum-val--plum" data-rq-unanswered-cnt>0</strong>
+              <span class="rq-sum-cta">Questions to answer &rarr;</span>
+            </button>
+
+            <div class="rq-sum-col">
+              <span class="rq-sum-label">Published Live</span>
+              <strong class="rq-sum-val" data-rq-live-cnt>0</strong>
+              <span class="rq-sum-sub" data-rq-resp-rate>0% Q&amp;A answered</span>
+            </div>
+          </div>
+
+          <!-- 2. Unified Filter Toolbar -->
+          <div class="dash-card rq-toolbar">
+            <div class="rq-toolbar-left">
+              <div class="rq-stream-tabs" role="tablist" aria-label="Moderation stream type">
+                <button type="button" role="tab" class="rq-stream-tab is-active" data-rq-stream-tab="all" aria-selected="true">
+                  All <em data-rq-cnt-all>0</em>
+                </button>
+                <button type="button" role="tab" class="rq-stream-tab" data-rq-stream-tab="reviews" aria-selected="false">
+                  Reviews <em data-rq-cnt-rev>0</em>
+                </button>
+                <button type="button" role="tab" class="rq-stream-tab" data-rq-stream-tab="qa" aria-selected="false">
+                  Q&amp;A <em data-rq-cnt-qa>0</em>
+                </button>
+              </div>
+
+              <div class="rq-status-pills" role="group" aria-label="Status filter">
+                <button type="button" class="pill-btn is-active" data-rq-status="all">All</button>
+                <button type="button" class="pill-btn" data-rq-status="action">Needs Action</button>
+                <button type="button" class="pill-btn" data-rq-status="live">Live</button>
+                <button type="button" class="pill-btn" data-rq-status="hidden">Hidden</button>
+              </div>
+
+              <button type="button" class="rq-active-chip" data-rq-active-chip hidden></button>
+            </div>
+
+            <div class="rq-toolbar-right">
+              <select class="prod-select rq-select" data-rq-prod-filter aria-label="Filter by product">
+                <option value="all">All Products</option>
+              </select>
+
+              <div class="rq-search-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+                  <path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <input type="search" class="rq-search-input" data-rq-search placeholder="Search piece, author, text…">
+              </div>
+
+              <select class="prod-select rq-select rq-sort-select" data-rq-sort aria-label="Sort threads">
+                <option value="priority">Action first</option>
+                <option value="newest">Newest</option>
+                <option value="lowest">Lowest rating</option>
+                <option value="highest">Highest rating</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 3. Spacious 2-Column Editorial Thread Grid -->
+          <div class="rq-grid" data-rq-stream></div>
+
+          <div class="dash-card rq-empty" data-rq-empty hidden>
+            <h3>No matching threads</h3>
+            <p>Switch filters or clear your search to view community reviews and buyer questions.</p>
+            <button type="button" class="pill-btn is-active" data-rq-reset>Reset filters</button>
+          </div>
+        </section>
+
         <!-- ==================== SIDEBAR MODULE PREVIEW PANEL ==================== -->
         <section class="dash-card module-preview" data-view-panel="module-preview" hidden>
           <p class="panel-eyebrow" data-preview-eyebrow>Studio Module</p>
@@ -1649,6 +1748,71 @@
         <div class="cust-drawer-foot-right">
           <button type="button" class="pill-btn" data-cpn-drawer-close>Cancel</button>
           <button type="submit" form="cpn-form" class="prod-primary-btn" data-cpn-save>Save Promo</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== ADD STUDIO FAQ SLIDE-OVER DRAWER ==================== -->
+  <div class="prod-drawer-backdrop" data-rq-faq-drawer hidden>
+    <aside class="prod-drawer-panel cust-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="rq-faq-drawer-title">
+      <div class="prod-drawer-head">
+        <div>
+          <p class="panel-eyebrow">Community Q&amp;A</p>
+          <h2 id="rq-faq-drawer-title">Add Studio FAQ</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-rq-faq-close aria-label="Close FAQ drawer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="cust-drawer-scroll">
+        <form id="rq-faq-form" class="prod-form cust-form" data-rq-faq-form novalidate>
+          <label class="drawer-field">
+            <span>Product *</span>
+            <select class="drawer-input" name="product_id" data-rq-faq-product-select required>
+              <option value="">Select a product…</option>
+            </select>
+          </label>
+
+          <div class="drawer-grid-2">
+            <label class="drawer-field">
+              <span>Asker Label</span>
+              <input type="text" class="drawer-input" name="asker_name" value="Studio FAQ" maxlength="120">
+            </label>
+            <label class="drawer-field">
+              <span>Visibility</span>
+              <select class="drawer-input" name="is_published">
+                <option value="1">Published</option>
+                <option value="0">Hidden</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="drawer-field">
+            <span>Buyer Question *</span>
+            <textarea class="drawer-input drawer-textarea" name="question_text" rows="3" maxlength="1000"
+              placeholder="e.g., Does this bleed through 120 gsm dot-grid paper?" required></textarea>
+          </label>
+
+          <label class="drawer-field">
+            <span>Official Studio Answer</span>
+            <textarea class="drawer-input drawer-textarea" name="answer_text" rows="4" maxlength="1500"
+              placeholder="Write a clear, helpful studio reply…"></textarea>
+          </label>
+
+          <p class="drawer-alert" data-rq-faq-alert role="alert" hidden></p>
+        </form>
+      </div>
+
+      <div class="prod-drawer-foot cust-drawer-foot">
+        <span></span>
+        <div class="cust-drawer-foot-right">
+          <button type="button" class="pill-btn" data-rq-faq-close>Cancel</button>
+          <button type="submit" form="rq-faq-form" class="prod-primary-btn" data-rq-faq-save>Publish FAQ</button>
         </div>
       </div>
     </aside>

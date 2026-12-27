@@ -552,6 +552,9 @@
           '</div>' +
         '</div>' +
         '<p class="pd-rev-body">' + esc(r.body) + '</p>' +
+        (r.adminReply
+          ? '<div class="pd-rev-reply"><strong>Sketchify Studio</strong><p>' + esc(r.adminReply) + '</p></div>'
+          : '') +
         '<div class="pd-rev-foot">' +
           '<span>' + esc(r.date || "Just now") + '</span>' +
           '<button type="button" class="pd-helpful-btn' + (voted ? " is-voted" : "") + '" data-help-id="' + esc(r.id) + '">' +
@@ -671,7 +674,12 @@
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rating: selectedRating, review_text: "[" + surface + "] " + bodyText })
+        body: JSON.stringify({
+          author_name: author,
+          surface_tag: surface,
+          rating: selectedRating,
+          review_text: bodyText
+        })
       }).catch(function () {});
 
       reviewForm.elements.body.value = "";
@@ -708,14 +716,13 @@
       localQa.unshift(newQa);
       try { localStorage.setItem(QA_STORE_KEY, JSON.stringify(localQa.slice(0, 10))); } catch (_) {}
 
-      fetch(API_BASE + "/api/contact", {
+      fetch(API_BASE + "/api/products/" + encodeURIComponent(PRODUCT.slug) + "/questions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          sender_name: name,
-          sender_email: email,
-          subject: "Product Q&A: " + PRODUCT.title,
-          message: q
+          asker_name: name,
+          asker_email: email,
+          question_text: q
         })
       }).catch(function () {});
 
@@ -731,21 +738,56 @@
     .then(function (data) {
       if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) return;
       data.items.forEach(function (row) {
-        var txt = String(row.REVIEW_TEXT || "");
-        if (!txt || reviews.some(function (x) { return x.body === txt; })) return;
+        var txt = String(row.REVIEW_TEXT || "").trim();
+        if (!txt) return;
+        var normTxt = txt.toLowerCase();
+        var existing = reviews.find(function (x) { return String(x.body || "").trim().toLowerCase() === normTxt; });
+        var adminReply = String(row.ADMIN_REPLY || "").trim();
+        if (existing) {
+          if (adminReply) existing.adminReply = adminReply;
+          if (row.SURFACE_TAG) existing.surface = row.SURFACE_TAG;
+          if (row.HELPFUL_COUNT != null) existing.helpful = Math.max(Number(existing.helpful || 0), Number(row.HELPFUL_COUNT || 0));
+          return;
+        }
         reviews.unshift({
           id: "db-" + row.REVIEW_ID,
           author: row.AUTHOR_NAME || "Customer",
           skill: row.SKILL_LEVEL || "Artist",
-          surface: "Sketchbook",
+          surface: row.SURFACE_TAG || "Sketchbook",
           rating: Number(row.RATING || 5),
           date: row.CREATED_AT ? new Date(row.CREATED_AT).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "Recent",
           body: txt,
-          helpful: 0
+          adminReply: adminReply,
+          helpful: Number(row.HELPFUL_COUNT || 0)
         });
       });
       renderRatingsSummary();
       renderReviews();
+    })
+    .catch(function () {});
+
+  fetch(API_BASE + "/api/products/" + encodeURIComponent(PRODUCT.slug) + "/questions")
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) return;
+      data.items.forEach(function (row) {
+        var qText = String(row.QUESTION_TEXT || "").trim();
+        var aText = String(row.ANSWER_TEXT || "").trim();
+        if (!qText || !aText) return;
+        var normQ = qText.toLowerCase();
+        var existing = qaList.find(function (x) { return String(x.q || "").trim().toLowerCase() === normQ; });
+        if (existing) {
+          existing.a = aText;
+          return;
+        }
+        qaList.unshift({
+          id: "dbq-" + row.QUESTION_ID,
+          q: qText,
+          a: aText
+        });
+      });
+      renderRatingsSummary();
+      renderQa();
     })
     .catch(function () {});
 
