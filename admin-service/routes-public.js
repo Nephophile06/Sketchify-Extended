@@ -1,5 +1,6 @@
 'use strict';
 
+const oracledb = require('oracledb');
 const db = require('./db');
 const { normalizeCouponCode, computeCouponState, formatCouponBenefit, evaluateCoupon } = require('./coupons-util');
 
@@ -95,6 +96,92 @@ async function handlePublicApi(req, res, parsedUrl, sendJson, readJsonBody) {
       sendJson(res, 200, result);
     } catch (err) {
       sendJson(res, 500, { ok: false, message: 'Could not verify promo code.' });
+    }
+    return true;
+  }
+
+  // POST /api/products/:slug/reviews
+  if (method === 'POST' && pathname.startsWith('/api/products/') && pathname.endsWith('/reviews')) {
+    const slug = decodeURIComponent(pathname.slice('/api/products/'.length, -'/reviews'.length)).trim();
+    if (!slug || slug.includes('/')) return false;
+    let body;
+    try { body = await readJsonBody(req, 16384); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    const rating = Math.round(Number(body.rating));
+    const reviewText = String(body.review_text || '').trim().slice(0, 1000);
+    const authorName = String(body.author_name || 'Verified Artist').trim().slice(0, 120) || 'Verified Artist';
+    const surfaceTag = String(body.surface_tag || 'Sketchbook').trim().slice(0, 60) || 'Sketchbook';
+    if (!Number.isFinite(rating) || rating < 1 || rating > 5 || reviewText.length < 4) {
+      sendJson(res, 400, { ok: false, message: 'Rating (1–5) and a short review are required.' });
+      return true;
+    }
+    try {
+      const pRes = await db.query('SELECT product_id FROM products WHERE slug = :slug', { slug });
+      if (!pRes.rows.length) {
+        sendJson(res, 404, { ok: false, message: 'Product not found.' });
+        return true;
+      }
+      const ins = await db.query(
+        `INSERT INTO product_reviews (product_id, user_id, author_name, surface_tag, rating, review_text, is_approved)
+         VALUES (:pid, NULL, :authorName, :surfaceTag, :rating, :reviewText, 0)
+         RETURNING review_id INTO :rid`,
+        {
+          pid: pRes.rows[0].PRODUCT_ID,
+          authorName,
+          surfaceTag,
+          rating,
+          reviewText,
+          rid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+        },
+        { autoCommit: true }
+      );
+      sendJson(res, 201, { ok: true, review_id: ins.outBinds.rid[0], status: 'pending' });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to submit review.' });
+    }
+    return true;
+  }
+
+  // POST /api/products/:slug/questions
+  if (method === 'POST' && pathname.startsWith('/api/products/') && pathname.endsWith('/questions')) {
+    const slug = decodeURIComponent(pathname.slice('/api/products/'.length, -'/questions'.length)).trim();
+    if (!slug || slug.includes('/')) return false;
+    let body;
+    try { body = await readJsonBody(req, 16384); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    const askerName = String(body.asker_name || body.name || '').trim().slice(0, 120);
+    const askerEmail = String(body.asker_email || body.email || '').trim().toLowerCase().slice(0, 160) || null;
+    const questionText = String(body.question_text || body.question || '').trim().slice(0, 1000);
+    if (!askerName || questionText.length < 5) {
+      sendJson(res, 400, { ok: false, message: 'Name and a question (5+ chars) are required.' });
+      return true;
+    }
+    try {
+      const pRes = await db.query('SELECT product_id FROM products WHERE slug = :slug', { slug });
+      if (!pRes.rows.length) {
+        sendJson(res, 404, { ok: false, message: 'Product not found.' });
+        return true;
+      }
+      const ins = await db.query(
+        `INSERT INTO product_questions (product_id, user_id, asker_name, asker_email, question_text, is_published)
+         VALUES (:pid, NULL, :askerName, :askerEmail, :questionText, 1)
+         RETURNING question_id INTO :qid`,
+        {
+          pid: pRes.rows[0].PRODUCT_ID,
+          askerName,
+          askerEmail,
+          questionText,
+          qid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+        },
+        { autoCommit: true }
+      );
+      sendJson(res, 201, { ok: true, question_id: ins.outBinds.qid[0] });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to submit question.' });
     }
     return true;
   }
@@ -224,11 +311,13 @@ async function handlePublicApi(req, res, parsedUrl, sendJson, readJsonBody) {
     if (!slug || slug.includes('/')) return false;
     try {
       const r = await db.query(
-        `SELECT pr.review_id, pr.rating, pr.review_text, pr.created_at,
-                u.full_name AS author_name, u.skill_level
+        `SELECT pr.review_id, pr.rating, pr.review_text, pr.surface_tag,
+                pr.admin_reply, pr.replied_at, pr.helpful_count, pr.created_at,
+                COALESCE(pr.author_name, u.full_name, 'Artist') AS author_name,
+                COALESCE(u.skill_level, 'Artist') AS skill_level
          FROM product_reviews pr
          JOIN products p ON p.product_id = pr.product_id
-         JOIN users u ON u.user_id = pr.user_id
+         LEFT JOIN users u ON u.user_id = pr.user_id
          WHERE p.slug = :slug AND pr.is_approved = 1
          ORDER BY pr.created_at DESC`,
         { slug }
@@ -236,6 +325,29 @@ async function handlePublicApi(req, res, parsedUrl, sendJson, readJsonBody) {
       sendJson(res, 200, { ok: true, items: r.rows });
     } catch (err) {
       sendJson(res, 500, { ok: false, error: 'Failed to load reviews' });
+    }
+    return true;
+  }
+
+  // 3b. GET /api/products/:slug/questions
+  if (pathname.startsWith('/api/products/') && pathname.endsWith('/questions')) {
+    const slug = decodeURIComponent(
+      pathname.slice('/api/products/'.length, -'/questions'.length)
+    ).trim();
+    if (!slug || slug.includes('/')) return false;
+    try {
+      const r = await db.query(
+        `SELECT pq.question_id, pq.asker_name, pq.question_text, pq.answer_text,
+                pq.answered_by, pq.created_at, pq.answered_at
+         FROM product_questions pq
+         JOIN products p ON p.product_id = pq.product_id
+         WHERE p.slug = :slug AND pq.is_published = 1 AND pq.answer_text IS NOT NULL
+         ORDER BY pq.created_at DESC`,
+        { slug }
+      );
+      sendJson(res, 200, { ok: true, items: r.rows });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: 'Failed to load questions' });
     }
     return true;
   }

@@ -179,7 +179,7 @@ function buildRangeStats(orders, users, days) {
 }
 
 async function buildLiveOverview() {
-  const [catRes, prodRes, bundleRes, userRes, ordRes, soldRes, revRes, fbRes, subRes, cpnRes, jnRes] = await Promise.all([
+  const [catRes, prodRes, bundleRes, userRes, ordRes, soldRes, revRes, qnaRes, fbRes, subRes, cpnRes, jnRes] = await Promise.all([
     db.query(`
       SELECT c.slug, c.display_name AS label, c.group_name,
              COUNT(p.product_id) AS cnt,
@@ -208,6 +208,7 @@ async function buildLiveOverview() {
       GROUP BY oi.product_id
     `),
     db.query('SELECT COUNT(*) AS cnt FROM product_reviews WHERE is_approved = 0'),
+    db.query('SELECT COUNT(*) AS cnt FROM product_questions WHERE answer_text IS NULL'),
     db.query("SELECT COUNT(*) AS cnt FROM contact_feedback WHERE status = 'OPEN'"),
     db.query('SELECT COUNT(*) AS cnt FROM newsletter_subscribers'),
     db.query('SELECT COUNT(*) AS cnt FROM coupons WHERE is_active = 1 AND (expires_at IS NULL OR expires_at >= CURRENT_TIMESTAMP)'),
@@ -309,6 +310,9 @@ async function buildLiveOverview() {
     .sort((a, b) => b.unitsSold - a.unitsSold || b.rating - a.rating)
     .slice(0, 6);
 
+  const pendingReviews = Number(revRes.rows[0]?.CNT || 0);
+  const unansweredQuestions = Number(qnaRes.rows[0]?.CNT || 0);
+
   return {
     generatedAt: new Date().toISOString(),
     source: 'oracle',
@@ -327,7 +331,9 @@ async function buildLiveOverview() {
       inStockRatePct: totalProducts ? Number(((inStockCount / totalProducts) * 100).toFixed(1)) : 100,
       lowStockCount: lowStock.length,
       giftParcelPct,
-      pendingModerationCount: Number(revRes.rows[0]?.CNT || 0),
+      pendingModerationCount: pendingReviews + unansweredQuestions,
+      pendingReviewsCount: pendingReviews,
+      unansweredQuestionsCount: unansweredQuestions,
       openFeedbackCount: Number(fbRes.rows[0]?.CNT || 0),
       newsletterCount: Number(subRes.rows[0]?.CNT || 0),
       activeCouponsCount: Number(cpnRes.rows[0]?.CNT || 0),
@@ -1913,6 +1919,421 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
         sendJson(res, 200, { ok: true, deleted_id: aid, ...payload });
       } catch (err) {
         sendJson(res, 500, { ok: false, message: 'Failed to delete journal article.' });
+      }
+      return true;
+    }
+  }
+
+  // 4d. Admin Reviews & Q&A Helpers & Routes
+  async function recalculateProductRating(productId) {
+    if (!productId) return;
+    const r = await db.query(
+      'SELECT COUNT(*) AS cnt, ROUND(AVG(rating), 1) AS avg_r FROM product_reviews WHERE product_id = :pid AND is_approved = 1',
+      { pid: productId }
+    );
+    const cnt = Number(r.rows[0]?.CNT || 0);
+    if (cnt > 0 && r.rows[0]?.AVG_R != null) {
+      await db.query(
+        'UPDATE products SET rating = :avgR WHERE product_id = :pid',
+        { avgR: Number(r.rows[0].AVG_R), pid: productId },
+        { autoCommit: true }
+      );
+    }
+  }
+
+  async function fetchAdminReviewsQnaPayload() {
+    const [revRes, qRes, catRes] = await Promise.all([
+      db.query(`
+        SELECT pr.review_id, pr.product_id, pr.user_id,
+               COALESCE(pr.author_name, u.full_name, 'Artist') AS author_name,
+               COALESCE(u.skill_level, 'Artist') AS skill_level,
+               COALESCE(pr.surface_tag, 'Sketchbook') AS surface_tag,
+               pr.rating, pr.review_text, pr.is_approved,
+               pr.admin_reply, pr.replied_at, pr.helpful_count, pr.created_at,
+               p.title AS product_title, p.slug AS product_slug,
+               p.image_path AS product_image, c.display_name AS category_name
+        FROM product_reviews pr
+        JOIN products p ON p.product_id = pr.product_id
+        JOIN categories c ON c.category_id = p.category_id
+        LEFT JOIN users u ON u.user_id = pr.user_id
+        ORDER BY pr.is_approved ASC, pr.created_at DESC, pr.review_id DESC
+      `),
+      db.query(`
+        SELECT pq.question_id, pq.product_id, pq.user_id,
+               pq.asker_name, pq.asker_email, pq.question_text,
+               pq.answer_text, pq.answered_by, pq.is_published,
+               pq.created_at, pq.answered_at,
+               p.title AS product_title, p.slug AS product_slug,
+               p.image_path AS product_image, c.display_name AS category_name
+        FROM product_questions pq
+        JOIN products p ON p.product_id = pq.product_id
+        JOIN categories c ON c.category_id = p.category_id
+        ORDER BY CASE WHEN pq.answer_text IS NULL THEN 0 ELSE 1 END ASC, pq.created_at DESC, pq.question_id DESC
+      `),
+      db.query(`
+        SELECT p.product_id, p.title, p.slug, c.display_name AS category_name
+        FROM products p
+        JOIN categories c ON c.category_id = p.category_id
+        ORDER BY LOWER(p.title) ASC
+      `),
+    ]);
+
+    const reviews = revRes.rows.map((r) => ({
+      review_id: r.REVIEW_ID,
+      product_id: r.PRODUCT_ID,
+      user_id: r.USER_ID || null,
+      author_name: r.AUTHOR_NAME || 'Artist',
+      skill_level: r.SKILL_LEVEL || 'Artist',
+      surface_tag: r.SURFACE_TAG || 'Sketchbook',
+      rating: Number(r.RATING || 5),
+      review_text: r.REVIEW_TEXT || '',
+      is_approved: Number(r.IS_APPROVED) === 1 ? 1 : 0,
+      admin_reply: r.ADMIN_REPLY || '',
+      replied_at: r.REPLIED_AT ? new Date(r.REPLIED_AT).toISOString() : null,
+      helpful_count: Number(r.HELPFUL_COUNT || 0),
+      created_at: r.CREATED_AT ? new Date(r.CREATED_AT).toISOString() : null,
+      product_title: r.PRODUCT_TITLE || '',
+      product_slug: r.PRODUCT_SLUG || '',
+      product_image: r.PRODUCT_IMAGE || '',
+      category_name: r.CATEGORY_NAME || '',
+    }));
+
+    const questions = qRes.rows.map((q) => ({
+      question_id: q.QUESTION_ID,
+      product_id: q.PRODUCT_ID,
+      user_id: q.USER_ID || null,
+      asker_name: q.ASKER_NAME || 'Reader',
+      asker_email: q.ASKER_EMAIL || '',
+      question_text: q.QUESTION_TEXT || '',
+      answer_text: q.ANSWER_TEXT || '',
+      answered_by: q.ANSWERED_BY || '',
+      is_published: Number(q.IS_PUBLISHED) === 1 ? 1 : 0,
+      created_at: q.CREATED_AT ? new Date(q.CREATED_AT).toISOString() : null,
+      answered_at: q.ANSWERED_AT ? new Date(q.ANSWERED_AT).toISOString() : null,
+      product_title: q.PRODUCT_TITLE || '',
+      product_slug: q.PRODUCT_SLUG || '',
+      product_image: q.PRODUCT_IMAGE || '',
+      category_name: q.CATEGORY_NAME || '',
+    }));
+
+    const starDist = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    let starSum = 0;
+    let reviewsPending = 0;
+    let reviewsApproved = 0;
+    const prodAgg = new Map();
+
+    const ensureProdAgg = (item) => {
+      if (!prodAgg.has(item.product_id)) {
+        prodAgg.set(item.product_id, {
+          product_id: item.product_id,
+          slug: item.product_slug,
+          title: item.product_title,
+          image_path: item.product_image,
+          category_name: item.category_name,
+          reviewCount: 0,
+          questionCount: 0,
+          pendingCount: 0,
+          ratingSum: 0,
+        });
+      }
+      return prodAgg.get(item.product_id);
+    };
+
+    for (const r of reviews) {
+      const k = Math.max(1, Math.min(5, Math.round(r.rating)));
+      starDist[k] += 1;
+      starSum += r.rating;
+      if (r.is_approved === 1) reviewsApproved += 1;
+      else reviewsPending += 1;
+      const agg = ensureProdAgg(r);
+      agg.reviewCount += 1;
+      agg.ratingSum += r.rating;
+      if (r.is_approved === 0) agg.pendingCount += 1;
+    }
+
+    let questionsUnanswered = 0;
+    let questionsAnswered = 0;
+    let questionsPublishedLive = 0;
+    for (const q of questions) {
+      const answered = q.answer_text.trim().length > 0;
+      if (answered) {
+        questionsAnswered += 1;
+        if (q.is_published === 1) questionsPublishedLive += 1;
+      } else {
+        questionsUnanswered += 1;
+      }
+      const agg = ensureProdAgg(q);
+      agg.questionCount += 1;
+      if (!answered) agg.pendingCount += 1;
+    }
+
+    const discussedProducts = [...prodAgg.values()]
+      .map((p) => ({
+        product_id: p.product_id,
+        slug: p.slug,
+        title: p.title,
+        image_path: p.image_path,
+        category_name: p.category_name,
+        reviewCount: p.reviewCount,
+        questionCount: p.questionCount,
+        pendingCount: p.pendingCount,
+        avgRating: p.reviewCount ? Number((p.ratingSum / p.reviewCount).toFixed(1)) : 0,
+      }))
+      .sort((a, b) => (b.reviewCount + b.questionCount) - (a.reviewCount + a.questionCount) || b.pendingCount - a.pendingCount)
+      .slice(0, 8);
+
+    const summary = {
+      reviewsTotal: reviews.length,
+      reviewsPending,
+      reviewsApproved,
+      avgRating: reviews.length ? Number((starSum / reviews.length).toFixed(1)) : 0,
+      starDist,
+      questionsTotal: questions.length,
+      questionsUnanswered,
+      questionsAnswered,
+      answeredRatePct: questions.length ? Math.round((questionsAnswered / questions.length) * 100) : 100,
+      livePublishedCount: reviewsApproved + questionsPublishedLive,
+      actionQueueCount: reviewsPending + questionsUnanswered,
+    };
+
+    const productsCatalog = catRes.rows.map((p) => ({
+      product_id: p.PRODUCT_ID,
+      title: p.TITLE,
+      slug: p.SLUG,
+      category_name: p.CATEGORY_NAME,
+    }));
+
+    return { summary, reviews, questions, discussedProducts, productsCatalog };
+  }
+
+  if (method === 'GET' && pathname === '/api/admin/reviews-qna') {
+    try {
+      const payload = await fetchAdminReviewsQnaPayload();
+      sendJson(res, 200, { ok: true, ...payload });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to load reviews & Q&A.' });
+    }
+    return true;
+  }
+
+  const revStatusMatch = pathname.match(/^\/api\/admin\/reviews\/(\d+)\/status$/);
+  if (method === 'PATCH' && revStatusMatch) {
+    const rid = Number(revStatusMatch[1]);
+    let body;
+    try { body = await readJsonBody(req); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    const isApproved = Number(body.is_approved);
+    if (![0, 1].includes(isApproved)) {
+      sendJson(res, 400, { ok: false, message: 'is_approved must be 0 or 1.' });
+      return true;
+    }
+    try {
+      const cur = await db.query('SELECT product_id FROM product_reviews WHERE review_id = :rid', { rid });
+      if (!cur.rows.length) {
+        sendJson(res, 404, { ok: false, message: 'Review not found.' });
+        return true;
+      }
+      await db.query(
+        'UPDATE product_reviews SET is_approved = :isApproved WHERE review_id = :rid',
+        { isApproved, rid },
+        { autoCommit: true }
+      );
+      await recalculateProductRating(cur.rows[0].PRODUCT_ID);
+      const payload = await fetchAdminReviewsQnaPayload();
+      sendJson(res, 200, { ok: true, review_id: rid, ...payload });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to update review status.' });
+    }
+    return true;
+  }
+
+  const revReplyMatch = pathname.match(/^\/api\/admin\/reviews\/(\d+)\/reply$/);
+  if (method === 'PATCH' && revReplyMatch) {
+    const rid = Number(revReplyMatch[1]);
+    let body;
+    try { body = await readJsonBody(req, 16384); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    const reply = String(body.admin_reply ?? '').trim().slice(0, 1000);
+    const approve = body.approve === true;
+    try {
+      const cur = await db.query('SELECT product_id FROM product_reviews WHERE review_id = :rid', { rid });
+      if (!cur.rows.length) {
+        sendJson(res, 404, { ok: false, message: 'Review not found.' });
+        return true;
+      }
+      if (reply) {
+        await db.query(
+          approve
+            ? 'UPDATE product_reviews SET admin_reply = :reply, replied_at = CURRENT_TIMESTAMP, is_approved = 1 WHERE review_id = :rid'
+            : 'UPDATE product_reviews SET admin_reply = :reply, replied_at = CURRENT_TIMESTAMP WHERE review_id = :rid',
+          { reply, rid },
+          { autoCommit: true }
+        );
+      } else {
+        await db.query(
+          approve
+            ? 'UPDATE product_reviews SET admin_reply = NULL, replied_at = NULL, is_approved = 1 WHERE review_id = :rid'
+            : 'UPDATE product_reviews SET admin_reply = NULL, replied_at = NULL WHERE review_id = :rid',
+          { rid },
+          { autoCommit: true }
+        );
+      }
+      if (approve) await recalculateProductRating(cur.rows[0].PRODUCT_ID);
+      const payload = await fetchAdminReviewsQnaPayload();
+      sendJson(res, 200, { ok: true, review_id: rid, ...payload });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to save studio reply.' });
+    }
+    return true;
+  }
+
+  const revIdMatch = pathname.match(/^\/api\/admin\/reviews\/(\d+)$/);
+  if (method === 'DELETE' && revIdMatch) {
+    const rid = Number(revIdMatch[1]);
+    try {
+      const cur = await db.query('SELECT product_id FROM product_reviews WHERE review_id = :rid', { rid });
+      if (!cur.rows.length) {
+        sendJson(res, 404, { ok: false, message: 'Review not found.' });
+        return true;
+      }
+      await db.query('DELETE FROM product_reviews WHERE review_id = :rid', { rid }, { autoCommit: true });
+      await recalculateProductRating(cur.rows[0].PRODUCT_ID);
+      const payload = await fetchAdminReviewsQnaPayload();
+      sendJson(res, 200, { ok: true, deleted_id: rid, ...payload });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to delete review.' });
+    }
+    return true;
+  }
+
+  if (method === 'POST' && pathname === '/api/admin/questions') {
+    let body;
+    try { body = await readJsonBody(req, 16384); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    const productId = Number(body.product_id);
+    const questionText = String(body.question_text || '').trim().slice(0, 1000);
+    const askerName = String(body.asker_name || 'Studio FAQ').trim().slice(0, 120) || 'Studio FAQ';
+    const askerEmail = String(body.asker_email || '').trim().slice(0, 160) || null;
+    const answerText = String(body.answer_text || '').trim().slice(0, 1500) || null;
+    const isPublished = Number(body.is_published) === 0 ? 0 : 1;
+
+    if (!Number.isInteger(productId) || productId <= 0 || !questionText) {
+      sendJson(res, 400, { ok: false, message: 'Select a valid product and enter the question text.' });
+      return true;
+    }
+
+    try {
+      const pCheck = await db.query('SELECT product_id FROM products WHERE product_id = :pid', { pid: productId });
+      if (!pCheck.rows.length) {
+        sendJson(res, 404, { ok: false, message: 'Selected product was not found.' });
+        return true;
+      }
+      const adminName = (session?.admin?.fullName || 'Sketchify Studio').slice(0, 120);
+      const ins = await db.query(
+        `INSERT INTO product_questions (
+           product_id, user_id, asker_name, asker_email, question_text,
+           answer_text, answered_by, is_published, created_at, answered_at
+         ) VALUES (
+           :productId, NULL, :askerName, :askerEmail, :questionText,
+           :answerText, :answeredBy, :isPublished, CURRENT_TIMESTAMP,
+           ${answerText ? 'CURRENT_TIMESTAMP' : 'NULL'}
+         ) RETURNING question_id INTO :qid`,
+        {
+          productId,
+          askerName,
+          askerEmail,
+          questionText,
+          answerText,
+          answeredBy: answerText ? adminName : null,
+          isPublished,
+          qid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+        },
+        { autoCommit: true }
+      );
+      const qid = ins.outBinds.qid[0];
+      const payload = await fetchAdminReviewsQnaPayload();
+      sendJson(res, 201, { ok: true, question_id: qid, ...payload });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to create FAQ question.' });
+    }
+    return true;
+  }
+
+  const qIdMatch = pathname.match(/^\/api\/admin\/questions\/(\d+)$/);
+  if (qIdMatch) {
+    const qid = Number(qIdMatch[1]);
+    if (method === 'PATCH') {
+      let body;
+      try { body = await readJsonBody(req, 16384); } catch (_) {
+        sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+        return true;
+      }
+      try {
+        const cur = await db.query('SELECT question_id FROM product_questions WHERE question_id = :qid', { qid });
+        if (!cur.rows.length) {
+          sendJson(res, 404, { ok: false, message: 'Question not found.' });
+          return true;
+        }
+        const sets = [];
+        const binds = { qid };
+        if (body.answer_text !== undefined) {
+          const ans = String(body.answer_text || '').trim().slice(0, 1500);
+          if (ans) {
+            sets.push('answer_text = :ans', 'answered_by = :ansBy', 'answered_at = CURRENT_TIMESTAMP');
+            binds.ans = ans;
+            binds.ansBy = (session?.admin?.fullName || 'Sketchify Studio').slice(0, 120);
+          } else {
+            sets.push('answer_text = NULL', 'answered_by = NULL', 'answered_at = NULL');
+          }
+        }
+        if (body.is_published !== undefined) {
+          const pub = Number(body.is_published) === 0 ? 0 : 1;
+          sets.push('is_published = :pub');
+          binds.pub = pub;
+        }
+        if (body.question_text !== undefined) {
+          const qt = String(body.question_text || '').trim().slice(0, 1000);
+          if (!qt) {
+            sendJson(res, 400, { ok: false, message: 'Question text cannot be empty.' });
+            return true;
+          }
+          sets.push('question_text = :qt');
+          binds.qt = qt;
+        }
+        if (!sets.length) {
+          sendJson(res, 400, { ok: false, message: 'No updates provided.' });
+          return true;
+        }
+        await db.query(
+          `UPDATE product_questions SET ${sets.join(', ')} WHERE question_id = :qid`,
+          binds,
+          { autoCommit: true }
+        );
+        const payload = await fetchAdminReviewsQnaPayload();
+        sendJson(res, 200, { ok: true, question_id: qid, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to update question.' });
+      }
+      return true;
+    }
+
+    if (method === 'DELETE') {
+      try {
+        const del = await db.query('DELETE FROM product_questions WHERE question_id = :qid', { qid }, { autoCommit: true });
+        if (!del.rowsAffected) {
+          sendJson(res, 404, { ok: false, message: 'Question not found.' });
+          return true;
+        }
+        const payload = await fetchAdminReviewsQnaPayload();
+        sendJson(res, 200, { ok: true, deleted_id: qid, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to delete question.' });
       }
       return true;
     }

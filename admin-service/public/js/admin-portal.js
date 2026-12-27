@@ -30,6 +30,7 @@
   const customersPanel = document.querySelector('[data-view-panel="customers"]');
   const couponsPanel = document.querySelector('[data-view-panel="coupons"]');
   const journalPanel = document.querySelector('[data-view-panel="journal"]');
+  const reviewsPanel = document.querySelector('[data-view-panel="reviews"]');
   const previewPanel = document.querySelector('[data-view-panel="module-preview"]');
   const backOverviewBtn = document.querySelector('[data-back-overview]');
   const addProductBtn = document.querySelector('[data-open-add-product]');
@@ -38,6 +39,7 @@
   const addCustomerBtn = document.querySelector('[data-open-add-customer]');
   const addCouponBtn = document.querySelector('[data-open-add-coupon]');
   const addJournalBtn = document.querySelector('[data-open-add-journal]');
+  const addFaqBtn = document.querySelector('[data-open-add-faq]');
 
   const jnSummaryLine = document.querySelector('[data-jn-summary-line]');
   const jnTopicTabs = document.querySelector('[data-jn-topic-tabs]');
@@ -701,11 +703,13 @@
         (modalBackdrop && !modalBackdrop.hidden) ||
         (prodDrawer && !prodDrawer.hidden) ||
         (custDrawer && !custDrawer.hidden) ||
-        (cpnDrawer && !cpnDrawer.hidden);
+        (cpnDrawer && !cpnDrawer.hidden) ||
+        (rqFaqDrawer && !rqFaqDrawer.hidden);
       closeModal();
       closeProductDrawer();
       closeCustomerDrawer();
       closeCouponDrawer();
+      closeRqFaqDrawer();
       if (!anyOverlay && custState.selectedId && state.activeNav === 'customers') {
         custState.selectedId = null;
         renderCustomersView();
@@ -1054,12 +1058,14 @@
     if (customersPanel) customersPanel.hidden = key !== 'customers';
     if (couponsPanel) couponsPanel.hidden = key !== 'coupons';
     if (journalPanel) journalPanel.hidden = key !== 'journal';
+    if (reviewsPanel) reviewsPanel.hidden = key !== 'reviews';
     if (addProductBtn) addProductBtn.hidden = key !== 'products';
     if (addBundleBtn) addBundleBtn.hidden = key !== 'bundles';
     if (refreshOrdersBtn) refreshOrdersBtn.hidden = key !== 'orders';
     if (addCustomerBtn) addCustomerBtn.hidden = key !== 'customers';
     if (addCouponBtn) addCouponBtn.hidden = key !== 'coupons';
     if (addJournalBtn) addJournalBtn.hidden = key !== 'journal';
+    if (addFaqBtn) addFaqBtn.hidden = key !== 'reviews';
 
     if (key === 'overview') {
       if (previewPanel) previewPanel.hidden = true;
@@ -1113,6 +1119,14 @@
       if (rangeGroup) rangeGroup.hidden = true;
       if (pageHeading) pageHeading.textContent = 'Journal & Guides';
       loadAdminJournal();
+      return;
+    }
+
+    if (key === 'reviews') {
+      if (previewPanel) previewPanel.hidden = true;
+      if (rangeGroup) rangeGroup.hidden = true;
+      if (pageHeading) pageHeading.textContent = 'Reviews & Q&A';
+      loadAdminReviewsQna();
       return;
     }
 
@@ -4645,6 +4659,707 @@
       }
     });
   }
+
+  // ---------- Reviews & Q&A Moderation Desk ----------
+  const rqStarPills = document.querySelector('[data-rq-star-pills]');
+  const rqStreamEl = document.querySelector('[data-rq-stream]');
+  const rqEmptyEl = document.querySelector('[data-rq-empty]');
+  const rqResetBtn = document.querySelector('[data-rq-reset]');
+  const rqActiveChip = document.querySelector('[data-rq-active-chip]');
+  const rqProdFilter = document.querySelector('[data-rq-prod-filter]');
+  const rqSearchInput = document.querySelector('[data-rq-search]');
+  const rqSortSelect = document.querySelector('[data-rq-sort]');
+  const rqFaqDrawer = document.querySelector('[data-rq-faq-drawer]');
+  const rqFaqForm = document.querySelector('[data-rq-faq-form]');
+  const rqFaqProdSelect = document.querySelector('[data-rq-faq-product-select]');
+  const rqFaqAlert = document.querySelector('[data-rq-faq-alert]');
+  const rqFaqSave = document.querySelector('[data-rq-faq-save]');
+
+  const rqState = {
+    reviews: [],
+    questions: [],
+    discussedProducts: [],
+    productsCatalog: [],
+    summary: {
+      reviewsTotal: 0,
+      reviewsPending: 0,
+      reviewsApproved: 0,
+      avgRating: 0,
+      starDist: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+      questionsTotal: 0,
+      questionsUnanswered: 0,
+      questionsAnswered: 0,
+      answeredRatePct: 100,
+      livePublishedCount: 0,
+      actionQueueCount: 0,
+    },
+    stream: 'all',
+    status: 'all',
+    starFilter: 0,
+    productIdFilter: null,
+    sort: 'priority',
+    search: '',
+    activeComposer: null, // { kind: 'review' | 'qa', id: number }
+  };
+
+  function rqStarsHtml(rating) {
+    const n = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+  }
+
+  function rqFormatDate(iso) {
+    if (!iso) return 'Recent';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return 'Recent';
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function showRqFaqAlert(msg) {
+    if (!rqFaqAlert) return;
+    rqFaqAlert.textContent = msg || '';
+    rqFaqAlert.hidden = !msg;
+  }
+
+  function openRqFaqDrawer() {
+    if (!rqFaqDrawer) return;
+    showRqFaqAlert('');
+    rqFaqDrawer.hidden = false;
+    setTimeout(() => rqFaqProdSelect?.focus(), 60);
+  }
+
+  function closeRqFaqDrawer() {
+    if (rqFaqDrawer) rqFaqDrawer.hidden = true;
+  }
+
+  function applyReviewsQnaPayload(data) {
+    if (!data) return;
+    rqState.reviews = Array.isArray(data.reviews) ? data.reviews : [];
+    rqState.questions = Array.isArray(data.questions) ? data.questions : [];
+    rqState.discussedProducts = Array.isArray(data.discussedProducts) ? data.discussedProducts : [];
+    if (Array.isArray(data.productsCatalog) && data.productsCatalog.length) {
+      rqState.productsCatalog = data.productsCatalog;
+      renderRqFaqProdSelect();
+    }
+    if (data.summary) rqState.summary = data.summary;
+
+    const s = rqState.summary;
+    const setTxt = (sel, v) => {
+      const el = document.querySelector(sel);
+      if (el) el.textContent = String(v);
+    };
+    setTxt('[data-sb-reviews]', s.actionQueueCount);
+    setTxt('[data-rq-avg]', Number(s.avgRating || 0).toFixed(1));
+    setTxt('[data-rq-stars]', rqStarsHtml(Math.round(s.avgRating || 0)));
+    setTxt('[data-rq-rev-sub]', `${s.reviewsTotal} reviews · ${s.questionsTotal} Q&A`);
+    setTxt('[data-rq-pending-cnt]', s.reviewsPending);
+    setTxt('[data-rq-unanswered-cnt]', s.questionsUnanswered);
+    setTxt('[data-rq-resp-rate]', `${s.answeredRatePct}% Q&A answered`);
+    setTxt('[data-rq-live-cnt]', s.livePublishedCount);
+    setTxt('[data-rq-cnt-all]', s.reviewsTotal + s.questionsTotal);
+    setTxt('[data-rq-cnt-rev]', s.reviewsTotal);
+    setTxt('[data-rq-cnt-qa]', s.questionsTotal);
+
+    renderRqStarPills();
+    renderRqProductSelect();
+    renderRqActiveChip();
+    renderRqStream();
+  }
+
+  function renderRqFaqProdSelect() {
+    if (!rqFaqProdSelect) return;
+    const prev = rqFaqProdSelect.value;
+    rqFaqProdSelect.innerHTML = ['<option value="">Select a product…</option>']
+      .concat(rqState.productsCatalog.map((p) => `<option value="${p.product_id}">${esc(p.title)}</option>`))
+      .join('');
+    if (prev) rqFaqProdSelect.value = prev;
+  }
+
+  function renderRqStarPills() {
+    if (!rqStarPills) return;
+    const dist = rqState.summary.starDist || { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    const pills = [5, 4, 3, 2, 1]
+      .filter((star) => Number(dist[star] || 0) > 0)
+      .map((star) => {
+        const cnt = Number(dist[star] || 0);
+        const active = rqState.starFilter === star;
+        return `<button type="button" class="rq-star-pill${active ? ' is-active' : ''}" data-rq-star-filter="${star}" aria-pressed="${active}">${star}★ · ${cnt}</button>`;
+      });
+    rqStarPills.innerHTML = pills.join('');
+
+    rqStarPills.querySelectorAll('[data-rq-star-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const star = Number(btn.dataset.rqStarFilter);
+        rqState.starFilter = rqState.starFilter === star ? 0 : star;
+        if (rqState.starFilter > 0 && rqState.stream === 'qa') {
+          rqState.stream = 'reviews';
+          syncRqStreamTabs();
+        }
+        renderRqStarPills();
+        renderRqActiveChip();
+        renderRqStream();
+      });
+    });
+  }
+
+  function renderRqProductSelect() {
+    if (!rqProdFilter) return;
+    const curVal = rqState.productIdFilter != null ? String(rqState.productIdFilter) : 'all';
+    const opts = ['<option value="all">All Products</option>'].concat(
+      rqState.discussedProducts.map((p) => {
+        const total = p.reviewCount + p.questionCount;
+        return `<option value="${p.product_id}">${esc(p.title)} (${total})</option>`;
+      })
+    );
+    rqProdFilter.innerHTML = opts.join('');
+    rqProdFilter.value = rqState.discussedProducts.some((p) => String(p.product_id) === curVal) ? curVal : 'all';
+  }
+
+  function renderRqActiveChip() {
+    if (!rqActiveChip) return;
+    if (rqState.starFilter <= 0) {
+      rqActiveChip.hidden = true;
+      return;
+    }
+    rqActiveChip.textContent = `${rqState.starFilter}★ rating ×`;
+    rqActiveChip.hidden = false;
+  }
+
+  function syncRqStreamTabs() {
+    document.querySelectorAll('[data-rq-stream-tab]').forEach((btn) => {
+      const on = btn.dataset.rqStreamTab === rqState.stream;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+  }
+
+  function syncRqStatusPills() {
+    document.querySelectorAll('[data-rq-status]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.rqStatus === rqState.status);
+    });
+  }
+
+  function buildRqFilteredStream() {
+    const q = rqState.search.trim().toLowerCase();
+    const list = [];
+
+    if (rqState.stream === 'all' || rqState.stream === 'reviews') {
+      rqState.reviews.forEach((r) => {
+        const isPending = r.is_approved === 0;
+        if (rqState.status === 'action' && !isPending) return;
+        if (rqState.status === 'live' && isPending) return;
+        if (rqState.status === 'hidden' && !isPending) return;
+        if (rqState.starFilter > 0 && Math.round(r.rating) !== rqState.starFilter) return;
+        if (rqState.productIdFilter != null && r.product_id !== rqState.productIdFilter) return;
+        if (q) {
+          const hay = `${r.product_title} ${r.author_name} ${r.surface_tag} ${r.review_text} ${r.admin_reply}`.toLowerCase();
+          if (!hay.includes(q)) return;
+        }
+        list.push({ kind: 'review', item: r, priority: isPending ? 0 : 1, rating: r.rating, ts: new Date(r.created_at || 0).getTime() });
+      });
+    }
+
+    if (rqState.stream === 'all' || rqState.stream === 'qa') {
+      if (rqState.starFilter === 0) {
+        rqState.questions.forEach((qa) => {
+          const hasAnswer = qa.answer_text.trim().length > 0;
+          const isHidden = qa.is_published === 0;
+          if (rqState.status === 'action' && hasAnswer) return;
+          if (rqState.status === 'live' && (!hasAnswer || isHidden)) return;
+          if (rqState.status === 'hidden' && !isHidden) return;
+          if (rqState.productIdFilter != null && qa.product_id !== rqState.productIdFilter) return;
+          if (q) {
+            const hay = `${qa.product_title} ${qa.asker_name} ${qa.question_text} ${qa.answer_text}`.toLowerCase();
+            if (!hay.includes(q)) return;
+          }
+          list.push({ kind: 'qa', item: qa, priority: !hasAnswer ? 0 : 1, rating: 3, ts: new Date(qa.created_at || 0).getTime() });
+        });
+      }
+    }
+
+    list.sort((a, b) => {
+      if (rqState.sort === 'newest') return b.ts - a.ts;
+      if (rqState.sort === 'lowest') return a.rating - b.rating || b.ts - a.ts;
+      if (rqState.sort === 'highest') return b.rating - a.rating || b.ts - a.ts;
+      return a.priority - b.priority || b.ts - a.ts;
+    });
+    return list;
+  }
+
+  function isComposerOpen(kind, id) {
+    return Boolean(rqState.activeComposer && rqState.activeComposer.kind === kind && rqState.activeComposer.id === id);
+  }
+
+  function renderRqStream() {
+    if (!rqStreamEl || !rqEmptyEl) return;
+    const entries = buildRqFilteredStream();
+    if (!entries.length) {
+      rqStreamEl.innerHTML = '';
+      rqEmptyEl.hidden = false;
+      return;
+    }
+    rqEmptyEl.hidden = true;
+
+    rqStreamEl.innerHTML = entries
+      .map((entry) => {
+        if (entry.kind === 'review') {
+          const r = entry.item;
+          const isPending = r.is_approved === 0;
+          const replyOpen = isComposerOpen('review', r.review_id);
+
+          return `<article class="dash-card rq-card${isPending ? ' rq-card--pending' : ''}" data-rq-rev-card="${r.review_id}">
+            <div class="rq-card-head">
+              <div class="rq-prod-meta">
+                <img class="rq-prod-thumb" src="${esc(r.product_image || '/assets/img/logo.png')}" alt="" loading="lazy">
+                <div class="rq-prod-text">
+                  <span class="rq-prod-title">${esc(r.product_title)}</span>
+                  <span class="rq-prod-sub">Review · ${esc(rqFormatDate(r.created_at))}</span>
+                </div>
+              </div>
+              <span class="rq-status-badge ${isPending ? 'rq-status-badge--pending' : 'rq-status-badge--live'}">${isPending ? 'Pending' : 'Live'}</span>
+            </div>
+
+            <div class="rq-card-body">
+              <div class="rq-meta-stars">
+                <span>${rqStarsHtml(r.rating)}</span>
+                <span>· Tested on ${esc(r.surface_tag || 'Sketchbook')}</span>
+              </div>
+              <p class="rq-quote">“${esc(r.review_text)}”</p>
+
+              ${r.admin_reply && !replyOpen
+                ? `<div class="rq-reply-box">
+                    <div class="rq-reply-head">
+                      <strong>Sketchify Studio</strong>
+                      <span>${esc(rqFormatDate(r.replied_at))}</span>
+                    </div>
+                    <p>${esc(r.admin_reply)}</p>
+                  </div>`
+                : ''}
+
+              ${replyOpen
+                ? `<div class="rq-inline-composer" data-rq-rev-composer="${r.review_id}">
+                    <textarea class="rq-composer-textarea" data-rq-rev-textarea="${r.review_id}" placeholder="Write a warm studio reply to ${esc(r.author_name)}…">${esc(r.admin_reply || '')}</textarea>
+                    <div class="rq-composer-foot">
+                      <button type="button" class="rq-link-btn" data-rq-cancel-composer>Cancel</button>
+                      <button type="button" class="rq-cta-btn" data-rq-rev-save-reply="${r.review_id}">Save Reply</button>
+                      ${isPending ? `<button type="button" class="rq-cta-btn rq-cta-btn--sage" data-rq-rev-approve-reply="${r.review_id}">Approve &amp; Reply</button>` : ''}
+                    </div>
+                  </div>`
+                : ''}
+            </div>
+
+            <div class="rq-card-foot">
+              <span class="rq-author-line"><strong>${esc(r.author_name)}</strong> · ${esc(r.skill_level || 'Artist')}</span>
+              <div class="rq-actions">
+                ${isPending
+                  ? `<button type="button" class="rq-cta-btn rq-cta-btn--sage" data-rq-rev-status="${r.review_id}" data-next-status="1">Approve</button>`
+                  : `<button type="button" class="rq-link-btn" data-rq-rev-status="${r.review_id}" data-next-status="0">Hide</button>`}
+                <button type="button" class="rq-link-btn" data-rq-rev-toggle-reply="${r.review_id}">${r.admin_reply ? 'Edit Reply' : 'Reply'}</button>
+                <button type="button" class="rq-link-btn rq-link-btn--danger" data-rq-rev-delete="${r.review_id}">Delete</button>
+              </div>
+            </div>
+          </article>`;
+        }
+
+        const q = entry.item;
+        const hasAnswer = q.answer_text.trim().length > 0;
+        const isHidden = q.is_published === 0;
+        const editorOpen = isComposerOpen('qa', q.question_id);
+        const cardCls = !hasAnswer ? ' rq-card--unanswered' : isHidden ? ' rq-card--hidden' : '';
+        const statusCls = !hasAnswer ? 'rq-status-badge--unanswered' : isHidden ? 'rq-status-badge--hidden' : 'rq-status-badge--live';
+        const statusLabel = !hasAnswer ? 'Needs Answer' : isHidden ? 'Hidden' : 'Live';
+
+        return `<article class="dash-card rq-card${cardCls}" data-rq-qa-card="${q.question_id}">
+          <div class="rq-card-head">
+            <div class="rq-prod-meta">
+              <img class="rq-prod-thumb" src="${esc(q.product_image || '/assets/img/logo.png')}" alt="" loading="lazy">
+              <div class="rq-prod-text">
+                <span class="rq-prod-title">${esc(q.product_title)}</span>
+                <span class="rq-prod-sub">Buyer Q&amp;A · ${esc(rqFormatDate(q.created_at))}</span>
+              </div>
+            </div>
+            <span class="rq-status-badge ${statusCls}">${statusLabel}</span>
+          </div>
+
+          <div class="rq-card-body">
+            <h4 class="rq-question-text">${esc(q.question_text)}</h4>
+
+            ${hasAnswer && !editorOpen
+              ? `<div class="rq-reply-box">
+                  <div class="rq-reply-head">
+                    <strong>${esc(q.answered_by || 'Sketchify Studio')}</strong>
+                    <span>${esc(rqFormatDate(q.answered_at))}</span>
+                  </div>
+                  <p>${esc(q.answer_text)}</p>
+                </div>`
+              : ''}
+
+            ${!hasAnswer && !editorOpen
+              ? '<p class="rq-unanswered-note">No studio answer published yet.</p>'
+              : ''}
+
+            ${editorOpen
+              ? `<div class="rq-inline-composer" data-rq-qa-composer="${q.question_id}">
+                  <textarea class="rq-composer-textarea" data-rq-qa-textarea="${q.question_id}" placeholder="Write the official studio answer shown on the product page…">${esc(q.answer_text || '')}</textarea>
+                  <div class="rq-composer-foot">
+                    <button type="button" class="rq-link-btn" data-rq-cancel-composer>Cancel</button>
+                    <button type="button" class="rq-cta-btn" data-rq-qa-publish="${q.question_id}">${hasAnswer ? 'Save Answer' : 'Publish Answer'}</button>
+                  </div>
+                </div>`
+              : ''}
+          </div>
+
+          <div class="rq-card-foot">
+            <span class="rq-author-line">Asked by <strong>${esc(q.asker_name)}</strong></span>
+            <div class="rq-actions">
+              ${!hasAnswer && !editorOpen
+                ? `<button type="button" class="rq-cta-btn" data-rq-qa-edit="${q.question_id}">Write Answer</button>`
+                : ''}
+              ${hasAnswer && !editorOpen
+                ? `<button type="button" class="rq-link-btn" data-rq-qa-edit="${q.question_id}">Edit</button>`
+                : ''}
+              ${hasAnswer
+                ? `<button type="button" class="rq-link-btn" data-rq-qa-vis="${q.question_id}" data-next-pub="${isHidden ? '1' : '0'}">${isHidden ? 'Publish' : 'Hide'}</button>`
+                : ''}
+              <button type="button" class="rq-link-btn rq-link-btn--danger" data-rq-qa-delete="${q.question_id}">Delete</button>
+            </div>
+          </div>
+        </article>`;
+      })
+      .join('');
+
+    bindRqStreamEvents();
+  }
+
+  function bindRqStreamEvents() {
+    if (!rqStreamEl) return;
+
+    rqStreamEl.querySelectorAll('[data-rq-cancel-composer]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rqState.activeComposer = null;
+        renderRqStream();
+      });
+    });
+
+    // Review status toggle
+    rqStreamEl.querySelectorAll('[data-rq-rev-status]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const rid = Number(btn.dataset.rqRevStatus);
+        const nextStatus = Number(btn.dataset.nextStatus);
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/admin/reviews/${rid}/status`, {
+            method: 'PATCH',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_approved: nextStatus }),
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            applyReviewsQnaPayload(data);
+            loadOverviewSilently();
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    // Review reply open & submit
+    rqStreamEl.querySelectorAll('[data-rq-rev-toggle-reply]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rid = Number(btn.dataset.rqRevToggleReply);
+        rqState.activeComposer = isComposerOpen('review', rid) ? null : { kind: 'review', id: rid };
+        renderRqStream();
+        if (rqState.activeComposer) {
+          rqStreamEl.querySelector(`[data-rq-rev-textarea="${rid}"]`)?.focus();
+        }
+      });
+    });
+
+    const saveRevReply = async (rid, approve, btn) => {
+      const ta = rqStreamEl.querySelector(`[data-rq-rev-textarea="${rid}"]`);
+      const reply = (ta?.value || '').trim();
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/admin/reviews/${rid}/reply`, {
+          method: 'PATCH',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ admin_reply: reply, approve }),
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          rqState.activeComposer = null;
+          applyReviewsQnaPayload(data);
+          loadOverviewSilently();
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    rqStreamEl.querySelectorAll('[data-rq-rev-save-reply]').forEach((btn) => {
+      btn.addEventListener('click', () => saveRevReply(Number(btn.dataset.rqRevSaveReply), false, btn));
+    });
+    rqStreamEl.querySelectorAll('[data-rq-rev-approve-reply]').forEach((btn) => {
+      btn.addEventListener('click', () => saveRevReply(Number(btn.dataset.rqRevApproveReply), true, btn));
+    });
+
+    rqStreamEl.querySelectorAll('[data-rq-rev-delete]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const rid = Number(btn.dataset.rqRevDelete);
+        if (!window.confirm('Delete this customer review permanently?')) return;
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/admin/reviews/${rid}`, { method: 'DELETE', credentials: 'same-origin' });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            if (isComposerOpen('review', rid)) rqState.activeComposer = null;
+            applyReviewsQnaPayload(data);
+            loadOverviewSilently();
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    // Q&A events
+    rqStreamEl.querySelectorAll('[data-rq-qa-edit]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const qid = Number(btn.dataset.rqQaEdit);
+        rqState.activeComposer = isComposerOpen('qa', qid) ? null : { kind: 'qa', id: qid };
+        renderRqStream();
+        if (rqState.activeComposer) {
+          rqStreamEl.querySelector(`[data-rq-qa-textarea="${qid}"]`)?.focus();
+        }
+      });
+    });
+
+    rqStreamEl.querySelectorAll('[data-rq-qa-publish]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const qid = Number(btn.dataset.rqQaPublish);
+        const ta = rqStreamEl.querySelector(`[data-rq-qa-textarea="${qid}"]`);
+        const answer = (ta?.value || '').trim();
+        if (!answer) {
+          ta?.focus();
+          return;
+        }
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/admin/questions/${qid}`, {
+            method: 'PATCH',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ answer_text: answer, is_published: 1 }),
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            rqState.activeComposer = null;
+            applyReviewsQnaPayload(data);
+            loadOverviewSilently();
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    rqStreamEl.querySelectorAll('[data-rq-qa-vis]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const qid = Number(btn.dataset.rqQaVis);
+        const nextPub = Number(btn.dataset.nextPub);
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/admin/questions/${qid}`, {
+            method: 'PATCH',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_published: nextPub }),
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            applyReviewsQnaPayload(data);
+            loadOverviewSilently();
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+
+    rqStreamEl.querySelectorAll('[data-rq-qa-delete]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const qid = Number(btn.dataset.rqQaDelete);
+        if (!window.confirm('Delete this Q&A thread permanently?')) return;
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/admin/questions/${qid}`, { method: 'DELETE', credentials: 'same-origin' });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            if (isComposerOpen('qa', qid)) rqState.activeComposer = null;
+            applyReviewsQnaPayload(data);
+            loadOverviewSilently();
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  async function loadAdminReviewsQna() {
+    try {
+      const res = await fetch('/api/admin/reviews-qna', { credentials: 'same-origin', cache: 'no-store' });
+      if (res.status === 401) {
+        window.location.replace('/login?reason=restricted');
+        return;
+      }
+      const data = await res.json();
+      if (res.ok && data.ok) applyReviewsQnaPayload(data);
+    } catch (_) {}
+  }
+
+  document.querySelectorAll('[data-rq-stream-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      rqState.stream = btn.dataset.rqStreamTab || 'all';
+      rqState.activeComposer = null;
+      syncRqStreamTabs();
+      renderRqStream();
+    });
+  });
+
+  document.querySelectorAll('[data-rq-status]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      rqState.status = btn.dataset.rqStatus || 'all';
+      rqState.activeComposer = null;
+      syncRqStatusPills();
+      renderRqStream();
+    });
+  });
+
+  document.querySelectorAll('[data-rq-jump]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.rqJump;
+      rqState.productIdFilter = null;
+      rqState.starFilter = 0;
+      rqState.search = '';
+      rqState.activeComposer = null;
+      if (rqSearchInput) rqSearchInput.value = '';
+      rqState.stream = target === 'unanswered-qa' ? 'qa' : 'reviews';
+      rqState.status = 'action';
+      syncRqStreamTabs();
+      syncRqStatusPills();
+      renderRqStarPills();
+      renderRqProductSelect();
+      renderRqActiveChip();
+      renderRqStream();
+    });
+  });
+
+  rqProdFilter?.addEventListener('change', () => {
+    rqState.productIdFilter = rqProdFilter.value === 'all' ? null : Number(rqProdFilter.value);
+    rqState.activeComposer = null;
+    renderRqStream();
+  });
+
+  rqActiveChip?.addEventListener('click', () => {
+    rqState.starFilter = 0;
+    renderRqStarPills();
+    renderRqActiveChip();
+    renderRqStream();
+  });
+
+  rqSearchInput?.addEventListener('input', () => {
+    rqState.search = rqSearchInput.value;
+    renderRqStream();
+  });
+
+  rqSortSelect?.addEventListener('change', () => {
+    rqState.sort = rqSortSelect.value;
+    renderRqStream();
+  });
+
+  rqResetBtn?.addEventListener('click', () => {
+    rqState.stream = 'all';
+    rqState.status = 'all';
+    rqState.starFilter = 0;
+    rqState.productIdFilter = null;
+    rqState.search = '';
+    rqState.activeComposer = null;
+    if (rqSearchInput) rqSearchInput.value = '';
+    syncRqStreamTabs();
+    syncRqStatusPills();
+    renderRqStarPills();
+    renderRqProductSelect();
+    renderRqActiveChip();
+    renderRqStream();
+  });
+
+  addFaqBtn?.addEventListener('click', openRqFaqDrawer);
+  document.querySelectorAll('[data-rq-faq-close]').forEach((btn) => btn.addEventListener('click', closeRqFaqDrawer));
+  rqFaqDrawer?.addEventListener('click', (e) => {
+    if (e.target === rqFaqDrawer) closeRqFaqDrawer();
+  });
+
+  rqFaqForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showRqFaqAlert('');
+    const productId = Number(rqFaqProdSelect?.value);
+    if (!Number.isInteger(productId) || productId <= 0) {
+      showRqFaqAlert('Select a product from the dropdown.');
+      return;
+    }
+    const questionText = rqFaqForm.elements.question_text.value.trim();
+    const answerText = rqFaqForm.elements.answer_text.value.trim();
+    const askerName = rqFaqForm.elements.asker_name.value.trim() || 'Studio FAQ';
+    const isPublished = Number(rqFaqForm.elements.is_published.value);
+    if (questionText.length < 5) {
+      showRqFaqAlert('Enter a clear question (at least 5 characters).');
+      return;
+    }
+
+    if (rqFaqSave) {
+      rqFaqSave.disabled = true;
+      rqFaqSave.textContent = 'Publishing…';
+    }
+    try {
+      const res = await fetch('/api/admin/questions', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          product_id: productId,
+          asker_name: askerName,
+          question_text: questionText,
+          answer_text: answerText,
+          is_published: isPublished,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showRqFaqAlert(data.message || 'Could not publish FAQ.');
+        return;
+      }
+      rqFaqForm.reset();
+      rqFaqForm.elements.asker_name.value = 'Studio FAQ';
+      closeRqFaqDrawer();
+      rqState.stream = 'qa';
+      rqState.status = 'all';
+      rqState.activeComposer = null;
+      syncRqStreamTabs();
+      syncRqStatusPills();
+      applyReviewsQnaPayload(data);
+      loadOverviewSilently();
+    } catch (_) {
+      showRqFaqAlert('Network error while publishing FAQ.');
+    } finally {
+      if (rqFaqSave) {
+        rqFaqSave.disabled = false;
+        rqFaqSave.textContent = 'Publish FAQ';
+      }
+    }
+  });
 
   // ---------- Logout ----------
   async function handleLogout(button) {
