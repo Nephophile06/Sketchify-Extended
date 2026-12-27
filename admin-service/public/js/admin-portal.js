@@ -29,6 +29,7 @@
   const ordersPanel = document.querySelector('[data-view-panel="orders"]');
   const customersPanel = document.querySelector('[data-view-panel="customers"]');
   const couponsPanel = document.querySelector('[data-view-panel="coupons"]');
+  const journalPanel = document.querySelector('[data-view-panel="journal"]');
   const previewPanel = document.querySelector('[data-view-panel="module-preview"]');
   const backOverviewBtn = document.querySelector('[data-back-overview]');
   const addProductBtn = document.querySelector('[data-open-add-product]');
@@ -36,6 +37,47 @@
   const refreshOrdersBtn = document.querySelector('[data-refresh-orders]');
   const addCustomerBtn = document.querySelector('[data-open-add-customer]');
   const addCouponBtn = document.querySelector('[data-open-add-coupon]');
+  const addJournalBtn = document.querySelector('[data-open-add-journal]');
+
+  const jnSummaryLine = document.querySelector('[data-jn-summary-line]');
+  const jnTopicTabs = document.querySelector('[data-jn-topic-tabs]');
+  const jnSearchInput = document.querySelector('[data-jn-search]');
+  const jnSortSelect = document.querySelector('[data-jn-sort]');
+  const jnShelfEl = document.querySelector('[data-jn-shelf]');
+  const jnComposeBtn = document.querySelector('[data-jn-compose]');
+  const jnEmpty = document.querySelector('[data-jn-empty]');
+  const jnResetBtn = document.querySelector('[data-jn-reset]');
+  const jnRangeLabel = document.querySelector('[data-jn-range-label]');
+  const jnStagePill = document.querySelector('[data-jn-stage-pill]');
+  const jnStageActions = document.querySelector('[data-jn-stage-actions]');
+  const jnPreviewPane = document.querySelector('[data-jn-preview-pane]');
+  const jnEditorPane = document.querySelector('[data-jn-editor-pane]');
+  const jnModeBtns = document.querySelectorAll('[data-jn-mode]');
+  const jnForm = document.querySelector('[data-jn-form]');
+  const jnAlert = document.querySelector('[data-jn-alert]');
+  const jnCancelBtn = document.querySelector('[data-jn-cancel]');
+  const jnSaveBtn = document.querySelector('[data-jn-save]');
+  const jnDeleteBtn = document.querySelector('[data-jn-delete]');
+  const jnFile = document.querySelector('[data-jn-file]');
+  const jnImgUrl = document.querySelector('[data-jn-img-url]');
+  const jnPreview = document.querySelector('[data-jn-preview]');
+  const jnPlaceholder = document.querySelector('[data-jn-placeholder]');
+  const jnUploadStatus = document.querySelector('[data-jn-upload-status]');
+  const jnWordCount = document.querySelector('[data-jn-word-count]');
+
+  const jnState = {
+    items: [],
+    summary: { total: 0, published: 0, drafts: 0, avgReadMin: 0, totalReadMin: 0, categoryCount: 0, categories: [] },
+    status: 'all',
+    cat: 'all',
+    sort: 'newest',
+    search: '',
+    selectedId: null,
+    editingId: null,
+    mode: 'preview',
+    isDirty: false,
+    slugTouched: false,
+  };
 
   const cpnWorkspace = document.querySelector('[data-cpn-workspace]');
   const cpnSearchInput = document.querySelector('[data-cpn-search]');
@@ -350,6 +392,7 @@
     setTxt('[data-sb-orders]', Number(ov.ranges?.all?.fulfilment?.processing || 0));
     setTxt('[data-sb-users]', ov.ranges.all.usersTotal);
     setTxt('[data-sb-coupons]', Number(ov.pulse?.activeCouponsCount || 0));
+    setTxt('[data-sb-journal]', Number(ov.pulse?.journalCount || 0));
     setTxt('[data-sb-reviews]', pulse.pendingModerationCount);
     setTxt('[data-sb-feedback]', pulse.openFeedbackCount);
 
@@ -1010,11 +1053,13 @@
     if (ordersPanel) ordersPanel.hidden = key !== 'orders';
     if (customersPanel) customersPanel.hidden = key !== 'customers';
     if (couponsPanel) couponsPanel.hidden = key !== 'coupons';
+    if (journalPanel) journalPanel.hidden = key !== 'journal';
     if (addProductBtn) addProductBtn.hidden = key !== 'products';
     if (addBundleBtn) addBundleBtn.hidden = key !== 'bundles';
     if (refreshOrdersBtn) refreshOrdersBtn.hidden = key !== 'orders';
     if (addCustomerBtn) addCustomerBtn.hidden = key !== 'customers';
     if (addCouponBtn) addCouponBtn.hidden = key !== 'coupons';
+    if (addJournalBtn) addJournalBtn.hidden = key !== 'journal';
 
     if (key === 'overview') {
       if (previewPanel) previewPanel.hidden = true;
@@ -1060,6 +1105,14 @@
       if (rangeGroup) rangeGroup.hidden = true;
       if (pageHeading) pageHeading.textContent = 'Coupons & Promos';
       loadAdminCoupons();
+      return;
+    }
+
+    if (key === 'journal') {
+      if (previewPanel) previewPanel.hidden = true;
+      if (rangeGroup) rangeGroup.hidden = true;
+      if (pageHeading) pageHeading.textContent = 'Journal & Guides';
+      loadAdminJournal();
       return;
     }
 
@@ -3957,6 +4010,641 @@
       }
     }
   });
+
+  // ---------- Journal & Guides Controller ----------
+  function showJnAlert(msg) {
+    if (!jnAlert) return;
+    if (!msg) {
+      jnAlert.hidden = true;
+      jnAlert.textContent = '';
+      return;
+    }
+    jnAlert.textContent = msg;
+    jnAlert.hidden = false;
+  }
+
+  function setJnPreview(url) {
+    const clean = String(url || '').trim();
+    if (jnPreview && jnPlaceholder) {
+      if (clean) {
+        jnPreview.src = clean;
+        jnPreview.hidden = false;
+        jnPlaceholder.hidden = true;
+      } else {
+        jnPreview.removeAttribute('src');
+        jnPreview.hidden = true;
+        jnPlaceholder.hidden = false;
+      }
+    }
+  }
+
+  function setJnUploadStatus(msg, tone) {
+    if (!jnUploadStatus) return;
+    jnUploadStatus.textContent = msg || 'Auto-uploads to Cloudinary';
+    jnUploadStatus.className = 'drawer-upload-status' + (tone ? ` is-${tone}` : '');
+  }
+
+  function updateJnWordCounter() {
+    if (!jnForm) return;
+    const text = String(jnForm.elements.body_text?.value || '').trim();
+    const words = text ? text.split(/\s+/).length : 0;
+    const estMin = Math.max(1, Math.round(words / 180));
+    if (jnWordCount) jnWordCount.textContent = `${words} word${words === 1 ? '' : 's'} · ~${estMin} min`;
+  }
+
+  function extractHeadings(raw) {
+    return String(raw || '')
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith('## '))
+      .map((line) => line.slice(3).trim())
+      .filter(Boolean);
+  }
+
+  function renderArticleBodyPreview(raw) {
+    const str = String(raw || '').trim();
+    if (!str) return '<p>No body content added yet. Switch to Inline Editor to start writing.</p>';
+    return str
+      .split(/\n{2,}/)
+      .map((block) => block.trim())
+      .filter(Boolean)
+      .map((block) => {
+        if (block.startsWith('## ')) {
+          return `<h5>${esc(block.slice(3))}</h5>`;
+        }
+        if (block.startsWith('"') && block.endsWith('"') && block.length > 2) {
+          return `<blockquote>${esc(block.slice(1, -1))}</blockquote>`;
+        }
+        const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+        if (lines.length && lines.every((l) => l.startsWith('- '))) {
+          return `<ul class="jn-takeaway-list">${lines.map((l) => `<li>${esc(l.slice(2))}</li>`).join('')}</ul>`;
+        }
+        return `<p>${esc(block).replace(/\n/g, '<br>')}</p>`;
+      })
+      .join('');
+  }
+
+  function renderTopicTabs() {
+    if (!jnTopicTabs) return;
+    const counts = {};
+    jnState.items.forEach((a) => {
+      counts[a.category_tag] = (counts[a.category_tag] || 0) + 1;
+    });
+    const tabs = [{ key: 'all', label: 'All', count: jnState.items.length }]
+      .concat(jnState.summary.categories.map((c) => ({ key: c, label: c, count: counts[c] || 0 })));
+    jnTopicTabs.innerHTML = tabs
+      .map(
+        (t) => `<button type="button" role="tab" class="jn-topic-chip${jnState.cat === t.key ? ' is-active' : ''}" data-jn-topic="${esc(t.key)}" aria-selected="${jnState.cat === t.key}">${esc(t.label)} <em>${t.count}</em></button>`
+      )
+      .join('');
+    jnTopicTabs.querySelectorAll('[data-jn-topic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        jnState.cat = btn.dataset.jnTopic || 'all';
+        renderJournalStudio();
+      });
+    });
+  }
+
+  function applyJournalPayload(data) {
+    jnState.items = Array.isArray(data.items) ? data.items : [];
+    const s = data.summary || {};
+    jnState.summary = {
+      total: Number(s.total || 0),
+      published: Number(s.published || 0),
+      drafts: Number(s.drafts || 0),
+      avgReadMin: Number(s.avgReadMin || 0),
+      totalReadMin: Number(s.totalReadMin || 0),
+      categoryCount: Number(s.categoryCount || 0),
+      categories: Array.isArray(s.categories) ? s.categories : [],
+    };
+
+    if (jnSummaryLine) {
+      jnSummaryLine.textContent = `${jnState.summary.published} published · ${jnState.summary.drafts} drafts · ${jnState.summary.totalReadMin} min archive`;
+    }
+    const sb = document.querySelector('[data-sb-journal]');
+    if (sb) sb.textContent = String(jnState.summary.published);
+
+    if (jnState.cat !== 'all' && !jnState.summary.categories.includes(jnState.cat)) {
+      jnState.cat = 'all';
+    }
+    renderTopicTabs();
+  }
+
+  async function loadAdminJournal(preferredId) {
+    if (!journalPanel) return;
+    try {
+      const res = await fetch('/api/admin/journal', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (res.status === 401) {
+        window.location.replace('/login?reason=restricted');
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok || !data.ok) return;
+      applyJournalPayload(data);
+      if (preferredId !== undefined) jnState.selectedId = preferredId;
+      renderJournalStudio();
+    } catch (_) {
+      // Keep current state on transient error
+    }
+  }
+
+  function getFilteredJournal() {
+    const q = (jnState.search || '').trim().toLowerCase();
+    const list = jnState.items.filter((a) => {
+      if (jnState.status === 'published' && a.is_published !== 1) return false;
+      if (jnState.status === 'draft' && a.is_published !== 0) return false;
+      if (jnState.cat !== 'all' && a.category_tag !== jnState.cat) return false;
+      if (q) {
+        const hay = `${a.title} ${a.slug} ${a.category_tag} ${a.excerpt}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (jnState.sort === 'read_desc') {
+      list.sort((a, b) => b.read_minutes - a.read_minutes || b.article_id - a.article_id);
+    } else if (jnState.sort === 'title_asc') {
+      list.sort((a, b) => String(a.title).localeCompare(String(b.title)));
+    }
+    return list;
+  }
+
+  async function toggleArticlePublish(a, btn) {
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch(`/api/admin/journal/${a.article_id}/status`, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_published: a.is_published === 1 ? 0 : 1 }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        applyJournalPayload(data);
+        if (jnState.selectedId === a.article_id && jnForm) {
+          jnForm.elements.is_published.value = String(a.is_published === 1 ? 0 : 1);
+        }
+        renderJournalStudio();
+        loadOverviewSilently();
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function populateJnForm(a) {
+    if (!jnForm) return;
+    jnForm.reset();
+    showJnAlert('');
+    setJnUploadStatus('Auto-uploads to Cloudinary', '');
+    jnState.isDirty = false;
+
+    if (a) {
+      jnState.editingId = a.article_id;
+      jnState.slugTouched = true;
+      jnForm.elements.article_id.value = a.article_id;
+      jnForm.elements.title.value = a.title || '';
+      jnForm.elements.slug.value = a.slug || '';
+      jnForm.elements.category_tag.value = a.category_tag || 'Studio Guide';
+      jnForm.elements.is_published.value = String(a.is_published === 0 ? 0 : 1);
+      jnForm.elements.read_minutes.value = a.read_minutes || '';
+      jnForm.elements.cover_image.value = a.cover_image || '';
+      jnForm.elements.excerpt.value = a.excerpt || '';
+      jnForm.elements.body_text.value = a.body_text || '';
+      setJnPreview(a.cover_image || '');
+      if (jnDeleteBtn) jnDeleteBtn.hidden = false;
+      if (jnSaveBtn) jnSaveBtn.textContent = 'Save Changes';
+    } else {
+      jnState.editingId = null;
+      jnState.slugTouched = false;
+      jnForm.elements.article_id.value = '';
+      jnForm.elements.category_tag.value = 'Materials';
+      jnForm.elements.is_published.value = '1';
+      jnForm.elements.read_minutes.value = '';
+      setJnPreview('');
+      if (jnDeleteBtn) jnDeleteBtn.hidden = true;
+      if (jnSaveBtn) jnSaveBtn.textContent = 'Publish Article';
+    }
+    updateJnWordCounter();
+    syncStagePill();
+  }
+
+  function syncStagePill() {
+    if (!jnStagePill) return;
+    if (jnState.selectedId === 'new') {
+      jnStagePill.hidden = false;
+      jnStagePill.textContent = 'New Draft';
+    } else if (jnState.isDirty) {
+      jnStagePill.hidden = false;
+      jnStagePill.textContent = 'Unsaved edits';
+    } else {
+      jnStagePill.hidden = true;
+    }
+  }
+
+  function setStageMode(mode) {
+    jnState.mode = mode === 'edit' ? 'edit' : 'preview';
+    jnModeBtns.forEach((btn) => {
+      const active = btn.dataset.jnMode === jnState.mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    if (jnPreviewPane) jnPreviewPane.hidden = jnState.mode !== 'preview';
+    if (jnEditorPane) jnEditorPane.hidden = jnState.mode !== 'edit';
+    if (jnState.mode === 'preview') {
+      renderStagePreview();
+    }
+  }
+
+  function getPreviewSourceArticle() {
+    if (jnForm && (jnState.selectedId === 'new' || jnState.isDirty)) {
+      const bodyStr = String(jnForm.elements.body_text.value || '').trim();
+      const words = bodyStr ? bodyStr.split(/\s+/).length : 0;
+      return {
+        article_id: jnState.editingId,
+        title: jnForm.elements.title.value.trim() || 'Untitled Essay',
+        slug: jnForm.elements.slug.value.trim() || 'untitled-essay',
+        category_tag: jnForm.elements.category_tag.value || 'Materials',
+        is_published: Number(jnForm.elements.is_published.value) === 0 ? 0 : 1,
+        read_minutes: Number(jnForm.elements.read_minutes.value) || Math.max(1, Math.round(words / 180)),
+        word_count: words,
+        cover_image: jnForm.elements.cover_image.value.trim(),
+        excerpt: jnForm.elements.excerpt.value.trim(),
+        body_text: bodyStr,
+        published_at: new Date().toISOString(),
+      };
+    }
+    return jnState.items.find((x) => x.article_id === jnState.selectedId) || null;
+  }
+
+  function renderStagePreview() {
+    if (!jnPreviewPane || !jnStageActions) return;
+    const a = getPreviewSourceArticle();
+    syncStagePill();
+
+    if (!a) {
+      jnStageActions.innerHTML = '';
+      jnPreviewPane.innerHTML = '<div class="prod-empty jn-empty"><h3>Select an essay or click + Compose</h3><p>Your issue reader and inline editor live here.</p></div>';
+      return;
+    }
+
+    const saved = jnState.items.find((x) => x.article_id === jnState.selectedId) || null;
+    const stLabel = a.is_published === 1 ? 'Published' : 'Draft';
+    const stClass = a.is_published === 1 ? 'published' : 'draft';
+    const headings = extractHeadings(a.body_text);
+
+    jnStageActions.innerHTML = saved
+      ? `
+        <button type="button" class="ord-act-btn ord-act-btn--ghost" data-jn-st-toggle>${saved.is_published === 1 ? 'Move to Draft' : 'Publish'}</button>
+        <button type="button" class="ord-act-btn ord-act-btn--ghost" data-jn-st-copy>Copy Link</button>
+        <a class="ord-act-btn ord-act-btn--ghost" href="http://localhost:8080/SKETCHIFY/journal.jsp" target="_blank" rel="noopener">Storefront &#8599;</a>
+        <button type="button" class="ord-act-btn ord-act-btn--danger" data-jn-st-del>Delete</button>`
+      : '';
+
+    jnStageActions.querySelector('[data-jn-st-toggle]')?.addEventListener('click', (e) => {
+      toggleArticlePublish(saved, e.currentTarget);
+    });
+    jnStageActions.querySelector('[data-jn-st-copy]')?.addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      navigator.clipboard?.writeText(`http://localhost:8080/SKETCHIFY/journal.jsp#${saved.slug}`).catch(() => {});
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => { btn.textContent = 'Copy Link'; }, 1400);
+    });
+    jnStageActions.querySelector('[data-jn-st-del]')?.addEventListener('click', () => openDeleteJournalModal(saved));
+
+    const outlineHtml = headings.length
+      ? `<div class="jn-sheet-outline"><span class="jn-outline-label">Outline</span>${headings.map((h, i) => `<span class="jn-outline-chip"><em>0${i + 1}</em>${esc(h)}</span>`).join('')}</div>`
+      : '';
+
+    jnPreviewPane.innerHTML = `
+      <div class="jn-sheet-hero">
+        <img class="jn-sheet-cover" src="${esc(a.cover_image || '/img/logo.png')}" alt="${esc(a.title)}">
+        <div class="jn-sheet-head-copy">
+          <div class="jn-sheet-badges">
+            <span class="jn-topic-pill">${esc(a.category_tag)}</span>
+            <span class="cust-tag jn-state--${stClass}">${stLabel}</span>
+            <span>${esc(formatOrderDate(a.published_at, false))}</span>
+          </div>
+          <h3 class="jn-sheet-title">${esc(a.title)}</h3>
+          <p class="jn-sheet-slug">/journal/${esc(a.slug)}</p>
+          <div class="jn-sheet-stats">
+            <div class="jn-stat-chip"><span>Read Time</span><strong>${a.read_minutes} min</strong></div>
+            <div class="jn-stat-chip"><span>Words</span><strong>${a.word_count || 0}</strong></div>
+            <div class="jn-stat-chip"><span>Sections</span><strong>${headings.length}</strong></div>
+            <div class="jn-stat-chip"><span>Status</span><strong>${stLabel}</strong></div>
+          </div>
+        </div>
+      </div>
+      ${a.excerpt ? `<div class="jn-sheet-deck">${esc(a.excerpt)}</div>` : ''}
+      ${outlineHtml}
+      <div class="jn-sheet-body">${renderArticleBodyPreview(a.body_text)}</div>
+    `;
+  }
+
+  function renderJournalStudio() {
+    if (!jnShelfEl) return;
+    const list = getFilteredJournal();
+
+    document.querySelectorAll('[data-jn-status]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.jnStatus === jnState.status);
+    });
+    renderTopicTabs();
+
+    if (jnRangeLabel) {
+      jnRangeLabel.textContent = list.length === jnState.items.length
+        ? `${list.length} essay${list.length === 1 ? '' : 's'}`
+        : `${list.length} of ${jnState.items.length}`;
+    }
+
+    if (!list.length) {
+      jnShelfEl.innerHTML = '';
+      if (jnEmpty) jnEmpty.hidden = false;
+      if (jnState.selectedId !== 'new') {
+        jnState.selectedId = null;
+        renderStagePreview();
+      }
+      return;
+    }
+
+    if (jnEmpty) jnEmpty.hidden = true;
+
+    if (jnState.selectedId !== 'new' && !list.some((x) => x.article_id === jnState.selectedId)) {
+      jnState.selectedId = list[0].article_id;
+      populateJnForm(list[0]);
+    }
+
+    jnShelfEl.innerHTML = list
+      .map((a) => {
+        const active = jnState.selectedId === a.article_id;
+        const stLabel = a.is_published === 1 ? 'Published' : 'Draft';
+        const stClass = a.is_published === 1 ? 'published' : 'draft';
+        return `
+          <button type="button" class="jn-issue-card${active ? ' is-active' : ''}" data-jn-select="${a.article_id}">
+            <div class="jn-issue-thumb">
+              <img src="${esc(a.cover_image || '/img/logo.png')}" alt="" loading="lazy">
+              <span class="jn-issue-time">${a.read_minutes}m</span>
+            </div>
+            <div class="jn-issue-copy">
+              <div class="jn-issue-meta">
+                <span class="jn-topic-pill">${esc(a.category_tag)}</span>
+                <span class="cust-tag jn-state--${stClass}">${stLabel}</span>
+              </div>
+              <h4 class="jn-issue-title">${esc(a.title)}</h4>
+              <span class="jn-issue-foot">${esc(formatOrderDate(a.published_at, false))} &middot; ${a.word_count || 0} words</span>
+            </div>
+          </button>`;
+      })
+      .join('');
+
+    jnShelfEl.querySelectorAll('[data-jn-select]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const aid = Number(card.dataset.jnSelect);
+        const found = jnState.items.find((x) => x.article_id === aid);
+        if (!found) return;
+        jnState.selectedId = aid;
+        populateJnForm(found);
+        jnShelfEl.querySelectorAll('[data-jn-select]').forEach((c) => {
+          c.classList.toggle('is-active', Number(c.dataset.jnSelect) === aid);
+        });
+        renderStagePreview();
+      });
+    });
+
+    if (jnState.mode === 'preview') renderStagePreview();
+  }
+
+  function startNewJournalCompose() {
+    jnState.selectedId = 'new';
+    populateJnForm(null);
+    if (jnShelfEl) {
+      jnShelfEl.querySelectorAll('[data-jn-select]').forEach((c) => c.classList.remove('is-active'));
+    }
+    if (jnStageActions) jnStageActions.innerHTML = '';
+    setStageMode('edit');
+    setTimeout(() => jnForm?.elements.title?.focus(), 40);
+  }
+
+  function openDeleteJournalModal(a) {
+    openModal(
+      `Remove Article #${a.article_id}`,
+      'Delete journal article?',
+      `
+        <p style="margin:0 0 10px; font-size:0.93rem;"><strong>${esc(a.title)}</strong></p>
+        <p style="margin:0; font-size:0.88rem; color:var(--muted);">This permanently removes the article from Oracle (${esc(a.category_tag)}).</p>
+        <div class="modal-confirm-actions">
+          <button type="button" class="pill-btn" data-confirm-cancel>Cancel</button>
+          <button type="button" class="danger-btn" data-confirm-jn-del="${a.article_id}">Delete Article</button>
+        </div>
+      `
+    );
+    modalBody?.querySelector('[data-confirm-cancel]')?.addEventListener('click', closeModal);
+    modalBody?.querySelector('[data-confirm-jn-del]')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = 'Deleting…';
+      try {
+        const res = await fetch(`/api/admin/journal/${a.article_id}`, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          closeModal();
+          jnState.selectedId = null;
+          jnState.isDirty = false;
+          applyJournalPayload(data);
+          setStageMode('preview');
+          renderJournalStudio();
+          loadOverviewSilently();
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Delete Article';
+        }
+      } catch (_) {
+        btn.disabled = false;
+        btn.textContent = 'Delete Article';
+      }
+    });
+  }
+
+  addJournalBtn?.addEventListener('click', startNewJournalCompose);
+  jnComposeBtn?.addEventListener('click', startNewJournalCompose);
+  jnModeBtns.forEach((btn) => btn.addEventListener('click', () => setStageMode(btn.dataset.jnMode)));
+
+  jnCancelBtn?.addEventListener('click', () => {
+    if (jnState.selectedId === 'new') {
+      jnState.selectedId = jnState.items[0]?.article_id || null;
+    }
+    const cur = jnState.items.find((x) => x.article_id === jnState.selectedId) || null;
+    populateJnForm(cur);
+    setStageMode('preview');
+    renderJournalStudio();
+  });
+
+  jnDeleteBtn?.addEventListener('click', () => {
+    const a = jnState.items.find((x) => x.article_id === jnState.editingId);
+    if (a) openDeleteJournalModal(a);
+  });
+
+  document.querySelectorAll('[data-jn-status]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      jnState.status = btn.dataset.jnStatus || 'all';
+      renderJournalStudio();
+    });
+  });
+  jnSearchInput?.addEventListener('input', () => {
+    jnState.search = jnSearchInput.value;
+    renderJournalStudio();
+  });
+  jnSortSelect?.addEventListener('change', () => {
+    jnState.sort = jnSortSelect.value || 'newest';
+    renderJournalStudio();
+  });
+  jnResetBtn?.addEventListener('click', () => {
+    jnState.status = 'all';
+    jnState.cat = 'all';
+    jnState.sort = 'newest';
+    jnState.search = '';
+    if (jnSearchInput) jnSearchInput.value = '';
+    if (jnSortSelect) jnSortSelect.value = 'newest';
+    renderJournalStudio();
+  });
+
+  jnImgUrl?.addEventListener('input', () => {
+    jnState.isDirty = true;
+    setJnPreview(jnImgUrl.value);
+    syncStagePill();
+  });
+  jnFile?.addEventListener('change', () => {
+    const file = jnFile.files && jnFile.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setJnUploadStatus('Select an image file', 'err');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = String(reader.result || '');
+      setJnPreview(dataUrl);
+      setJnUploadStatus('Uploading to Cloudinary…', '');
+      if (jnSaveBtn) jnSaveBtn.disabled = true;
+      try {
+        const res = await fetch('/api/admin/upload-image', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: file.name, dataUrl }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setJnUploadStatus(data.message || 'Upload failed', 'err');
+          return;
+        }
+        if (jnImgUrl) jnImgUrl.value = data.url;
+        jnState.isDirty = true;
+        setJnPreview(data.url);
+        setJnUploadStatus('Uploaded to Cloudinary', 'ok');
+        syncStagePill();
+      } catch (_) {
+        setJnUploadStatus('Upload failed — paste URL instead', 'err');
+      } finally {
+        if (jnSaveBtn) jnSaveBtn.disabled = false;
+        jnFile.value = '';
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  if (jnForm) {
+    const markDirty = () => {
+      if (jnState.selectedId !== 'new') jnState.isDirty = true;
+      syncStagePill();
+    };
+    jnForm.elements.title?.addEventListener('input', () => {
+      if (!jnState.editingId && !jnState.slugTouched && jnForm.elements.slug) {
+        jnForm.elements.slug.value = slugifyLocal(jnForm.elements.title.value).slice(0, 110);
+      }
+      markDirty();
+    });
+    jnForm.elements.slug?.addEventListener('input', () => {
+      jnState.slugTouched = true;
+      markDirty();
+    });
+    jnForm.elements.category_tag?.addEventListener('change', markDirty);
+    jnForm.elements.read_minutes?.addEventListener('input', markDirty);
+    jnForm.elements.excerpt?.addEventListener('input', markDirty);
+    jnForm.elements.body_text?.addEventListener('input', () => {
+      updateJnWordCounter();
+      markDirty();
+    });
+    jnForm.elements.is_published?.addEventListener('change', () => {
+      if (!jnState.editingId && jnSaveBtn) {
+        jnSaveBtn.textContent = jnForm.elements.is_published.value === '0' ? 'Save Draft' : 'Publish Article';
+      }
+      markDirty();
+    });
+
+    jnForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showJnAlert('');
+
+      const isEdit = Boolean(jnState.editingId);
+      const title = jnForm.elements.title.value.trim();
+      if (!title) {
+        showJnAlert('Please enter an article title.');
+        return;
+      }
+
+      const payload = {
+        title,
+        slug: jnForm.elements.slug.value.trim(),
+        category_tag: jnForm.elements.category_tag.value,
+        is_published: Number(jnForm.elements.is_published.value),
+        read_minutes: jnForm.elements.read_minutes.value.trim() ? Number(jnForm.elements.read_minutes.value) : undefined,
+        cover_image: jnForm.elements.cover_image.value.trim(),
+        excerpt: jnForm.elements.excerpt.value.trim(),
+        body_text: jnForm.elements.body_text.value.trim(),
+      };
+
+      if (jnSaveBtn) {
+        jnSaveBtn.disabled = true;
+        jnSaveBtn.textContent = isEdit ? 'Saving…' : 'Publishing…';
+      }
+      try {
+        const url = isEdit ? `/api/admin/journal/${jnState.editingId}` : '/api/admin/journal';
+        const res = await fetch(url, {
+          method: isEdit ? 'PUT' : 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showJnAlert(data.message || 'Could not save article.');
+          return;
+        }
+        applyJournalPayload(data);
+        const savedId = data.article_id || jnState.editingId;
+        jnState.selectedId = savedId;
+        jnState.isDirty = false;
+        const savedObj = jnState.items.find((x) => x.article_id === savedId) || null;
+        populateJnForm(savedObj);
+        setStageMode('preview');
+        renderJournalStudio();
+        loadOverviewSilently();
+      } catch (_) {
+        showJnAlert('Network error while saving article.');
+      } finally {
+        if (jnSaveBtn) {
+          jnSaveBtn.disabled = false;
+          jnSaveBtn.textContent = isEdit ? 'Save Changes' : 'Publish Article';
+        }
+      }
+    });
+  }
 
   // ---------- Logout ----------
   async function handleLogout(button) {

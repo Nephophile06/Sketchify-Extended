@@ -302,10 +302,12 @@ async function handlePublicApi(req, res, parsedUrl, sendJson, readJsonBody) {
   if (pathname === '/api/journal') {
     try {
       const cat = (parsedUrl.searchParams.get('cat') || '').trim().toLowerCase();
-      const where = cat && cat !== 'all' ? 'WHERE LOWER(category_tag) = :cat' : '';
+      const where = cat && cat !== 'all'
+        ? 'WHERE is_published = 1 AND LOWER(category_tag) = :cat'
+        : 'WHERE is_published = 1';
       const binds = cat && cat !== 'all' ? { cat } : {};
       const r = await db.query(
-        `SELECT article_id, slug, category_tag, title, excerpt, read_minutes, cover_image, published_at
+        `SELECT article_id, slug, category_tag, title, excerpt, read_minutes, cover_image, is_published, published_at
          FROM journal_articles ${where}
          ORDER BY published_at DESC, article_id ASC`,
         binds

@@ -179,7 +179,7 @@ function buildRangeStats(orders, users, days) {
 }
 
 async function buildLiveOverview() {
-  const [catRes, prodRes, bundleRes, userRes, ordRes, soldRes, revRes, fbRes, subRes, cpnRes] = await Promise.all([
+  const [catRes, prodRes, bundleRes, userRes, ordRes, soldRes, revRes, fbRes, subRes, cpnRes, jnRes] = await Promise.all([
     db.query(`
       SELECT c.slug, c.display_name AS label, c.group_name,
              COUNT(p.product_id) AS cnt,
@@ -211,6 +211,7 @@ async function buildLiveOverview() {
     db.query("SELECT COUNT(*) AS cnt FROM contact_feedback WHERE status = 'OPEN'"),
     db.query('SELECT COUNT(*) AS cnt FROM newsletter_subscribers'),
     db.query('SELECT COUNT(*) AS cnt FROM coupons WHERE is_active = 1 AND (expires_at IS NULL OR expires_at >= CURRENT_TIMESTAMP)'),
+    db.query('SELECT COUNT(*) AS cnt FROM journal_articles WHERE is_published = 1'),
   ]);
 
   const products = prodRes.rows.map((p) => ({
@@ -330,6 +331,7 @@ async function buildLiveOverview() {
       openFeedbackCount: Number(fbRes.rows[0]?.CNT || 0),
       newsletterCount: Number(subRes.rows[0]?.CNT || 0),
       activeCouponsCount: Number(cpnRes.rows[0]?.CNT || 0),
+      journalCount: Number(jnRes.rows[0]?.CNT || 0),
     },
     channels: { payments, zones },
     ranges: {
@@ -1691,6 +1693,226 @@ async function handleAdminApi(req, res, parsedUrl, sendJson, readJsonBody, getAu
         sendJson(res, 200, { ok: true, deleted_id: cid, ...payload });
       } catch (err) {
         sendJson(res, 500, { ok: false, message: 'Failed to delete promo code.' });
+      }
+      return true;
+    }
+  }
+
+  // 5. Admin Contact Feedback (/api/admin/feedback)
+  async function fetchAdminJournalPayload() {
+    const r = await db.query(`
+      SELECT article_id, slug, category_tag, title, excerpt, body_text,
+             read_minutes, cover_image, is_published, published_at
+      FROM journal_articles
+      ORDER BY published_at DESC, article_id DESC
+    `);
+
+    const items = r.rows.map((row) => {
+      const bodyStr = row.BODY_TEXT == null ? '' : String(row.BODY_TEXT);
+      const words = bodyStr.trim() ? bodyStr.trim().split(/\s+/).length : 0;
+      return {
+        article_id: Number(row.ARTICLE_ID),
+        slug: row.SLUG,
+        category_tag: row.CATEGORY_TAG,
+        title: row.TITLE,
+        excerpt: row.EXCERPT || '',
+        body_text: bodyStr,
+        read_minutes: Number(row.READ_MINUTES || Math.max(1, Math.round(words / 180))),
+        word_count: words,
+        cover_image: row.COVER_IMAGE || '',
+        is_published: Number(row.IS_PUBLISHED) === 0 ? 0 : 1,
+        published_at: row.PUBLISHED_AT,
+      };
+    });
+
+    const published = items.filter((a) => a.is_published === 1).length;
+    const drafts = items.length - published;
+    const totalReadMin = items.reduce((s, a) => s + Number(a.read_minutes || 0), 0);
+    const avgReadMin = items.length ? Math.round((totalReadMin / items.length) * 10) / 10 : 0;
+    const catSet = [...new Set(items.map((a) => a.category_tag).filter(Boolean))].sort();
+
+    return {
+      items,
+      summary: {
+        total: items.length,
+        published,
+        drafts,
+        avgReadMin,
+        totalReadMin,
+        categoryCount: catSet.length,
+        categories: catSet,
+      },
+    };
+  }
+
+  // 4c. Admin Journal & Guides CRUD (/api/admin/journal)
+  if (pathname === '/api/admin/journal') {
+    if (method === 'GET') {
+      try {
+        const payload = await fetchAdminJournalPayload();
+        sendJson(res, 200, { ok: true, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to load journal articles.' });
+      }
+      return true;
+    }
+
+    if (method === 'POST') {
+      let body;
+      try { body = await readJsonBody(req, 128 * 1024); } catch (_) {
+        sendJson(res, 400, { ok: false, message: 'Invalid JSON payload.' });
+        return true;
+      }
+      const title = String(body.title || '').trim().slice(0, 220);
+      const catTag = String(body.category_tag || 'Studio Guide').trim().slice(0, 60) || 'Studio Guide';
+      const rawSlug = body.slug !== undefined ? String(body.slug).trim() : '';
+      let slug = slugify(rawSlug || title).slice(0, 110);
+      const excerpt = String(body.excerpt || '').trim().slice(0, 500) || null;
+      const bodyText = String(body.body_text || '').trim() || null;
+      const coverImg = String(body.cover_image || '').trim().slice(0, 255) || null;
+      const isPub = Number(body.is_published) === 0 ? 0 : 1;
+      const words = bodyText ? bodyText.split(/\s+/).length : 0;
+      const rawRead = Number(body.read_minutes);
+      const readMin = Number.isFinite(rawRead) && rawRead >= 1
+        ? Math.min(60, Math.round(rawRead))
+        : Math.max(1, Math.round(words / 180));
+
+      if (!title || !slug) {
+        sendJson(res, 400, { ok: false, message: 'Article title is required.' });
+        return true;
+      }
+
+      try {
+        const dup = await db.query('SELECT article_id FROM journal_articles WHERE LOWER(slug) = :slug', { slug: slug.toLowerCase() });
+        if (dup.rows.length) {
+          if (rawSlug) {
+            sendJson(res, 409, { ok: false, message: `Slug "${slug}" is already in use.` });
+            return true;
+          }
+          slug = `${slug.slice(0, 102)}-${Date.now().toString().slice(-4)}`;
+        }
+
+        const ins = await db.query(
+          `INSERT INTO journal_articles (slug, category_tag, title, excerpt, body_text, read_minutes, cover_image, is_published, published_at)
+           VALUES (:slug, :catTag, :title, :excerpt, :bodyText, :readMin, :coverImg, :isPub, CURRENT_TIMESTAMP)
+           RETURNING article_id INTO :aid`,
+          {
+            slug,
+            catTag,
+            title,
+            excerpt,
+            bodyText,
+            readMin,
+            coverImg,
+            isPub,
+            aid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+          },
+          { autoCommit: true }
+        );
+        const newId = ins.outBinds.aid[0];
+        const payload = await fetchAdminJournalPayload();
+        sendJson(res, 201, { ok: true, article_id: newId, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to create journal article.' });
+      }
+      return true;
+    }
+  }
+
+  const journalStatusMatch = pathname.match(/^\/api\/admin\/journal\/(\d+)\/status$/);
+  if (method === 'PATCH' && journalStatusMatch) {
+    const aid = Number(journalStatusMatch[1]);
+    let body;
+    try { body = await readJsonBody(req); } catch (_) {
+      sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+      return true;
+    }
+    const isPub = Number(body.is_published) === 1 ? 1 : 0;
+    try {
+      const updSql = isPub === 1
+        ? 'UPDATE journal_articles SET is_published = :isPub, published_at = CURRENT_TIMESTAMP WHERE article_id = :aid'
+        : 'UPDATE journal_articles SET is_published = :isPub WHERE article_id = :aid';
+      const upd = await db.query(updSql, { isPub, aid }, { autoCommit: true });
+      if (!upd.rowsAffected) {
+        sendJson(res, 404, { ok: false, message: 'Article not found.' });
+        return true;
+      }
+      const payload = await fetchAdminJournalPayload();
+      sendJson(res, 200, { ok: true, article_id: aid, ...payload });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, message: 'Failed to update article status.' });
+    }
+    return true;
+  }
+
+  const journalIdMatch = pathname.match(/^\/api\/admin\/journal\/(\d+)$/);
+  if (journalIdMatch) {
+    const aid = Number(journalIdMatch[1]);
+    if (method === 'PUT') {
+      let body;
+      try { body = await readJsonBody(req, 128 * 1024); } catch (_) {
+        sendJson(res, 400, { ok: false, message: 'Invalid JSON.' });
+        return true;
+      }
+      const title = String(body.title || '').trim().slice(0, 220);
+      const catTag = String(body.category_tag || 'Studio Guide').trim().slice(0, 60) || 'Studio Guide';
+      const slug = slugify(body.slug || title).slice(0, 110);
+      const excerpt = String(body.excerpt || '').trim().slice(0, 500) || null;
+      const bodyText = String(body.body_text || '').trim() || null;
+      const coverImg = String(body.cover_image || '').trim().slice(0, 255) || null;
+      const isPub = Number(body.is_published) === 0 ? 0 : 1;
+      const words = bodyText ? bodyText.split(/\s+/).length : 0;
+      const rawRead = Number(body.read_minutes);
+      const readMin = Number.isFinite(rawRead) && rawRead >= 1
+        ? Math.min(60, Math.round(rawRead))
+        : Math.max(1, Math.round(words / 180));
+
+      if (!title || !slug) {
+        sendJson(res, 400, { ok: false, message: 'Article title and slug are required.' });
+        return true;
+      }
+
+      try {
+        const dup = await db.query(
+          'SELECT article_id FROM journal_articles WHERE LOWER(slug) = :slug AND article_id <> :aid',
+          { slug: slug.toLowerCase(), aid }
+        );
+        if (dup.rows.length) {
+          sendJson(res, 409, { ok: false, message: `Slug "${slug}" is already used by another article.` });
+          return true;
+        }
+        const upd = await db.query(
+          `UPDATE journal_articles
+           SET slug = :slug, category_tag = :catTag, title = :title,
+               excerpt = :excerpt, body_text = :bodyText, read_minutes = :readMin,
+               cover_image = :coverImg, is_published = :isPub
+           WHERE article_id = :aid`,
+          { slug, catTag, title, excerpt, bodyText, readMin, coverImg, isPub, aid },
+          { autoCommit: true }
+        );
+        if (!upd.rowsAffected) {
+          sendJson(res, 404, { ok: false, message: 'Article not found.' });
+          return true;
+        }
+        const payload = await fetchAdminJournalPayload();
+        sendJson(res, 200, { ok: true, article_id: aid, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to update journal article.' });
+      }
+      return true;
+    }
+
+    if (method === 'DELETE') {
+      try {
+        const del = await db.query('DELETE FROM journal_articles WHERE article_id = :aid', { aid }, { autoCommit: true });
+        if (!del.rowsAffected) {
+          sendJson(res, 404, { ok: false, message: 'Article not found.' });
+          return true;
+        }
+        const payload = await fetchAdminJournalPayload();
+        sendJson(res, 200, { ok: true, deleted_id: aid, ...payload });
+      } catch (err) {
+        sendJson(res, 500, { ok: false, message: 'Failed to delete journal article.' });
       }
       return true;
     }
